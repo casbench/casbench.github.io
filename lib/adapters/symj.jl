@@ -46,6 +46,10 @@ module IntegrandScope
         isdefined(Main.RischIntegrate, name) && @eval const $name = getfield(Main.RischIntegrate, $(QuoteNode(name)))
     end
     isdefined(Main, :PolyLog) && (polylog(s, z) = Main.PolyLog.polylog(s, z))
+    # SymJ's own functions, which Main sees through `using SymJ` (LambertW, bench F cases 634 to 636)
+    for name in (:lambertw,)
+        isdefined(Main, name) && @eval const $name = getfield(Main, $(QuoteNode(name)))
+    end
 end
 # bench F: the translated text evaluated as Julia with the symbols bound to the Sym variables, then RischIntegrate
 function INTEGRATE_TEXT(integrand::String, var::String, params = nothing)

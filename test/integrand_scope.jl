@@ -18,3 +18,9 @@ include(joinpath(@__DIR__, "..", "lib", "adapters", system * ".jl"))
         @test !(out isa UndefVarError)
     end
 end
+# SymJ exports lambertw, which the evaluation in Main saw; the scope must keep it (cases 634 to 636 of the rerun of
+# 2026-11-28 were an UndefVarError of the adapter)
+system == "symj" && @testset "SymJ's own functions reach symj" begin
+    out = try INTEGRATE_TEXT("LambertW(x)", "x") catch err; err end
+    @test !(out isa UndefVarError)
+end
