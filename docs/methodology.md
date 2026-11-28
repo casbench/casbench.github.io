@@ -227,22 +227,38 @@ Every file is copied unchanged from the run that wrote it and named in
   review of 2026-11-25/26;
 - bench E at 6503ecd on 2026-11-28, the suite written for this repository
   (the bench E files of the full campaign measured the earlier suite and are
-  not published).
+  not published);
+- bench F for Symbolics.jl at fad4bc5 on 2026-11-28, whose adapter gives the
+  integrand the special functions of SpecialFunctions.jl and RischIntegrate
+  (`expint`, `sinint`, `gamma` with two arguments, ...): in the run at
+  11b5954 these were undefined in the adapter, an error before the system
+  received the case;
+- bench D for SymEngine.jl at ae15afc on 2026-11-28, whose adapter passes
+  `series` and `det` their arguments in the form SymEngine.jl takes.
+
+Bench F for SymJ.jl is still the run at 11b5954, with the adapter errors
+above; its rerun is scheduled.
 
 Not included: the hard tier of bench G, whose files hold the full bases (up
 to 104 MB a file) and were measured in earlier runs; they are kept with their
 checksums in the review archive.
 
-Known limits of these files: Symbolics.jl and SymJ.jl have no evaluation of
+Known limits of these files: bench F for SymJ.jl has no evaluation of
 `expint`, `expinti`, `sinint`, `cosint`, `sinhint`, `coshint`, `gamma` with two
-arguments or `zeta` in their adapters (bench F errors for that reason); bench
-F case 444 for Sage/Giac has changed status from run to run. A NixOS build on
+arguments or `zeta` in its adapter (errors for that reason, until its rerun);
+bench F case 444 for Sage/Giac has changed status from run to run. A NixOS build on
 the host ran from 21:38:55 to 21:42:15 on 2026-11-27, during bench H for
 SymPy: cases 638 to 641 of that file were measured at a load of 6.4 to 6.8
 (their `load_avg` column), so their times are indicative; their statuses are
-not near a limit.
+not near a limit. Builds of another project ran on the host during bench F
+for Symbolics.jl on 2026-11-28, mostly from 12:50 to 13:30: 87 cases of that
+file were measured at a load above 4.5 (up to 10.8; their `load_avg` column),
+mostly cases 23 to 125. None changed status against the quiet run at 11b5954;
+their times are indicative (about 15 % longer in median, against 1.00 for the
+cases measured on a quiet host). Cases 304 and 315 of that file reach the
+memory limit of 5 GiB in one run and not in the other.
 
-Both runs were written under the neutral host name (`BENCH_HOST`), so the
+All runs were written under the neutral host name (`BENCH_HOST`), so the
 files need no renaming: `sha256_as_written` equals `sha256` in `SOURCES.tsv`.
 Earlier host-2 files, from the partial campaign of 2026-11-23 to 26, are in
 the git history.

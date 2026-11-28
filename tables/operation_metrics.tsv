@@ -102,7 +102,7 @@ D_coverage	D_coverage_symbolics.tsv	ztrans	0	0	0	NaN	NaN	NaN	NaN
 D_coverage	D_coverage_symengine.tsv	assume_simplify	0	0	0	NaN	NaN	NaN	NaN
 D_coverage	D_coverage_symengine.tsv	cfactor	0	0	0	NaN	NaN	NaN	NaN
 D_coverage	D_coverage_symengine.tsv	desolve_ivp	0	0	0	NaN	NaN	NaN	NaN
-D_coverage	D_coverage_symengine.tsv	det	1	0	0	0.0	NaN	NaN	NaN
+D_coverage	D_coverage_symengine.tsv	det	1	1	1	1.0	5.49275e-7	5.49275e-7	5.49275e-7
 D_coverage	D_coverage_symengine.tsv	diophantine	0	0	0	NaN	NaN	NaN	NaN
 D_coverage	D_coverage_symengine.tsv	discriminant	0	0	0	NaN	NaN	NaN	NaN
 D_coverage	D_coverage_symengine.tsv	eigenvals	0	0	0	NaN	NaN	NaN	NaN
@@ -116,7 +116,7 @@ D_coverage	D_coverage_symengine.tsv	laplace	0	0	0	NaN	NaN	NaN	NaN
 D_coverage	D_coverage_symengine.tsv	limit	0	0	0	NaN	NaN	NaN	NaN
 D_coverage	D_coverage_symengine.tsv	partfrac	0	0	0	NaN	NaN	NaN	NaN
 D_coverage	D_coverage_symengine.tsv	resultant	0	0	0	NaN	NaN	NaN	NaN
-D_coverage	D_coverage_symengine.tsv	series	1	0	0	0.0	NaN	NaN	NaN
+D_coverage	D_coverage_symengine.tsv	series	1	1	1	1.0	3.6068e-5	3.6068e-5	3.6068e-5
 D_coverage	D_coverage_symengine.tsv	solve	0	0	0	NaN	NaN	NaN	NaN
 D_coverage	D_coverage_symengine.tsv	sum	0	0	0	NaN	NaN	NaN	NaN
 D_coverage	D_coverage_symengine.tsv	trigsimp	0	0	0	NaN	NaN	NaN	NaN
