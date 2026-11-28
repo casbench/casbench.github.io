@@ -228,26 +228,26 @@ Every file is copied unchanged from the run that wrote it and named in
 - bench E at 6503ecd on 2026-11-28, the suite written for this repository
   (the bench E files of the full campaign measured the earlier suite and are
   not published);
-- bench F for Symbolics.jl at fad4bc5 on 2026-11-28, whose adapter gives the
-  integrand the special functions of SpecialFunctions.jl and RischIntegrate
-  (`expint`, `sinint`, `gamma` with two arguments, ...): in the run at
+- bench F for Symbolics.jl at fad4bc5 and for SymJ.jl at 98f00de on
+  2026-11-28, whose adapters give the integrand the special functions of
+  SpecialFunctions.jl and RischIntegrate (`expint`, `sinint`, `gamma` with
+  two arguments, ...): in the run at
   11b5954 these were undefined in the adapter, an error before the system
-  received the case;
+  received the case (the SymJ.jl run at fad4bc5 lost SymJ's own `lambertw`
+  and is not published);
 - bench D for SymEngine.jl at ae15afc on 2026-11-28, whose adapter passes
   `series` and `det` their arguments in the form SymEngine.jl takes.
-
-Bench F for SymJ.jl is still the run at 11b5954, with the adapter errors
-above; its rerun is scheduled.
 
 Not included: the hard tier of bench G, whose files hold the full bases (up
 to 104 MB a file) and were measured in earlier runs; they are kept with their
 checksums in the review archive.
 
-Known limits of these files: bench F for SymJ.jl has no evaluation of
-`expint`, `expinti`, `sinint`, `cosint`, `sinhint`, `coshint`, `gamma` with two
-arguments or `zeta` in its adapter (errors for that reason, until its rerun);
-bench F case 444 for Sage/Giac has changed status from run to run. A NixOS build on
-the host ran from 21:38:55 to 21:42:15 on 2026-11-27, during bench H for
+Known limits of these files: the Symbolics.jl and SymJ.jl adapters have no
+symbolic form for `FresnelC`, `FresnelS` or `polylog` (bench F cases 613 to
+615 and 631 to 633), and the Symbolics.jl adapter none for `LambertW` (634 to
+636): these cases are errors of the adapter, which never reach the system;
+bench F case 444 for Sage/Giac has changed status from run to run. A NixOS
+build on the host ran from 21:38:55 to 21:42:15 on 2026-11-27, during bench H for
 SymPy: cases 638 to 641 of that file were measured at a load of 6.4 to 6.8
 (their `load_avg` column), so their times are indicative; their statuses are
 not near a limit. Builds of another project ran on the host during bench F

@@ -42,28 +42,6 @@ SymPy	1.14.0
 SymPyPythonCall	0.5.3
 
 
-# 2026-11-27 06:51:32
-run_id	20261126_host2_full_11b5954
-harness_commit	11b5954faa4b3cb95eeca7565740a6ca77bfa4f9
-harness_dirty	false
-giac_jl_commit	6c52365c8c161c551e1a91f08128d339b136fd2a
-osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
-host	host-2-full-20261126
-host_slug	host-2-full-20261126
-kernel	Linux x86_64-linux-gnu
-cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
-memory_GiB	30.6
-julia	1.13.3
-julia_threads	1
-load_avg	3.27
-calibration_s	0.3427
-bench	F_integration
-system	SymJ.jl
-SymJ	0.1.0
-GruntzLimit	1.7.0
-RischIntegrate	1.4.0
-
-
 # 2026-11-27 10:02:12
 run_id	20261126_host2_full_11b5954
 harness_commit	11b5954faa4b3cb95eeca7565740a6ca77bfa4f9
@@ -1351,3 +1329,24 @@ bench	D_coverage
 system	SymEngine.jl
 SymEngine	0.13.2
 symengine_jll	0.12.0+0
+
+# 2026-11-28 20:41:54
+run_id	20261128_host2_sj_98f00de
+harness_commit	98f00debc8ea85a68fd59d4150768e7f3e7d8ff0
+harness_dirty	false
+giac_jl_commit	6c52365c8c161c551e1a91f08128d339b136fd2a
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-sj-20261128
+host_slug	host-2-sj-20261128
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.3
+julia_threads	1
+load_avg	2.84
+calibration_s	0.3399
+bench	F_integration
+system	SymJ.jl
+SymJ	0.1.0
+GruntzLimit	1.7.0
+RischIntegrate	1.4.0

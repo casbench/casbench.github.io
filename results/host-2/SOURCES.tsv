@@ -4,8 +4,9 @@
 # and Pages limits), measured in earlier runs and kept with their checksums in the review archive; the bench E files of
 # the run at 11b5954, which measured the earlier suite, replaced on 2026-11-28 (the new suite is the run at 6503ecd);
 # the bench F file of Symbolics.jl of that run, replaced on 2026-11-28 by the run at fad4bc5, whose adapter evaluates
-# the special functions of the integrands, and its bench D file of SymEngine.jl, replaced by the run at ae15afc, whose
-# adapter passes series and det their arguments (docs/methodology.md, "host-2 campaign").
+# the special functions of the integrands; its bench F file of SymJ.jl, replaced by the run at 98f00de, likewise (with
+# SymJ's own lambertw kept); its bench D file of SymEngine.jl, replaced by the run at ae15afc, whose adapter passes
+# series and det their arguments (docs/methodology.md, "host-2 campaign").
 # All runs were written under the neutral host name: sha256_as_written equals sha256.
 file	run_directory	commit	run_id	sha256	sha256_as_written
 A_ffi_giac.tsv	host-2-full-20261126	11b5954	20261126_host2_full_11b5954	daf41bc4baba3dc7b48594c37ec09b6e785d80977af5eafe41abfa24c71b42db	daf41bc4baba3dc7b48594c37ec09b6e785d80977af5eafe41abfa24c71b42db
@@ -42,7 +43,7 @@ F_integration_sage_giac.tsv	host-2-full-20261126	11b5954	20261126_host2_full_11b
 F_integration_sage_maxima.tsv	host-2-full-20261126	11b5954	20261126_host2_full_11b5954	0b65438055664ff36b740c103d0181d5ce55e27ced119ee094c4137fc07eaa62	0b65438055664ff36b740c103d0181d5ce55e27ced119ee094c4137fc07eaa62
 F_integration_sage_sympy.tsv	host-2-full-20261126	11b5954	20261126_host2_full_11b5954	57e0bdfb292016f379540146e52a59385534372333d7330d85771067e6d6ce36	57e0bdfb292016f379540146e52a59385534372333d7330d85771067e6d6ce36
 F_integration_symbolics.tsv	host-2-sf-20261128	fad4bc5	20261128_host2_sf_fad4bc5	830bcdf84871429080adb89179d354156abbca56675caa3afd61a8cbbb7450e0	830bcdf84871429080adb89179d354156abbca56675caa3afd61a8cbbb7450e0
-F_integration_symj.tsv	host-2-full-20261126	11b5954	20261126_host2_full_11b5954	3f40d6e4016a6496f3ccfb0a6b4bce9506b061c04b5a9f97b1f449083bad24e5	3f40d6e4016a6496f3ccfb0a6b4bce9506b061c04b5a9f97b1f449083bad24e5
+F_integration_symj.tsv	host-2-sj-20261128	98f00de	20261128_host2_sj_98f00de	c895716cc00d0f1712505fa7d69e427b95c423b55ec946e70c2dc88be0d014ef	c895716cc00d0f1712505fa7d69e427b95c423b55ec946e70c2dc88be0d014ef
 F_integration_sympy.tsv	host-2-full-20261126	11b5954	20261126_host2_full_11b5954	966d23bcc016faabc174ee750a29443b47039b1746873ca552ea2cc08c7002ff	966d23bcc016faabc174ee750a29443b47039b1746873ca552ea2cc08c7002ff
 G_groebner_giac.tsv	host-2-full-20261126	11b5954	20261126_host2_full_11b5954	30852d408ca4bce82e472b13c9f7f43073ed0e0c4ebaeec0c61074072cc00261	30852d408ca4bce82e472b13c9f7f43073ed0e0c4ebaeec0c61074072cc00261
 G_groebner_grobx.tsv	host-2-full-20261126	11b5954	20261126_host2_full_11b5954	1d546847a38fdb2edc90025a7d87b8c99cf55996659c3703c5012e3589ad4bc8	1d546847a38fdb2edc90025a7d87b8c99cf55996659c3703c5012e3589ad4bc8
