@@ -14,3 +14,15 @@ include(joinpath(@__DIR__, "..", "lib", "integration_check.jl"))
     @test occursin("complex x=", note)
     @test occursin("certified: agree", note)
 end
+@testset "Compute Engine: e and i are parameters, Rubi rules loaded" begin
+    # e and i take their FPARAMS values, not Euler's number and the imaginary unit
+    for integrand in ("1/(e+f*x)", "i*x")
+        status, note = check_integral(INTEGRATE_TEXT(integrand, "x", FPARAMS), integrand, "")
+        @test status == :verified_numeric
+    end
+    # solved by the Rubi rules, not by the built-in antiderivative
+    answer = INTEGRATE_TEXT("cos(sqrt(x))", "x", FPARAMS)
+    @test !UNSOLVED(:integrate_text, answer)
+    status, note = check_integral(answer, "cos(sqrt(x))", "")
+    @test status == :verified_numeric
+end

@@ -56,8 +56,8 @@
       python = pkgs.python3.withPackages (p: [ p.sympy p.numpy grobx ]);
       # the CortexJS Compute Engine (MathJSON, JavaScript), pinned by the npm tarball; driven by Node.js
       computeEngine = pkgs.fetchzip {
-        url = "https://registry.npmjs.org/@cortex-js/compute-engine/-/compute-engine-0.194.3.tgz";
-        hash = "sha256-fHTNsGJbDBnsEGOTxOAU6dXQXZFtPBskExgV+Cb68CI=";
+        url = "https://registry.npmjs.org/@cortex-js/compute-engine/-/compute-engine-0.205.0.tgz";
+        hash = "sha256-9MwjFR0gPfQibsXYqvGY05OHUXOzxvoTFKKxaiS3fqc=";
       };
       runtimeInputs = [ julia python pkgs.git pkgs.util-linux pkgs.coreutils pkgs.maxima pkgs.fricas pkgs.sage pkgs.giac pkgs.macaulay2 pkgs.nodejs_24 ];   # Maxima, FriCAS, SageMath (and the giac binary it drives), Macaulay2, Node.js for the Compute Engine
       envHook = ''
