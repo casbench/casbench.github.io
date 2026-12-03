@@ -499,6 +499,11 @@ class SiteGenTests(unittest.TestCase):
         sitegen.generate(root, out)                                       # the same results give the same file
         self.assertEqual(first, path.read_bytes())
 
+    def test_history_names_the_hard_tier(self):
+        self.assertEqual(sitegen.history_label("hard_giac"), "Giac.jl (hard tier)")
+        self.assertEqual(sitegen.history_label("giac"), "Giac.jl")
+        self.assertEqual(sitegen.history_label("hard_newsys"), "newsys (hard tier)")
+
     def test_history(self):
         root = self.make_root()
         (root / "results" / "history.tsv").write_text(
