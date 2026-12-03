@@ -462,6 +462,8 @@ class SiteGenTests(unittest.TestCase):
         self.assertEqual(site.reference, "testhost")
         self.assertEqual(site.ncases(), 4)                                             # the tiles count the reference host only
         hosts = (out / "content" / "docs" / "hosts" / "_index.md").read_text(encoding="utf-8")
+        self.assertIn("not a conversion factor", hosts)
+        self.assertIn("machine, versions, inputs, checks and budgets", hosts)
         self.assertIn("| bench | system | `testhost` | `other` |", hosts)
         self.assertIn("| D. Functional coverage | Giac.jl | 2/3 verified | 2/3 verified |", hosts)
         home = (out / "content" / "_index.md").read_text(encoding="utf-8")

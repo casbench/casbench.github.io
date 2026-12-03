@@ -68,6 +68,13 @@ process per case; `t_warm_s` is the system's own time for those), every
 repeated time behind the minimum (`t_repeats_s`), and the 1-minute load
 average just before the case (`load_avg`). Files written before 2026-11-20
 have ten or eleven columns and no run identity.
+
+The reference run and a later campaign may use different machines and
+software. Keep their results in separate host directories and report each
+run's recorded environment. Differences in status can also reflect changed
+inputs, checks, versions or budgets. The calibration workload is a context
+and noise indicator; it is not a conversion factor that makes timings from
+different CPUs or workloads directly comparable.
 Since 2026-11-20 every row also carries an `input` column: what the adapter
 sent to the system during the case, in that system's syntax (the strings
 evaluated by Giac, the text given to SymPy, the scripts of Maxima, FriCAS,

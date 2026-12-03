@@ -11,6 +11,7 @@ printed as "<<ANS>> sage_error: ..." so that the caller sees it as an answer.
 Starting Sage once per worker instead of once per case saves several seconds
 per case; the giac pexpect interface stays open across cases as well.
 """
+import os
 import sys
 import traceback
 
@@ -35,6 +36,8 @@ for line in sys.stdin:
     except SystemExit:
         pass
     except Exception as ex:                 # noqa: BLE001
+        if os.environ.get("BENCH_DEBUG") == "1":
+            traceback.print_exc(file=sys.stderr)
         print("<<ANS>> sage_error: " + str(ex).replace("\n", " ")[:300])
         print("<<TIME>> nan")
     finally:

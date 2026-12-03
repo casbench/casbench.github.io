@@ -19,6 +19,26 @@ def utc_now():
     return datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
 
 
+def read_machine(path):
+    """Read the latest complete machine block without combining different runs."""
+    try:
+        lines = path.read_text(encoding='utf-8').splitlines()
+    except (OSError, UnicodeError):
+        return {}
+    blocks = []
+    for line in lines:
+        if line.startswith('# '):
+            blocks.append({'captured_at': line[2:].strip()})
+        elif blocks and '\t' in line:
+            key, value = line.split('\t', 1)
+            if key in ('host', 'host_slug', 'cpu', 'memory_GiB', 'kernel', 'julia',
+                       'julia_threads', 'harness_commit', 'run_id', 'calibration_s'):
+                blocks[-1][key] = value
+    # A writer may still be appending the latest block. Do not present a prior
+    # run's machine as the current one while the new metadata are incomplete.
+    return blocks[-1] if blocks and all(k in blocks[-1] for k in ('host', 'cpu', 'memory_GiB')) else {}
+
+
 def process_info(proc_root=Path('/proc')):
     """Snapshot process IDs, parents, start ticks, command arguments, and resident bytes."""
     processes = {}
@@ -222,6 +242,7 @@ def watch(args):
                     previous_counts[item['file']] = item['statuses']
             state = {'updated_at': utc_now(), 'campaign_pid': args.pid, 'running': running,
                      'exit_code': exit_code, 'results': str(results), 'active': current,
+                     'machine': read_machine(results / 'machine.txt'),
                      'load_average': list(os.getloadavg()), 'files': files,
                      'note': 'Samples are observational; phase durations start when first observed and RSS peaks are sampled.'}
             atomic_json(output / 'state.json', state)
@@ -234,6 +255,12 @@ def watch(args):
 def show(path):
     state = json.loads(path.read_text(encoding='utf-8'))
     print(f"Campaign PID {state['campaign_pid']}: {'running' if state['running'] else 'stopped'}; updated {state['updated_at']}")
+    machine = state.get('machine') or read_machine(Path(state['results']) / 'machine.txt')
+    if machine:
+        print(f"Machine: {machine['host']}; {machine['cpu']}; {machine['memory_GiB']} GiB; "
+              f"run {machine.get('run_id', 'not recorded')}; harness {machine.get('harness_commit', 'not recorded')}")
+    else:
+        print('Machine metadata not yet available in machine.txt')
     if state['exit_code'] is not None:
         print(f"Exit code: {state['exit_code']}")
     for a in state['active']:

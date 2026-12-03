@@ -18,20 +18,39 @@ class ObserveTests(unittest.TestCase):
     def test_dashboard_serves_only_observer_data(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
-            (root / 'state.json').write_text('{"running": true}')
+            results = root / 'results'
+            results.mkdir()
+            (results / 'machine.txt').write_text('# 2026-11-23\nhost\tGEEKR9\ncpu\tRyzen\nmemory_GiB\t30.6\nrun_id\trun-1\n')
+            (root / 'state.json').write_text(json.dumps({'running': True, 'results': str(results)}))
             (root / 'events.jsonl').write_text('{"event":"start"}\n')
             server = ThreadingHTTPServer(('127.0.0.1', 0), dashboard.handler_for(root))
             thread = threading.Thread(target=server.serve_forever, daemon=True)
             thread.start()
             try:
                 url = f'http://127.0.0.1:{server.server_port}'
-                self.assertTrue(json.load(urlopen(url + '/state'))['running'])
+                state = json.load(urlopen(url + '/state'))
+                self.assertTrue(state['running'])
+                self.assertEqual(state['machine']['host'], 'GEEKR9')
+                self.assertEqual(state['machine']['run_id'], 'run-1')
                 self.assertEqual(json.load(urlopen(url + '/events'))[0]['event'], 'start')
                 self.assertIn(b'CASbench campaign observer', urlopen(url + '/').read())
             finally:
                 server.shutdown()
                 server.server_close()
                 thread.join()
+
+    def test_machine_blocks_are_never_combined(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / 'machine.txt'
+            p.write_text('# old\nhost\tvm\ncpu\tIntel\nmemory_GiB\t7.7\nrun_id\told\n'
+                         '# new\nrun_id\tnew\nhost\tGEEKR9\ncpu\tAMD\n')
+            self.assertEqual(observe.read_machine(p), {})
+            with p.open('a') as f:
+                f.write('memory_GiB\t30.6\nharness_commit\t123\n')
+            machine = observe.read_machine(p)
+            self.assertEqual((machine['host'], machine['cpu'], machine['memory_GiB'], machine['run_id']),
+                             ('GEEKR9', 'AMD', '30.6', 'new'))
+            self.assertEqual(machine['harness_commit'], '123')
 
     def test_counts_ignore_partial_records_and_load(self):
         with tempfile.TemporaryDirectory() as d:
@@ -79,6 +98,7 @@ class ObserveTests(unittest.TestCase):
             state = json.loads((args.output / 'state.json').read_text())
             events = [json.loads(line) for line in (args.output / 'events.jsonl').read_text().splitlines()]
             self.assertEqual(state['exit_code'], 0)
+            self.assertEqual(state['machine'], {})
             self.assertEqual(state['files'][0]['statuses'], {'verified': 1})
             self.assertTrue(any(e['event'] == 'active_changed' and e['active'] and e['active'][0]['case']['index'] == 2 for e in events))
             self.assertTrue(any(e['event'] == 'supervisor_log' and 'crashed' in e['line'] for e in events))
