@@ -69,6 +69,14 @@ repeated time behind the minimum (`t_repeats_s`), and the 1-minute load
 average just before the case (`load_avg`). Files written before 2026-11-20
 have ten or eleven columns and no run identity.
 
+New records append `recorded_at_utc`, the UTC time when the complete case
+record is written, after any verification. It is not part of the measured
+answer time. Earlier records do not have a per-case timestamp: where the
+bench, system and run id match a machine block, the site reports that worker's
+start time in the machine's local time instead. A run can span days, so this
+start is not presented as the exact case time. If there is no matching block,
+the date is reported as unavailable. Historical files are left unchanged.
+
 The reference run and a later campaign may use different machines and
 software. Keep their results in separate host directories and report each
 run's recorded environment. Differences in status can also reflect changed

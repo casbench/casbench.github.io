@@ -23,6 +23,7 @@ isfile(out) || error("no results file $out")
 
 lines = readlines(out)
 header, rows = lines[1], lines[2:end]
+header == HEADER || error("cannot splice new-format records into historical results; use a new destination")
 for i in idxs
     tmp = joinpath(results_dir(), ".rerun_$(bench)_$(system)_$(i).tsv")   # next to the results, so that machine.txt is the host's
     prog = tmp * ".progress"
@@ -35,10 +36,16 @@ for i in idxs
     end
     if process_running(proc)
         kill(proc, Base.SIGKILL)
-        new = join([bench, system, string(i), "case $i", "?", "timeout", "NaN", "NaN", "", "rerun: over the limit"], '\t')
+        append_record(tmp, Record(bench, system, i, "case $i", "?", "timeout", NaN, NaN, "", "rerun: over the limit"))
+        new = last(readlines(tmp))
     else
         got = isfile(tmp) ? filter(l -> !startswith(l, "bench\t") && split(l, '\t')[3] == string(i), readlines(tmp)) : String[]
-        new = isempty(got) ? join([bench, system, string(i), "case $i", "?", "error", "NaN", "NaN", "", "rerun: worker exited with $(proc.exitcode)"], '\t') : got[1]
+        if isempty(got)
+            append_record(tmp, Record(bench, system, i, "case $i", "?", "error", NaN, NaN, "", "rerun: worker exited with $(proc.exitcode)"))
+            new = last(readlines(tmp))
+        else
+            new = got[1]
+        end
     end
     rm(tmp; force = true); rm(prog; force = true)
     j = findfirst(l -> split(l, '\t')[3] == string(i), rows)

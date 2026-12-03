@@ -53,7 +53,10 @@ struct Record
     verify_status::String  # separate verification phase, empty when not run
     verify_time::Float64   # seconds spent in verification, never included in t_first/t_warm
     verify_input::String   # exact command sent to the verifier, when recorded
+    recorded_at::String    # UTC time when the complete result was written
 end
+Record(bench, system, idx, case, op, status, t_first, t_warm, result, note, input, t_wall, repeats, load, run, verify_status, verify_time, verify_input) =
+    Record(bench, system, idx, case, op, status, t_first, t_warm, result, note, input, t_wall, repeats, load, run, verify_status, verify_time, verify_input, "")
 Record(bench, system, idx, case, op, status, t_first, t_warm, result, note, input, t_wall, repeats, load, run) =
     Record(bench, system, idx, case, op, status, t_first, t_warm, result, note, input, t_wall, repeats, load, run, "", NaN, "")
 Record(bench, system, idx, case, op, status, t_first, t_warm, result, note) =
@@ -64,9 +67,9 @@ Record(bench, system, idx, case, op, status, t_first, t_warm, result, note, inpu
 # Create a new immutable record without touching the measured answer times.
 with_verification(r::Record, status, seconds, command) =
     Record(r.bench, r.system, r.idx, r.case, r.op, r.status, r.t_first, r.t_warm,
-           r.result, r.note, r.input, r.t_wall, r.repeats, r.load, r.run, status, seconds, command)
+           r.result, r.note, r.input, r.t_wall, r.repeats, r.load, r.run, status, seconds, command, r.recorded_at)
 
-const HEADER = "bench\tsystem\tidx\tcase\top\tstatus\tt_first_s\tt_warm_s\tresult\tnote\tinput\tt_wall_s\tt_repeats_s\tload_avg\trun\tverify_status\tverify_time_s\tverify_input"
+const HEADER = "bench\tsystem\tidx\tcase\top\tstatus\tt_first_s\tt_warm_s\tresult\tnote\tinput\tt_wall_s\tt_repeats_s\tload_avg\trun\tverify_status\tverify_time_s\tverify_input\trecorded_at_utc"
 
 # what the adapters send to their system during one case, in that system's syntax: the adapters call
 # log_input! with every command, script or expression text; the worker clears it before each case and
@@ -117,7 +120,8 @@ function append_record(path::AbstractString, r::Record)
                           @sprintf("%.6g", r.t_first), @sprintf("%.6g", r.t_warm),
                           escape_verify(r.result), escape_verify(r.note), escape_verify(r.input),
                           @sprintf("%.6g", r.t_wall), r.repeats, @sprintf("%.3g", r.load), r.run,
-                          clean(r.verify_status), @sprintf("%.6g", r.verify_time), escape_verify(r.verify_input)], '\t'))
+                          clean(r.verify_status), @sprintf("%.6g", r.verify_time), escape_verify(r.verify_input),
+                          isempty(r.recorded_at) ? Dates.format(now(UTC), "yyyy-mm-ddTHH:MM:SS") * "Z" : r.recorded_at], '\t'))
     end
 end
 
@@ -127,14 +131,14 @@ function read_records(path::AbstractString)
     for (i, line) in enumerate(eachline(path))
         i == 1 && continue
         f = split(line, '\t'; keepempty = true)
-        length(f) in (10, 11, 15, 17, 18) || continue
+        length(f) in (10, 11, 15, 17, 18, 19) || continue
         push!(out, Record(f[1], f[2], parse(Int, f[3]), f[4], f[5], f[6],
                           parse(Float64, f[7]), parse(Float64, f[8]), length(f) >= 18 ? unescape_string(f[9]) : f[9], length(f) >= 18 ? unescape_string(f[10]) : f[10],
                           length(f) >= 18 ? unescape_string(f[11]) : length(f) >= 11 ? f[11] : "",
                           length(f) >= 15 ? parse(Float64, f[12]) : NaN, length(f) >= 15 ? f[13] : "",
                           length(f) >= 15 ? parse(Float64, f[14]) : NaN, length(f) >= 15 ? f[15] : "",
                           length(f) >= 17 ? f[16] : "", length(f) >= 17 && !isempty(f[17]) ? parse(Float64, f[17]) : NaN,
-                          length(f) >= 18 ? unescape_string(f[18]) : ""))
+                          length(f) >= 18 ? unescape_string(f[18]) : "", length(f) >= 19 ? f[19] : ""))
     end
     out
 end

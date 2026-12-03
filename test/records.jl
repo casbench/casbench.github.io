@@ -16,7 +16,9 @@ using .BenchCommon
         @test back.result == "F\n" * repeat("y", 1200)
         @test back.input == "integrate(f,x)\n\tπ"
         @test back.note == "numeric\n" * repeat("z", 500)
+        @test occursin(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$", back.recorded_at)
         @test split(first(readlines(path)), '\t')[16:18] == ["verify_status", "verify_time_s", "verify_input"]
+        @test split(first(readlines(path)), '\t')[19] == "recorded_at_utc"
         append_record(path, Record("F", "Example", 2, "case", "op", "error", NaN, NaN, "", ""))
         @test length(read_records(path)) == 2
 
@@ -25,7 +27,7 @@ using .BenchCommon
         line = join(("F", "Example", "3", "old", "op", "verified", "1", "0.5", "F", "", "in", "0.5", "0.5", "0.2", "oldrun"), '\t')
         write(legacy, header * "\n" * line * "\n")
         old = only(read_records(legacy))
-        @test old.verify_status == "" && isnan(old.verify_time) && old.verify_input == ""
+        @test old.verify_status == "" && isnan(old.verify_time) && old.verify_input == "" && old.recorded_at == ""
         original = read(legacy, String)
         @test_throws ErrorException append_record(legacy, r)
         @test read(legacy, String) == original
@@ -34,6 +36,11 @@ using .BenchCommon
         write(modern17, header * "\tverify_status\tverify_time_s\n" * line * "\tverified_symbolic\t4.2\n")
         rr = only(read_records(modern17))
         @test (rr.verify_status, rr.verify_time, rr.verify_input) == ("verified_symbolic", 4.2, "")
+        modern18 = joinpath(dir, "18.tsv")
+        write(modern18, join(split(HEADER, '\t')[1:18], '\t') * "\n" * line * "\tverified_symbolic\t4.2\tcheck\n")
+        old18 = only(read_records(modern18))
+        @test (old18.verify_status, old18.verify_input, old18.recorded_at) == ("verified_symbolic", "check", "")
+        @test_throws ErrorException append_record(modern18, r)
     end
 end
 

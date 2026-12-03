@@ -616,6 +616,12 @@ class Site:
         self.view_of = None        # set on a host view (Site.host_view): the host whose pages these are
         self.up = "../../"         # from a bench page to the site root
         self.machine = self.machines.get(self.reference, [])
+        self.run_starts = {}
+        for host, blocks in self.machines.items():
+            for date, data in blocks:
+                if all(data.get(k) for k in ("bench", "system", "run_id")):
+                    key = (host, data["bench"], SYSTEM_LABELS.get(data["system"], data["system"]), data["run_id"])
+                    self.run_starts[key] = min(self.run_starts.get(key, date), date)
         self.categories = self.read_categories()
         self._task_cache = {}
         self.history = read_history(self.root / "results" / "history.tsv")
@@ -867,6 +873,13 @@ class Site:
                     f"[`{esc(h)}`]({self.up}results/{esc(h)}/{key.lower()}/)" for h in others)
             return out + ".\n\n"
         return ""
+
+    def result_date(self, bench, system, row):
+        """Use the case timestamp, or the matching worker start, never a different run's date."""
+        if row.get("recorded_at_utc"):
+            return "recorded " + row["recorded_at_utc"]
+        start = self.run_starts.get((self.reference, bench, system, row.get("run", "")))
+        return "run started " + start + " (local time)" if start else "date not recorded"
 
     def host_index(self, host, keys):
         out = front(f"Host {host}", 40)
@@ -1223,6 +1236,9 @@ class Site:
                     "no mark an operation the system does not have.\n\n")
             out += svg_dotplot(by_idx, names, self.categories if key == "E_suite" else None, f"{title}: time per case and system")
             out += "\n"
+        out += ("Dates beside results are the UTC time the complete case record was written; for older files, "
+                "the matching run start is shown in the machine's local time when available. "
+                "A run can span several days; its start is not the case's exact time.\n\n")
         out += '<div class="filterable" data-sticky-cols="2">\n\n'
         cat = key == "E_suite" and self.categories
         verification = key in self.VERIFIED_BENCHES and self.has_self_check(key)
@@ -1242,6 +1258,8 @@ class Site:
                 else:
                     t = fmt_time(etime(r)) if r["status"] in TIMED_STATUSES else ""
                     cells.append(f"[{badge(r['status'])}" + (f" {t}" if t else "") + f"]({answer})")
+                if r is not None:
+                    cells[-1] += f"<br><small>{esc(self.result_date(key, s, r))}</small>"
                 if verification:
                     vs = r.get("verify_status", "") if r else ""
                     vt = r.get("verify_time_s", math.nan) if r else math.nan
@@ -1262,8 +1280,8 @@ class Site:
         header = ["#", "case"] + (["category"] if cat else []) + ["op"]
         widths = [6, 48] + ([20] if cat else []) + [14]
         for s in names:
-            header += [s, f"{s} time (s)"] + ([f"{s} self-check"] if verification else [])
-            widths += [16, 12] + ([16] if verification else [])
+            header += [s, f"{s} time (s)", f"{s} date"] + ([f"{s} self-check"] if verification else [])
+            widths += [16, 12, 35] + ([16] if verification else [])
         rows = []
         for i in sorted(by_idx):
             e = by_idx[i]
@@ -1272,10 +1290,10 @@ class Site:
             for s in names:
                 r = e.get(s)
                 if r is None:
-                    row += [None, None] + ([None] if verification else [])
+                    row += [None, None, None] + ([None] if verification else [])
                     continue
                 answer = f"{page}#{system_anchor(s)}"
-                row += [(r["status"], answer), etime(r) if r["status"] in TIMED_STATUSES else None]
+                row += [(r["status"], answer), etime(r) if r["status"] in TIMED_STATUSES else None, self.result_date(key, s, r)]
                 if verification:
                     vs = r.get("verify_status", "")
                     row.append((vs, answer) if vs else "not measured")
@@ -1304,6 +1322,8 @@ class Site:
             if key == "E_suite" and i in self.categories:
                 out += f" · category *{esc(self.categories[i])}*"
             out += "\n\n"
+            out += ("Dates marked **recorded** are UTC timestamps of the complete case record after verification. "
+                    "For older results, **run started** is the worker start in local time, not the exact case time.\n\n")
             # the problem's own note is the one most systems share; error messages are each system's own
             notes = [] if key == "G_groebner" else [e[s]["note"] for s in systems if e[s]["note"] and not e[s]["note"].startswith(("check raised", "worker ", "rerun"))]
             asked = [n for n, _ in __import__("collections").Counter(notes).most_common(1)]
@@ -1314,8 +1334,8 @@ class Site:
             if groebner:
                 out += ("Check time includes any checker compilation. Process peak RSS, where recorded, includes "
                         "the whole subprocess and is not directly comparable to an engine-only memory measurement.\n\n")
-            out += "| system | status | first call | warm |" + (" self-check | verification time |" if verification else "") + (" basis size | terms | check time | process peak RSS |" if groebner else "") + "\n"
-            out += "|---|---|---|---|" + ("---|---|" if verification else "") + ("---|---|---|---|" if groebner else "") + "\n"
+            out += "| system | status | first call | warm | date |" + (" self-check | verification time |" if verification else "") + (" basis size | terms | check time | process peak RSS |" if groebner else "") + "\n"
+            out += "|---|---|---|---|---|" + ("---|---|" if verification else "") + ("---|---|---|---|" if groebner else "") + "\n"
             for s in systems:
                 r = e[s]
                 extra = ""
@@ -1333,7 +1353,7 @@ class Site:
                     rss = metric(r"\bprocess_peak_rss_kib=(\d+)")
                     check_display = fmt_time(float(check)) if check else "--"
                     extra = f" {size or '--'} | {terms or '--'} | {check_display} | {rss + ' KiB' if rss else '--'} |"
-                out += f"| {esc(s)} | {badge(r['status'])} | {fmt_time(r['t_first_s'])} | {fmt_time(r['t_warm_s'])} |{extra}\n"
+                out += f"| {esc(s)} | {badge(r['status'])} | {fmt_time(r['t_first_s'])} | {fmt_time(r['t_warm_s'])} | {esc(self.result_date(key, s, r))} |{extra}\n"
             out += "\n## Problem\n\n"
             tex = self.statement_tex(key, i, name)
             if tex:
@@ -1668,7 +1688,10 @@ class Site:
                 "Every number of this site comes from these files, republished as they are in the repository: one directory "
                 "per host with one TSV per bench and system (columns `bench, system, idx, case, op, status, t_first_s, "
                 "t_warm_s, result, note`, then `input` in the runs from 2026-11-20, then `t_wall_s, t_repeats_s, load_avg, run`; "
-                "new files append `verify_status, verify_time_s, verify_input`; input, output, notes and the verification command "
+                "new files append `verify_status, verify_time_s, verify_input, recorded_at_utc`; the last column records "
+                "when the complete case result was written, after verification. Older files lack per-case timestamps; "
+                "matching machine records can give the worker's start time in local time instead. "
+                "Input, output, notes and the verification command "
                 "are full text using TSV backslash escapes. Historical input, output and notes may be truncated. "
                 "Times are in seconds; the remaining files include machine and environment records, "
                 "the history of the runs on every host, the summary "

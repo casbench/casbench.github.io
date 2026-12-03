@@ -473,12 +473,12 @@ class SiteGenTests(unittest.TestCase):
             t = c.find("m:is/m:t", ns)
             v = c.find("m:v", ns)
             cells[c.get("r")] = t.text if t is not None else (float(v.text) if v is not None else None)
-        header = [cells[f"{sitegen.xlsx.col_name(j)}1"] for j in range(7)]
-        self.assertEqual(header, ["#", "case", "op", "Giac.jl", "Giac.jl time (s)", "SymPy", "SymPy time (s)"])
-        self.assertNotIn("H1", cells)
-        self.assertEqual((cells["A2"], cells["B2"], cells["D2"], cells["E2"], cells["F2"]),
+        header = [cells[f"{sitegen.xlsx.col_name(j)}1"] for j in range(9)]
+        self.assertEqual(header, ["#", "case", "op", "Giac.jl", "Giac.jl time (s)", "Giac.jl date", "SymPy", "SymPy time (s)", "SymPy date"])
+        self.assertNotIn("J1", cells)
+        self.assertEqual((cells["A2"], cells["B2"], cells["D2"], cells["E2"], cells["G2"]),
                          (1.0, "factor x^4-1", "verified", 0.0002, "verified"))
-        self.assertEqual((cells["D3"], cells["F3"]), ("wrong", "unavailable"))
+        self.assertEqual((cells["D3"], cells["G3"]), ("wrong", "unavailable"))
         pane = sheet.find("m:sheetViews/m:sheetView/m:pane", ns)
         self.assertEqual((pane.get("xSplit"), pane.get("ySplit"), pane.get("state")), ("2", "1", "frozen"))
         self.assertIsNotNone(sheet.find("m:autoFilter", ns))
@@ -499,7 +499,7 @@ class SiteGenTests(unittest.TestCase):
         with path.with_suffix(".csv").open(encoding="utf-8", newline="") as stream:
             exported = list(csv.reader(stream))
         self.assertEqual(exported[0], header)
-        self.assertEqual(exported[1][:6], ["1", "factor x^4-1", "factor", "verified", "0.0002", "verified"])
+        self.assertEqual(exported[1][:7], ["1", "factor x^4-1", "factor", "verified", "0.0002", "date not recorded", "verified"])
         with zipfile.ZipFile(path.with_suffix(".ods")) as z:
             self.assertEqual(z.namelist()[0], "mimetype")
             self.assertEqual(z.getinfo("mimetype").compress_type, zipfile.ZIP_STORED)
@@ -512,13 +512,26 @@ class SiteGenTests(unittest.TestCase):
                "xlink": "http://www.w3.org/1999/xlink"}
         ods_rows = document.findall(".//table:table-row", ons)
         self.assertEqual(["".join(c.itertext()) for c in ods_rows[0]], header)
-        self.assertEqual(["".join(c.itertext()) for c in ods_rows[1]][:6], exported[1][:6])
+        self.assertEqual(["".join(c.itertext()) for c in ods_rows[1]][:7], exported[1][:7])
         self.assertEqual(ods_rows[1][4].get("{%s}value-type" % ons["office"]), "float")
         self.assertEqual(len(document.findall(".//text:a", ons)), 4 + 6)
         self.assertEqual(ods_rows[1][3].find(".//text:a", ons).get("{%s}href" % ons["xlink"]), links["D2"])
         first = {ext: path.with_suffix(ext).read_bytes() for ext in (".csv", ".xlsx", ".ods")}
         sitegen.generate(root, out)                                       # the same results give the same file
         self.assertEqual(first, {ext: path.with_suffix(ext).read_bytes() for ext in first})
+
+    def test_result_dates_are_per_case_or_matching_run_only(self):
+        root = self.make_root()
+        (root / "results" / "testhost" / "machine.txt").write_text(
+            "# 2026-11-27 03:48:37\nrun_id\trun-one\nbench\tD_coverage\nsystem\tGiac.jl\n"
+            "# 2026-11-29 08:00:00\nrun_id\trun-two\nbench\tD_coverage\nsystem\tGiac.jl\n", encoding="utf-8")
+        site = sitegen.Site(root)
+        self.assertEqual(site.result_date("D_coverage", "Giac.jl", {"run": "run-one"}),
+                         "run started 2026-11-27 03:48:37 (local time)")
+        self.assertEqual(site.result_date("D_coverage", "Giac.jl", {"run": "missing"}), "date not recorded")
+        self.assertEqual(site.result_date("D_coverage", "SymPy", {"run": "run-one"}), "date not recorded")
+        self.assertEqual(site.result_date("D_coverage", "Giac.jl", {"run": "run-one", "recorded_at_utc": "2026-11-28T01:02:03Z"}),
+                         "recorded 2026-11-28T01:02:03Z")
 
     def test_history(self):
         root = self.make_root()
