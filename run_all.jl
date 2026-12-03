@@ -18,6 +18,7 @@
 #   BENCH_VERIFY_TIMEOUT               symbolic check limit in seconds (default 60, independent of answer time)
 #   BENCH_G_SYSTEMS                   comma-separated G systems (default: all)
 #   BENCH_INTEGRATION_SYSTEMS         comma-separated F and H systems (default: all)
+#   BENCH_I_SYSTEMS                   comma-separated I systems (default: all)
 #   JULIA_CONDAPKG_BACKEND / JULIA_PYTHONCALL_EXE  forwarded to the SymPy environment
 #
 # Each bench/system pair runs in its own process under lib/supervise.jl, with
@@ -81,6 +82,7 @@ end
 const RESUME = get(ENV, "BENCH_RESUME", "0") == "1"
 const G_SYSTEMS_TO_RUN = selected_g_systems(get(ENV, "BENCH_G_SYSTEMS", ""))
 const INTEGRATION_SYSTEMS_TO_RUN = selected_integration_systems(get(ENV, "BENCH_INTEGRATION_SYSTEMS", ""))
+const SCALE_SYSTEMS_TO_RUN = selected_scale_systems(get(ENV, "BENCH_I_SYSTEMS", ""))
 supervise(env, worker, bench, system, out, timeout) =
     run(`$JULIA --startup-file=no -t 1 $(joinpath(ROOT, "lib", "supervise.jl")) $env $worker $bench $system $out $timeout`)
 function fresh(out)
@@ -118,7 +120,7 @@ for b in benches
             supervise(envs[sys], joinpath(ROOT, "lib", "worker.jl"), "F_integration", sys, out, tF)
         end
     elseif b == "I"
-        for sys in ("giac", "symbolics", "symengine", "symj", "sympy", "computeengine")
+        for sys in SCALE_SYSTEMS_TO_RUN
             out = joinpath(RESULTS, "I_scale_$(sys).tsv")
             fresh(out)
             supervise(envs[sys], joinpath(ROOT, "lib", "worker.jl"), "I_scale", sys, out, tI)
