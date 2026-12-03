@@ -283,6 +283,11 @@ machine; it is not a conversion factor for comparing raw times across hosts.
 
 ## Reproducibility notes
 
+- As of 2026-12-03, the updated Nixpkgs pin still provides SageMath 10.9;
+  upstream has released [SageMath 10.10](https://github.com/sagemath/sage/releases/tag/10.10).
+  The Sage adapters therefore do not yet run the latest stable Sage release.
+  Updating Sage requires a reproducible package and validation of the four
+  Sage adapters; no result for 10.10 is claimed here.
 - Inputs are never drawn at run time. The semiprimes of bench C were produced
   once by `C_ifactor/generate_inputs.jl` (next prime after fixed starting
   points) and pasted into `inputs.jl`.
