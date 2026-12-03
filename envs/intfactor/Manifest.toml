@@ -101,32 +101,22 @@ uuid = "78b55507-aeef-58d4-861c-77aaff3498b1"
 version = "0.21.0+0"
 
 [[deps.Giac]]
-deps = ["CommonSolve", "CxxWrap", "GIAC_jll", "Libdl", "LinearAlgebra", "TOML", "Tables", "libcxxwrap_julia_jll", "libgiac_julia_jll"]
+deps = ["CommonSolve", "CxxWrap", "GIAC_jll", "Libdl", "LinearAlgebra", "Tables", "libcxxwrap_julia_jll", "libgiac_julia_jll"]
 path = "../../Giac.jl"
 uuid = "e4421f97-9838-4fd0-9fa5-94f11373bf78"
 version = "0.14.3"
 
     [deps.Giac.extensions]
-    GiacBlockArraysExt = "BlockArrays"
     GiacLibPARIExt = "LibPARI"
     GiacMCPExt = "ModelContextProtocol"
     GiacMathJSONExt = "MathJSON"
-    GiacNemoExt = "Nemo"
-    GiacOpenMathExt = "OpenMath"
-    GiacSymPyExt = "SymPy"
-    GiacSymbolicUtilsExt = "SymbolicUtils"
     GiacSymbolicsExt = "Symbolics"
     GiacTermInterfaceExt = "TermInterface"
 
     [deps.Giac.weakdeps]
-    BlockArrays = "8e7c35d0-a365-5155-bbbb-fb81a777f24e"
     LibPARI = "75bc234d-eb99-4f80-8816-cb1dc773483e"
     MathJSON = "77215b4b-6f01-425c-beac-950ae6536d4d"
     ModelContextProtocol = "c58f755f-f2a7-4f48-bf29-4e9659b78499"
-    Nemo = "2edaba10-b0f1-5616-af89-8c11ac63239a"
-    OpenMath = "a3e62119-7808-4860-a560-991581b033be"
-    SymPy = "24249f21-da20-56a4-8eb1-6a02cf4ae2e6"
-    SymbolicUtils = "d1185830-fcd6-423d-90d6-eec64667417b"
     Symbolics = "0c5d862f-8b57-4792-8d23-62f2024744c7"
     TermInterface = "8ea1fca8-c5ef-4a55-8b96-4e9afe9c9a3c"
 

@@ -6,3 +6,4 @@ results/**/*.progress
 /public/
 __pycache__/
 *.pyc
+/envs/sage/.pixi/

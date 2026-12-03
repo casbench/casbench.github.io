@@ -59,7 +59,40 @@
         url = "https://registry.npmjs.org/@cortex-js/compute-engine/-/compute-engine-0.210.1.tgz";
         hash = "sha256-6HA2FGZXp/jTPjCTQAneCSfqmOkR8Rw4h7lZOQwVhRc=";
       };
-      runtimeInputs = [ julia python pkgs.git pkgs.util-linux pkgs.coreutils pkgs.maxima pkgs.fricas pkgs.sage pkgs.giac pkgs.macaulay2 pkgs.nodejs_26 ];   # Maxima, FriCAS, SageMath (and the giac binary it drives), Macaulay2, Node.js for the Compute Engine
+      # Sage 10.10 and Maxima 5.50 are not yet in nixpkgs. Their conda-forge
+      # builds and transitive dependencies are fixed by envs/sage/pixi.lock.
+      # The FHS environment lets conda binaries run on NixOS without changing
+      # the host. Sage's Giac and FriCAS backends still use the Nix binaries.
+      sageFhs = pkgs.buildFHSEnv {
+        name = "casbench-pixi";
+        targetPkgs = p: [ p.pixi p.bash p.coreutils ];
+        runScript = "pixi";
+      };
+      sageBackends = pkgs.lib.makeBinPath [ pkgs.giac pkgs.fricas ];
+      sage = pkgs.writeShellScriptBin "sage" ''
+        d="''${BENCH_DIR:-$PWD}"
+        manifest="$d/envs/sage/pixi.toml"
+        if [ "''${1:-}" = -python ]; then
+          shift
+          export CASBENCH_SAGE_BACKENDS=${sageBackends}
+          exec ${sageFhs}/bin/casbench-pixi run --locked --manifest-path "$manifest" \
+            bash -c 'export PATH="$CASBENCH_SAGE_BACKENDS:$PATH"; exec python "$@"' -- "$@"
+        fi
+        exec ${sageFhs}/bin/casbench-pixi run --locked --manifest-path "$manifest" sage "$@"
+      '';
+      maxima = pkgs.writeShellScriptBin "maxima" ''
+        d="''${BENCH_DIR:-$PWD}"
+        if [ "''${1:-}" = --version ]; then
+          output=$(${sageFhs}/bin/casbench-pixi run --locked --manifest-path "$d/envs/sage/pixi.toml" maxima --version)
+          while IFS= read -r line; do
+            case "$line" in "Maxima "*) printf '%s\n' "$line"; exit 0 ;; esac
+          done <<< "$output"
+          echo "Maxima version not found" >&2
+          exit 1
+        fi
+        exec ${sageFhs}/bin/casbench-pixi run --locked --manifest-path "$d/envs/sage/pixi.toml" maxima "$@"
+      '';
+      runtimeInputs = [ julia python pkgs.git pkgs.util-linux pkgs.coreutils maxima pkgs.fricas sage pkgs.giac pkgs.macaulay2 pkgs.nodejs_26 ];
       envHook = ''
         export JULIA_PYTHONCALL_EXE=${python}/bin/python3
         export JULIA_CONDAPKG_BACKEND=Null
@@ -77,12 +110,23 @@
           [ -f "$d/run_all.jl" ] || d="$PWD/benchmark"
           [ -f "$d/run_all.jl" ] || { echo "run from the repository or benchmark directory, or set BENCH_DIR" >&2; exit 1; }
           cd "$d"
+          # Install the locked Sage/Maxima environment before timing starts.
+          # Simple benches that do not use either system need no conda setup.
+          needsSage=false
+          if [ "$#" -eq 0 ]; then needsSage=true; fi
+          for bench in "$@"; do
+            case "$bench" in A-interfaces|F|G|G-hard|H|J) needsSage=true ;; esac
+          done
+          if "$needsSage"; then
+            ${sageFhs}/bin/casbench-pixi install --locked --manifest-path "$d/envs/sage/pixi.toml"
+          fi
           h="''${BENCH_HOST:-$(hostname)}"
           mkdir -p "results/$h"
           {
             echo "# environment capture $(date -u +%Y-%m-%dT%H:%M:%SZ)"
             echo "flake_rev ${self.rev or "dirty"}"
             echo "nixpkgs_rev ${nixpkgs.rev}"
+            sha256sum envs/sage/pixi.lock
             julia --startup-file=no -e 'using InteractiveUtils; versioninfo()'
             lscpu
           } >> "results/$h/environment.txt" 2>&1

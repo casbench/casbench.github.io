@@ -59,8 +59,8 @@ SOURCES = [
     ("The classical polynomial systems of the literature (Katsura, cyclic-n, eco, noon, Henrion, Chandrasekhar)",
      "mathematical definitions; no code or collection copied",
      "benches G and J; tools/groebner/systems.jl writes them from their definitions."),
-    ("[GrobX 0.73.3](https://github.com/code1-de/grobx)", "GPL-3.0-only",
-     "compared Gröbner engine; no external problem collection copied. The Linux wheel and its hash are pinned in flake.nix."),
+    ("[GrobX](https://github.com/code1-de/grobx)", "GPL-3.0-only",
+     "compared Gröbner engine; historical results used 0.73.3. The current Linux wheel and its hash are pinned in flake.nix; no external problem collection copied."),
     (f"[OpenSymbolicRules]({OSR}) v1 integration rules", "MIT",
      "bench H is derived from them: every rule's integrand and conditions, its Lean verdict and certified antiderivative, "
      "pinned as the git submodule osr/Integration (also written by the author: see Disclosures)."),

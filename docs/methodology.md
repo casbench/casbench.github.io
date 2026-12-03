@@ -200,7 +200,8 @@ The subprocess adapters (`maxima`, `fricas`, `sage_<engine>`, `macaulay2`;
 system's own wall time of the call (reported as the warm time; the first-call
 time includes the start-up) and, for bench F, the numeric values of the
 answer at the check points, so that the generic check applies unchanged.
-These systems come from nixpkgs (`flake.nix`). The Sage columns measure an
+FriCAS and Macaulay2 come from nixpkgs; SageMath and Maxima use the locked
+conda-forge environment described below. The Sage columns measure an
 engine *through Sage's interfaces*, which is what the 12000.org tests did for
 Giac, Maxima and FriCAS, and the interface shows: Sage's pexpect interface to
 giac cannot read an answer that giac prints with a warning (reported as an
@@ -283,11 +284,12 @@ machine; it is not a conversion factor for comparing raw times across hosts.
 
 ## Reproducibility notes
 
-- As of 2026-12-03, the updated Nixpkgs pin still provides SageMath 10.9;
-  upstream has released [SageMath 10.10](https://github.com/sagemath/sage/releases/tag/10.10).
-  The Sage adapters therefore do not yet run the latest stable Sage release.
-  Updating Sage requires a reproducible package and validation of the four
-  Sage adapters; no result for 10.10 is claimed here.
+- SageMath 10.10 and Maxima 5.50.0 are provided by conda-forge, with every
+  dependency pinned in `envs/sage/pixi.lock`. A Nix FHS wrapper runs these
+  builds on NixOS; the environment is installed before measurement. Sage's
+  Giac and FriCAS backends use the Nix-pinned binaries, while Sage/Maxima uses
+  the locked Maxima build. Wrapper startup is included where the benchmark
+  measures process startup. Historical results retain their original versions.
 - Inputs are never drawn at run time. The semiprimes of bench C were produced
   once by `C_ifactor/generate_inputs.jl` (next prime after fixed starting
   points) and pasted into `inputs.jl`.
@@ -300,9 +302,9 @@ machine; it is not a conversion factor for comparing raw times across hosts.
 - To reproduce a historical environment, check out the harness and submodule
   revisions recorded for that run, then use `nix run .#bench` with its
   `flake.lock` and manifests. The pins on the current branch can be newer than
-  the published measurements. The 2026-12-03 update also advances the Giac.jl
-  submodule to a development commit after its 0.14.3 release; its exact commit
-  is recorded rather than presented as a new release. `nix flake metadata .
+  the published measurements. The Giac.jl submodule is pinned to its latest
+  release, 0.14.3. SymJ.jl has no published release or tag; its Git commit is
+  pinned and its development status is recorded. `nix flake metadata .
   --json` prints the pinned nixpkgs revision.
 - CI does not run the benches; it checks that `tables/`, `figures/` and
   `results/summary.md` are what `make_tables.jl` produces from the committed

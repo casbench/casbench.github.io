@@ -36,10 +36,12 @@ AI assistance row exists. See `CONTRIBUTING.md`.
 
 - Before a new benchmark campaign or a dependency update, check the latest
   stable releases of every compared system and its Julia wrapper against the
-  authoritative registry or upstream release. Update each system to the latest
-  compatible stable release where possible, rather than silently retaining an
-  older pin. Include direct Julia environments and Git sources, Nix-provided
+  authoritative registry or upstream release. Use the latest compatible stable
+  release of each system, including Git sources, Julia environments,
   subprocesses, Python wheels and the Compute Engine npm package and runtime.
+  A development branch does not replace a published release. If a system has no
+  release, identify its pinned development revision explicitly. If nixpkgs is
+  behind upstream, seek a reproducible pinned alternative before retaining it.
 - Pin the resolved versions, revisions and hashes in the corresponding Julia
   manifests, submodules, `flake.lock`, package URLs and dependency files. Keep
   the builds reproducible; do not resolve moving versions at benchmark runtime.

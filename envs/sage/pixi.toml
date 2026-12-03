@@ -1,0 +1,9 @@
+[workspace]
+name = "casbench-sage"
+version = "0.1.0"
+channels = ["conda-forge"]
+platforms = ["linux-64"]
+[dependencies]
+sage = "==10.10"
+maxima = "==5.50.0"
+python = "3.13.*"
