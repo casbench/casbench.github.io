@@ -244,11 +244,19 @@ Every file is copied unchanged from the run that wrote it and named in
   received the case (the SymJ.jl run at fad4bc5 lost SymJ's own `lambertw`
   and is not published);
 - bench D for SymEngine.jl at ae15afc on 2026-11-28, whose adapter passes
-  `series` and `det` their arguments in the form SymEngine.jl takes.
+  `series` and `det` their arguments in the form SymEngine.jl takes;
 
-Not included: the hard tier of bench G, whose files hold the full bases (up
-to 104 MB a file) and were measured in earlier runs; they are kept with their
-checksums in the review archive.
+- the hard tier of bench G at fad4bc5 on 2026-11-29, for every system of
+  bench G, one system after another on a quiet host (load 1.0 to 2.7). The
+  five files over 50 MB, which hold the full bases (up to 104 MB, over
+  GitHub's file and Pages limits), are published here as
+  `G_groebner_hard_<system>_summary.tsv` (`tools/g_hard_summary.py`: the
+  same records without the bases and the inputs); the full files of every
+  system are assets of the release
+  [`results-host-2-ghard-20261128`](https://github.com/casbench/casbench.github.io/releases/tag/results-host-2-ghard-20261128),
+  compressed with xz, with their `SHA256SUMS`. `SOURCES.tsv` gives the
+  checksum of each summary and, as `sha256_as_written`, that of its full
+  file.
 
 Known limits of these files: the Symbolics.jl and SymJ.jl adapters have no
 symbolic form for `FresnelC`, `FresnelS` or `polylog` (bench F cases 613 to
@@ -267,7 +275,8 @@ cases measured on a quiet host). Cases 304 and 315 of that file reach the
 memory limit of 5 GiB in one run and not in the other.
 
 All runs were written under the neutral host name (`BENCH_HOST`), so the
-files need no renaming: `sha256_as_written` equals `sha256` in `SOURCES.tsv`.
+files need no renaming: `sha256_as_written` equals `sha256` in `SOURCES.tsv`,
+except for the summaries of the hard tier.
 Earlier host-2 files, from the partial campaign of 2026-11-23 to 26, are in
 the git history.
 
