@@ -29,6 +29,7 @@ from collections import Counter
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import latexify  # noqa: E402
 import xlsx  # noqa: E402
+import ods  # noqa: E402
 
 csv.field_size_limit(1 << 30)   # a Gröbner basis in the result column exceeds the default 128 KiB field
 
@@ -1176,8 +1177,10 @@ class Site:
                     raw += (f" (summaries without the bases: the full files are assets of a [release]({REPO}/releases) of the "
                             f"repository, named with their checksums in [`SOURCES.tsv`]({self.up}data/{self.reference}/SOURCES.tsv))")
         out += f"Raw data (TSV, one file per system): {raw}; [all benches]({self.up}data/results.zip); [every file]({self.up}data/).\n\n"
-        out += (f"Spreadsheet of the case table below: [{key}.xlsx]({self.up}data/{self.reference}/{key}.xlsx) (statuses "
-                "coloured by conditional formats, heading and case columns frozen, every status linked to its answer).\n\n")
+        out += (f"Download the complete case table: [CSV]({self.up}data/{self.reference}/{key}.csv), "
+                f"[XLSX]({self.up}data/{self.reference}/{key}.xlsx), [ODS]({self.up}data/{self.reference}/{key}.ods). "
+                "The table's CSV export button also supports the current filters and sort order. "
+                "Spreadsheet statuses link to their answers.\n\n")
         out += self.host_note(key)
         out += ("## Answer statuses by system\n\nEach bar shows the distribution of recorded case statuses for a system; "
                 "segment labels are case counts. Percentages use all recorded cases, including unavailable operations; "
@@ -1249,7 +1252,7 @@ class Site:
         return out
 
     def spreadsheet(self, key, path):
-        """The case table of a bench page as an XLSX file: a status and a time column per system (and the self-check
+        """Export the same case table as CSV, XLSX and ODS, with a status and a time column per system (and the self-check
         where the page has it), each status linked to that system's answer on the case page."""
         names = sorted(self.results[key])
         by_idx = self.by_case(key)
@@ -1280,6 +1283,11 @@ class Site:
         fills = {st: TONE_FILLS[tone] for st, tone in BADGE_TONES.items() if tone in TONE_FILLS}
         path.parent.mkdir(parents=True, exist_ok=True)
         xlsx.write_xlsx(path, BENCHES.get(key, (key, ""))[0], header, rows, freeze_cols=2, status_fills=fills, widths=widths)
+        ods.write_ods(path.with_suffix(".ods"), BENCHES.get(key, (key, ""))[0], header, rows, status_fills=fills)
+        with path.with_suffix(".csv").open("w", encoding="utf-8", newline="") as stream:
+            writer = csv.writer(stream, lineterminator="\n")
+            writer.writerow(header)
+            writer.writerows([[value[0] if isinstance(value, tuple) else value for value in row] for row in rows])
 
     def case_pages(self, key):
         """(directory, markdown) for every case of a bench: the statement, then each system's answer."""
@@ -1664,8 +1672,9 @@ class Site:
                 "are full text using TSV backslash escapes. Historical input, output and notes may be truncated. "
                 "Times are in seconds; the remaining files include machine and environment records, "
                 "the history of the runs on every host, the summary "
-                "and the fixed inputs. Each bench page also offers its table as CSV, filtered and sorted as shown, and as a "
-                "spreadsheet (`data/HOST/BENCH.xlsx`, statuses coloured, every status linked to its answer).\n\n"
+                "and the fixed inputs. Each bench page offers the complete case table as CSV, XLSX and ODS "
+                "(`data/HOST/BENCH`); the table's CSV button additionally exports the filtered and sorted view. "
+                "Spreadsheet statuses are coloured and link to their answers.\n\n"
                 "- [results.zip](../../data/results.zip): everything below in one archive.\n")
         for name, size in files:
             out += f"- [{esc(name)}](../../data/{name}) ({size // 1024 + 1} kB)\n"

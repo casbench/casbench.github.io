@@ -459,7 +459,8 @@ class SiteGenTests(unittest.TestCase):
         path = out / "static" / "data" / "testhost" / "D_coverage.xlsx"
         self.assertTrue(path.exists())
         bench = (out / "content" / "results" / "d_coverage" / "_index.md").read_text(encoding="utf-8")
-        self.assertIn("(../../data/testhost/D_coverage.xlsx)", bench)
+        for extension in ("csv", "xlsx", "ods"):
+            self.assertIn(f"(../../data/testhost/D_coverage.{extension})", bench)
         with zipfile.ZipFile(path) as z:
             self.assertIsNone(z.testzip())
             sheet = ET.fromstring(z.read("xl/worksheets/sheet1.xml"))
@@ -495,9 +496,29 @@ class SiteGenTests(unittest.TestCase):
         self.assertEqual(links["D2"], f"{base}results/d_coverage/001-factor-x-4-1/#sys-giac-jl")
         self.assertEqual(links["B2"], f"{base}results/d_coverage/001-factor-x-4-1/")
         self.assertEqual(len(links), 4 + 6)        # every case name (4) and every recorded status (6)
-        first = path.read_bytes()
+        with path.with_suffix(".csv").open(encoding="utf-8", newline="") as stream:
+            exported = list(csv.reader(stream))
+        self.assertEqual(exported[0], header)
+        self.assertEqual(exported[1][:6], ["1", "factor x^4-1", "factor", "verified", "0.0002", "verified"])
+        with zipfile.ZipFile(path.with_suffix(".ods")) as z:
+            self.assertEqual(z.namelist()[0], "mimetype")
+            self.assertEqual(z.getinfo("mimetype").compress_type, zipfile.ZIP_STORED)
+            self.assertEqual(z.read("mimetype"), b"application/vnd.oasis.opendocument.spreadsheet")
+            document = ET.fromstring(z.read("content.xml"))
+            ET.fromstring(z.read("META-INF/manifest.xml"))
+        ons = {"table": "urn:oasis:names:tc:opendocument:xmlns:table:1.0",
+               "text": "urn:oasis:names:tc:opendocument:xmlns:text:1.0",
+               "office": "urn:oasis:names:tc:opendocument:xmlns:office:1.0",
+               "xlink": "http://www.w3.org/1999/xlink"}
+        ods_rows = document.findall(".//table:table-row", ons)
+        self.assertEqual(["".join(c.itertext()) for c in ods_rows[0]], header)
+        self.assertEqual(["".join(c.itertext()) for c in ods_rows[1]][:6], exported[1][:6])
+        self.assertEqual(ods_rows[1][4].get("{%s}value-type" % ons["office"]), "float")
+        self.assertEqual(len(document.findall(".//text:a", ons)), 4 + 6)
+        self.assertEqual(ods_rows[1][3].find(".//text:a", ons).get("{%s}href" % ons["xlink"]), links["D2"])
+        first = {ext: path.with_suffix(ext).read_bytes() for ext in (".csv", ".xlsx", ".ods")}
         sitegen.generate(root, out)                                       # the same results give the same file
-        self.assertEqual(first, path.read_bytes())
+        self.assertEqual(first, {ext: path.with_suffix(ext).read_bytes() for ext in first})
 
     def test_history(self):
         root = self.make_root()
