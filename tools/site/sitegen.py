@@ -28,6 +28,7 @@ from collections import Counter
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import latexify  # noqa: E402
+import xlsx  # noqa: E402
 
 csv.field_size_limit(1 << 30)   # a Gröbner basis in the result column exceeds the default 128 KiB field
 
@@ -230,6 +231,11 @@ def system_slug(label):
     return re.sub(r"[^a-z0-9]+", "-", label.lower()).strip("-")
 
 
+def system_anchor(label):
+    """Anchor of a system's answer on a case page: every table cell of a bench links to it."""
+    return "sys-" + system_slug(label)
+
+
 def slug(idx, name):
     """Directory name of a case page: index and a short ASCII form of the case name."""
     t = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:48].rstrip("-")
@@ -302,6 +308,11 @@ def etime(r):
 
 
 SOLVED_STATUSES = {"verified", "verified_numeric", "verified_symbolic"}
+TIMED_STATUSES = SOLVED_STATUSES | {"wrong", "unverified", "unsolved"}   # the statuses a table shows a time for
+# the badge tones as spreadsheet colours (font, fill), for the conditional formats of the XLSX tables
+TONE_FILLS = {"good": ("065F46", "D1FAE5"), "bad": ("991B1B", "FEE2E2"), "info": ("1E40AF", "DBEAFE"),
+              "alt-dashed": ("5B21B6", "EDE9FE"), "neutral-dashed": ("475569", "F1F5F9"),
+              "warn-dashed": ("9A3412", "FFEDD5"), "warn": ("92400E", "FEF3C7")}
 
 
 def operation_metrics(rows):
@@ -1116,14 +1127,16 @@ class Site:
                 verification = k in self.VERIFIED_BENCHES and self.has_self_check(k)
                 for c, rows in self.system_columns(self.results, k, system):
                     title = BENCHES[k][0] + (f" ({c})" if c != system else "")
-                    out += f"<details><summary>{esc(title)}: {len(rows)} cases</summary>\n\n<div class=\"filterable\">\n\n"
+                    out += f"<details><summary>{esc(title)}: {len(rows)} cases</summary>\n\n<div class=\"filterable\" data-sticky-cols=\"2\">\n\n"
                     out += "| # | case | op | status | time |" + (" self-check |" if verification else "") + "\n"
                     out += "|---|---|---|---|---|" + ("---|" if verification else "") + "\n"
                     for r in sorted(rows, key=lambda r: r["idx"]):
-                        t = fmt_time(etime(r)) if r["status"] in SOLVED_STATUSES | {"wrong", "unverified", "unsolved"} else ""
+                        t = fmt_time(etime(r)) if r["status"] in TIMED_STATUSES else ""
                         vs = r.get("verify_status", "")
-                        out += (f"| {r['idx']} | [{esc(r['case'])}](../../{k.lower()}/{slug(r['idx'], r['case'])}/) | `{esc(r['op'])}` | "
-                                f"{badge(r['status'])} | {t} |" + (f" {badge(vs) if vs else 'not measured'} |" if verification else "") + "\n")
+                        page = f"../../{k.lower()}/{slug(r['idx'], r['case'])}/"
+                        answer = f"{page}#{system_anchor(r['system'])}"
+                        out += (f"| {r['idx']} | [{esc(r['case'])}]({page}) | `{esc(r['op'])}` | "
+                                f"[{badge(r['status'])}]({answer}) | {t} |" + (f" {f'[{badge(vs)}]({answer})' if vs else 'not measured'} |" if verification else "") + "\n")
                     out += "\n</div>\n\n</details>\n\n"
         return out
 
@@ -1151,7 +1164,8 @@ class Site:
         out = front(title, weight, linkTitle=title.split(". ", 1)[-1])
         out += f"{desc} Source: [`{key}/`]({BLOB}/{key}), results: [`results/`]({BLOB}/results).\n\n"
         out += ("Time shown: the minimum over repeated calls (warm; for a system run as a process, its own in-process time of "
-                "the single call), else the first call. Type to filter, click a heading to sort, click a case for every answer.\n\n")
+                "the single call), else the first call. Type to filter, click a heading to sort, click a case for every answer, "
+                "click a status for that system's input and output.\n\n")
         raw = ", ".join(f"[{esc(s)}]({self.up}data/{self.reference}/{key}_{self.system_key(key, s)}.tsv)" for s in names)
         if key == "G_groebner":
             hostdir = self.root / "results" / self.reference
@@ -1162,6 +1176,8 @@ class Site:
                     raw += (f" (summaries without the bases: the full files are assets of a [release]({REPO}/releases) of the "
                             f"repository, named with their checksums in [`SOURCES.tsv`]({self.up}data/{self.reference}/SOURCES.tsv))")
         out += f"Raw data (TSV, one file per system): {raw}; [all benches]({self.up}data/results.zip); [every file]({self.up}data/).\n\n"
+        out += (f"Spreadsheet of the case table below: [{key}.xlsx]({self.up}data/{self.reference}/{key}.xlsx) (statuses "
+                "coloured by conditional formats, heading and case columns frozen, every status linked to its answer).\n\n")
         out += self.host_note(key)
         out += ("## Answer statuses by system\n\nEach bar shows the distribution of recorded case statuses for a system; "
                 "segment labels are case counts. Percentages use all recorded cases, including unavailable operations; "
@@ -1204,7 +1220,7 @@ class Site:
                     "no mark an operation the system does not have.\n\n")
             out += svg_dotplot(by_idx, names, self.categories if key == "E_suite" else None, f"{title}: time per case and system")
             out += "\n"
-        out += '<div class="filterable">\n\n'
+        out += '<div class="filterable" data-sticky-cols="2">\n\n'
         cat = key == "E_suite" and self.categories
         verification = key in self.VERIFIED_BENCHES and self.has_self_check(key)
         headers = [h for s in names for h in ([esc(s), esc(s) + " self-check"] if verification else [esc(s)])]
@@ -1215,21 +1231,55 @@ class Site:
             cells = []
             for s in names:
                 r = e.get(s)
+                answer = f"{slug(i, e['case'])}/#{system_anchor(s)}"
                 if r is None:
                     cells.append("")
                 elif r["status"] == "unavailable":
-                    cells.append(badge("unavailable"))
+                    cells.append(f"[{badge('unavailable')}]({answer})")
                 else:
-                    t = fmt_time(etime(r)) if r["status"] in SOLVED_STATUSES | {"wrong", "unverified", "unsolved"} else ""
-                    cells.append(badge(r["status"]) + (f" {t}" if t else ""))
+                    t = fmt_time(etime(r)) if r["status"] in TIMED_STATUSES else ""
+                    cells.append(f"[{badge(r['status'])}" + (f" {t}" if t else "") + f"]({answer})")
                 if verification:
                     vs = r.get("verify_status", "") if r else ""
                     vt = r.get("verify_time_s", math.nan) if r else math.nan
-                    cells.append(badge(vs) + (f" {fmt_time(vt)}" if math.isfinite(vt) else "") if vs else "not measured")
+                    cells.append(f"[{badge(vs)}" + (f" {fmt_time(vt)}" if math.isfinite(vt) else "") + f"]({answer})" if vs else "not measured")
             out += (f"| {i} | [{esc(e['case'])}]({slug(i, e['case'])}/) |" + (f" {esc(self.categories.get(i, ''))} |" if cat else "")
                     + f" `{esc(e['op'])}` | " + " | ".join(cells) + " |\n")
         out += "\n</div>\n"
         return out
+
+    def spreadsheet(self, key, path):
+        """The case table of a bench page as an XLSX file: a status and a time column per system (and the self-check
+        where the page has it), each status linked to that system's answer on the case page."""
+        names = sorted(self.results[key])
+        by_idx = self.by_case(key)
+        cat = key == "E_suite" and self.categories
+        verification = key in self.VERIFIED_BENCHES and self.has_self_check(key)
+        pages = f"{self.base_url}results/" + (f"{self.view_of}/" if self.view_of else "") + f"{key.lower()}/"
+        header = ["#", "case"] + (["category"] if cat else []) + ["op"]
+        widths = [6, 48] + ([20] if cat else []) + [14]
+        for s in names:
+            header += [s, f"{s} time (s)"] + ([f"{s} self-check"] if verification else [])
+            widths += [16, 12] + ([16] if verification else [])
+        rows = []
+        for i in sorted(by_idx):
+            e = by_idx[i]
+            page = f"{pages}{slug(i, e['case'])}/"
+            row = [i, (e["case"], page)] + ([self.categories.get(i, "")] if cat else []) + [e["op"]]
+            for s in names:
+                r = e.get(s)
+                if r is None:
+                    row += [None, None] + ([None] if verification else [])
+                    continue
+                answer = f"{page}#{system_anchor(s)}"
+                row += [(r["status"], answer), etime(r) if r["status"] in TIMED_STATUSES else None]
+                if verification:
+                    vs = r.get("verify_status", "")
+                    row.append((vs, answer) if vs else "not measured")
+            rows.append(row)
+        fills = {st: TONE_FILLS[tone] for st, tone in BADGE_TONES.items() if tone in TONE_FILLS}
+        path.parent.mkdir(parents=True, exist_ok=True)
+        xlsx.write_xlsx(path, BENCHES.get(key, (key, ""))[0], header, rows, freeze_cols=2, status_fills=fills, widths=widths)
 
     def case_pages(self, key):
         """(directory, markdown) for every case of a bench: the statement, then each system's answer."""
@@ -1288,7 +1338,7 @@ class Site:
             sources = self.task_sources(key)
             for s in systems:
                 r = e[s]
-                out += f"## {esc(s)} {badge(r['status'])}\n\n#### Input\n\n"
+                out += f"## {esc(s)} {badge(r['status'])} {{#{system_anchor(s)}}}\n\n#### Input\n\n"
                 if r.get("input"):
                     out += fence(r["input"].replace(" ⏎ ", "\n")) + "\n"
                 else:
@@ -1614,7 +1664,8 @@ class Site:
                 "are full text using TSV backslash escapes. Historical input, output and notes may be truncated. "
                 "Times are in seconds; the remaining files include machine and environment records, "
                 "the history of the runs on every host, the summary "
-                "and the fixed inputs. Each bench page also offers its table as CSV, filtered and sorted as shown.\n\n"
+                "and the fixed inputs. Each bench page also offers its table as CSV, filtered and sorted as shown, and as a "
+                "spreadsheet (`data/HOST/BENCH.xlsx`, statuses coloured, every status linked to its answer).\n\n"
                 "- [results.zip](../../data/results.zip): everything below in one archive.\n")
         for name, size in files:
             out += f"- [{esc(name)}](../../data/{name}) ({size // 1024 + 1} kB)\n"
@@ -1843,6 +1894,7 @@ def generate(root, out):
         write(c / "results" / "systems" / system_slug(system) / "_index.md", site.system_page(system, w))
     for w, key in enumerate(site.results, 2):
         write(c / "results" / key.lower() / "_index.md", site.bench_page(key, w))
+        site.spreadsheet(key, s / "data" / site.reference / f"{key}.xlsx")
         for d, text in site.case_pages(key):
             write(c / "results" / key.lower() / d / "_index.md", text)
     for host in [h for h in site.hosts if h != site.reference]:
@@ -1853,6 +1905,7 @@ def generate(root, out):
         write(c / "results" / host / "_index.md", site.host_index(host, keys))
         for w, key in enumerate(keys, 1):
             write(c / "results" / host / key.lower() / "_index.md", view.bench_page(key, w))
+            view.spreadsheet(key, s / "data" / host / f"{key}.xlsx")
             for d, text in view.case_pages(key):
                 write(c / "results" / host / key.lower() / d / "_index.md", text)
     if "J_rur" not in site.results and (site.root / "J_rur" / "problems.jl").exists():

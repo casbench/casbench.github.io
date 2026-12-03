@@ -2,7 +2,9 @@
 //   - a text filter for the whole table and one filter box per column (all must match, case-insensitive);
 //   - click a heading to sort by it (again to reverse); shift+click adds it as a further key, so that
 //     several columns sort together, in the order shown by the small numbers next to the arrows;
-//   - values with a unit (2 µs, 15.3 ms, 1.20 s) and plain numbers sort numerically, the rest as text.
+//   - values with a unit (2 µs, 15.3 ms, 1.20 s) and plain numbers sort numerically, the rest as text;
+//   - a table inside an element with data-sticky-cols="N" scrolls in its own box, with its heading rows frozen at the
+//     top and its first N columns (the case number and name) frozen on the left.
 // Tables stay complete and readable without JavaScript.
 document.addEventListener("DOMContentLoaded", () => {
   const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
@@ -81,6 +83,36 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     (table.tHead ?? headerRow.parentNode).appendChild(filterRow);
 
+    // frozen heading rows and first columns
+    let layout = () => {};
+    const holder = table.closest("[data-sticky-cols]");
+    if (holder) {
+      const frozen = parseInt(holder.dataset.stickyCols, 10) || 0;
+      const scroller = document.createElement("div");
+      scroller.className = "table-scroll";
+      table.parentNode.insertBefore(scroller, table);
+      scroller.appendChild(table);
+      table.classList.add("table-frozen");
+      const headRows = [headerRow, filterRow];
+      layout = () => {
+        let top = 0;
+        headRows.forEach((tr) => {
+          Array.from(tr.cells).forEach((c) => { c.classList.add("frozen-head"); c.style.top = `${top}px`; });
+          top += tr.getBoundingClientRect().height;
+        });
+        let left = 0;
+        for (let col = 0; col < frozen; col++) {
+          Array.from(table.rows).forEach((tr) => {
+            const c = tr.cells[col];
+            if (c) { c.classList.add("frozen-col"); c.style.left = `${left}px`; }
+          });
+          left += headers[col]?.getBoundingClientRect().width ?? 0;
+        }
+      };
+      window.addEventListener("resize", layout);
+      table.closest("details")?.addEventListener("toggle", layout);   // a closed details measures zero
+    }
+
     const keys = [];   // [{col, asc}] in order of priority
     const render = () => {
       const needle = input.value.trim().toLowerCase();
@@ -93,6 +125,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (hit) shown += 1;
       });
       count.textContent = `${shown} of ${rows.length} rows`;
+      layout();   // filtering can change the column widths
     };
     const resort = () => {
       const sorted = rows.slice().sort((a, b) => {

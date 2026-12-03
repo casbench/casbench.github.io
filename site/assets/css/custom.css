@@ -25,3 +25,17 @@
 .sort-mark { font-size: .7rem; color: #3174ae; }
 .table-export { font: inherit; font-size: .78rem; padding: .3rem .6rem; border: 1px solid #94a3b8; border-radius: .3rem; background: transparent; color: inherit; cursor: pointer; }
 .table-export:hover { border-color: #3174ae; }
+/* bench tables: their own scroll box, heading rows frozen at the top, case number and name frozen on the left (tables.js) */
+.table-scroll { max-height: 80vh; overflow: auto; margin: 0 0 1rem; border: 1px solid #cbd5e1; border-radius: .3rem; }
+.dark .table-scroll { border-color: #334155; }
+.table-scroll > table.table-frozen { display: table; overflow: visible; margin: 0; border-collapse: separate; border-spacing: 0; }
+.table-scroll .table-frozen th, .table-scroll .table-frozen td { border-width: 0 1px 1px 0; }   /* separate borders: one line per edge */
+.table-frozen .frozen-head { position: sticky; z-index: 2; background: #f1f5f9; }
+.table-frozen .frozen-col { position: sticky; z-index: 1; background: #fff; }
+.table-frozen .frozen-head.frozen-col { z-index: 3; background: #f1f5f9; }
+.table-frozen td.frozen-col { max-width: 22rem; }
+.dark .table-frozen .frozen-head, .dark .table-frozen .frozen-head.frozen-col { background: #1e293b; }
+.dark .table-frozen .frozen-col { background: #111; }
+.content td a:has(.sk-badge) { text-decoration: none; color: inherit; }   /* a status cell links to its answer */
+.content td a:has(.sk-badge):hover .sk-badge { outline: 2px solid #3174ae; outline-offset: 1px; }
+@media (max-width: 640px) { .table-frozen .frozen-col { left: auto !important; } .table-frozen td.frozen-col { position: static; } }

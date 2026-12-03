@@ -422,6 +422,83 @@ class SiteGenTests(unittest.TestCase):
         self.assertTrue((out / "content" / "results" / "d_coverage" / "003-slow" / "_index.md").exists())
         self.assertTrue((out / "content" / "results" / "d_coverage" / "004-slow" / "_index.md").exists())
 
+    def test_every_status_links_to_its_answer(self):
+        # user, 2026-12-03: each result of a table opens the system's input and output for that case
+        root = self.make_root()
+        out = pathlib.Path(_mkdtemp())
+        sitegen.generate(root, out)
+        bench = (out / "content" / "results" / "d_coverage" / "_index.md").read_text(encoding="utf-8")
+        links = re.findall(r"\]\((\d{3}-[a-z0-9-]+)/#(sys-[a-z0-9-]+)\)", bench)
+        self.assertIn(("001-factor-x-4-1", "sys-giac-jl"), links)
+        self.assertIn(("002-ztrans-n", "sys-sympy"), links)                     # an unavailable operation links too
+        self.assertEqual(len(links), sum(len(rows) for rows in sitegen.Site(root).results["D_coverage"].values()))
+        for case, anchor in links:                                              # every anchor exists on its page
+            page = (out / "content" / "results" / "d_coverage" / case / "_index.md").read_text(encoding="utf-8")
+            self.assertRegex(page, r"(?m)^## .* \{#" + re.escape(anchor) + r"\}$")
+        self.assertIn('<div class="filterable" data-sticky-cols="2">', bench)   # case number and name frozen
+        system = (out / "content" / "results" / "systems" / "giac-jl" / "_index.md").read_text(encoding="utf-8")
+        self.assertIn("](../../d_coverage/001-factor-x-4-1/#sys-giac-jl)", system)
+        self.assertIn('data-sticky-cols="2"', system)
+
+    def test_tables_freeze_their_heading_and_case_columns(self):
+        js = (ROOT / "site" / "assets" / "js" / "tables.js").read_text(encoding="utf-8")
+        css = (ROOT / "site" / "assets" / "css" / "custom.css").read_text(encoding="utf-8")
+        self.assertIn('closest("[data-sticky-cols]")', js)
+        for rule in (".table-scroll {", ".table-frozen .frozen-head {", ".table-frozen .frozen-col {"):
+            self.assertIn(rule, css)
+        self.assertRegex(css, r"\.table-frozen \.frozen-head \{ position: sticky;")
+        self.assertRegex(css, r"\.table-frozen \.frozen-col \{ position: sticky;")
+
+    def test_bench_spreadsheet(self):
+        import xml.etree.ElementTree as ET
+        import zipfile
+        ns = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+        root = self.make_root()
+        out = pathlib.Path(_mkdtemp())
+        sitegen.generate(root, out)
+        path = out / "static" / "data" / "testhost" / "D_coverage.xlsx"
+        self.assertTrue(path.exists())
+        bench = (out / "content" / "results" / "d_coverage" / "_index.md").read_text(encoding="utf-8")
+        self.assertIn("(../../data/testhost/D_coverage.xlsx)", bench)
+        with zipfile.ZipFile(path) as z:
+            self.assertIsNone(z.testzip())
+            sheet = ET.fromstring(z.read("xl/worksheets/sheet1.xml"))
+            rels = ET.fromstring(z.read("xl/worksheets/_rels/sheet1.xml.rels"))
+            styles = ET.fromstring(z.read("xl/styles.xml"))
+            ET.fromstring(z.read("xl/workbook.xml"))
+            ET.fromstring(z.read("[Content_Types].xml"))
+        cells = {}
+        for c in sheet.iter("{%s}c" % ns["m"]):
+            t = c.find("m:is/m:t", ns)
+            v = c.find("m:v", ns)
+            cells[c.get("r")] = t.text if t is not None else (float(v.text) if v is not None else None)
+        header = [cells[f"{sitegen.xlsx.col_name(j)}1"] for j in range(7)]
+        self.assertEqual(header, ["#", "case", "op", "Giac.jl", "Giac.jl time (s)", "SymPy", "SymPy time (s)"])
+        self.assertNotIn("H1", cells)
+        self.assertEqual((cells["A2"], cells["B2"], cells["D2"], cells["E2"], cells["F2"]),
+                         (1.0, "factor x^4-1", "verified", 0.0002, "verified"))
+        self.assertEqual((cells["D3"], cells["F3"]), ("wrong", "unavailable"))
+        pane = sheet.find("m:sheetViews/m:sheetView/m:pane", ns)
+        self.assertEqual((pane.get("xSplit"), pane.get("ySplit"), pane.get("state")), ("2", "1", "frozen"))
+        self.assertIsNotNone(sheet.find("m:autoFilter", ns))
+        rules = {r.find("m:formula", ns).text: int(r.get("dxfId")) for r in sheet.iter("{%s}cfRule" % ns["m"])}
+        self.assertIn('"wrong"', rules)
+        self.assertIn('"verified"', rules)
+        dxfs = styles.findall("m:dxfs/m:dxf", ns)
+        fill = lambda status: dxfs[rules[f'"{status}"']].find("m:fill/m:patternFill/m:bgColor", ns).get("rgb")
+        self.assertEqual(fill("wrong"), "FF" + sitegen.TONE_FILLS["bad"][1])
+        self.assertEqual(fill("verified"), "FF" + sitegen.TONE_FILLS["good"][1])
+        targets = {r.get("Id"): r.get("Target") for r in rels}
+        links = {h.get("ref"): targets[h.get("{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id")]
+                 for h in sheet.iter("{%s}hyperlink" % ns["m"])}
+        base = sitegen.Site(root).base_url
+        self.assertEqual(links["D2"], f"{base}results/d_coverage/001-factor-x-4-1/#sys-giac-jl")
+        self.assertEqual(links["B2"], f"{base}results/d_coverage/001-factor-x-4-1/")
+        self.assertEqual(len(links), 4 + 6)        # every case name (4) and every recorded status (6)
+        first = path.read_bytes()
+        sitegen.generate(root, out)                                       # the same results give the same file
+        self.assertEqual(first, path.read_bytes())
+
     def test_history(self):
         root = self.make_root()
         (root / "results" / "history.tsv").write_text(
