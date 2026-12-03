@@ -1,8 +1,8 @@
 # This file is machine-generated - editing it directly is not advised
 
-julia_version = "1.13.3"
+julia_version = "1.13.4"
 manifest_format = "2.1"
-project_hash = "b8ac191c46a99ddb5e02b07b9b5036a797666960"
+project_hash = "0ce961dc11bb02a13549c35f4e6361a65e13b2d9"
 
 [[deps.ADTypes]]
 deps = ["PrecompileTools"]
@@ -22,18 +22,20 @@ version = "1.24.0"
     EnzymeCore = "f151be2c-9106-41f4-ab19-57ee4f262869"
 
 [[deps.AbstractAlgebra]]
-deps = ["Compat", "LinearAlgebra", "MacroTools", "PrecompileTools", "Preferences", "Random", "RandomExtensions", "SparseArrays"]
-git-tree-sha1 = "0cf4d60ca84d298ab63f45230e1f340077dc1e2b"
+deps = ["Compat", "LinearAlgebra", "MacroTools", "PrecompileTools", "Preferences", "Random", "RandomExtensions"]
+git-tree-sha1 = "d5c1f7dd87601281fc45fef74e300139a399f4a0"
 registries = "General"
 uuid = "c3fe647b-3220-5bb0-a1ea-a7954cac585d"
-version = "0.50.5"
+version = "0.51.4"
 
     [deps.AbstractAlgebra.extensions]
     IJuliaExt = "IJulia"
+    SparseArraysExt = "SparseArrays"
     TestExt = "Test"
 
     [deps.AbstractAlgebra.weakdeps]
     IJulia = "7073ff75-c697-5162-941a-fcdaad2a7d2a"
+    SparseArrays = "2f01184e-e22b-5df5-ae63-d93ebab69eaf"
     Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
 
 [[deps.AbstractPlutoDingetjes]]
@@ -75,10 +77,10 @@ version = "0.1.46"
 
 [[deps.Adapt]]
 deps = ["LinearAlgebra"]
-git-tree-sha1 = "eec8a0ad4e4b673afba213931504c360fffb8f97"
+git-tree-sha1 = "43b7434f232470bc07c45b4807d6ff44a27a827c"
 registries = "General"
 uuid = "79e6a3ab-5dfb-504d-930d-738a2a938a0e"
-version = "4.8.0"
+version = "4.8.1"
 weakdeps = ["SparseArrays", "StaticArrays"]
 
     [deps.Adapt.extensions]
@@ -370,10 +372,10 @@ version = "1.15.0"
 
 [[deps.Groebner]]
 deps = ["AbstractAlgebra", "Atomix", "Combinatorics", "Logging", "Nemo", "PrecompileTools", "Primes", "Printf", "Random", "SmallCollections", "TimerOutputs"]
-git-tree-sha1 = "c9197abb898233928ea1c110a1882629920a6b7c"
+git-tree-sha1 = "ce59cdf9050f5177d02330fa7b1483311549fc3c"
 registries = "General"
 uuid = "0b43b601-686d-58a3-8a1c-6623616c7cd4"
-version = "0.10.11"
+version = "0.10.12"
 weakdeps = ["DynamicPolynomials"]
 
     [deps.Groebner.extensions]
@@ -381,10 +383,10 @@ weakdeps = ["DynamicPolynomials"]
 
 [[deps.GruntzLimit]]
 deps = ["ScopedValues", "SpecialFunctions", "TermInterface"]
-git-tree-sha1 = "557f8afc7eb98da39577dee0d19cffc939a6b1f5"
+git-tree-sha1 = "951824cc55057b333dafe1081956fbd741895833"
 registries = "General"
 uuid = "549ac5eb-4437-4bd1-88f1-51d4e2fa49c9"
-version = "1.7.0"
+version = "1.9.1"
 
 [[deps.HashArrayMappedTries]]
 git-tree-sha1 = "2eaa69a7cab70a52b9687c8bf950a5a93ec895ae"
@@ -478,23 +480,24 @@ version = "1.12.0"
 
 [[deps.LLVM]]
 deps = ["CEnum", "LLVMExtra_jll", "Libdl", "PrecompileTools", "Preferences", "Printf", "ScopedValues", "Unicode"]
-git-tree-sha1 = "41c2ce7ec5a14c89b93dc6a5853bf2a91d7a8583"
+git-tree-sha1 = "a7194836881da153a30564349b1ba85e12515268"
 registries = "General"
 uuid = "929cbde3-209d-540e-8aea-75f648917ca0"
-version = "10.4.3"
+version = "10.8.2"
 
     [deps.LLVM.extensions]
     BFloat16sExt = "BFloat16s"
 
     [deps.LLVM.weakdeps]
     BFloat16s = "ab4f0b2a-ad5b-11e8-123f-65d77653426b"
+    LLVMGPU_jll = "a5c41ef1-0fc2-5e62-838b-0d6f5f7d5115"
 
 [[deps.LLVMExtra_jll]]
 deps = ["Artifacts", "JLLWrappers", "Libdl", "TOML"]
-git-tree-sha1 = "39def0b4521e0ef2bf26960d8965729f496bb4ec"
+git-tree-sha1 = "3fb7b7a73ff49f9c3820b536949c5bdaf7b807da"
 registries = "General"
 uuid = "dad2f222-ce93-54a1-a47d-0025e8a3acab"
-version = "0.0.56+0"
+version = "0.0.61+0"
 
 [[deps.LaTeXStrings]]
 git-tree-sha1 = "f88f3ccef05a6a72a0cf0ed417c8fd68530f4ab2"
@@ -535,13 +538,13 @@ version = "1.11.0"
 [[deps.MPFR_jll]]
 deps = ["Artifacts", "CompilerSupportLibraries_jll", "GMP_jll", "Libdl"]
 uuid = "3a97d323-0669-5f0c-9066-3539efd106a3"
-version = "4.2.2+0"
+version = "4.2.2+2"
 
 [[deps.MacroTools]]
-git-tree-sha1 = "1e0228a030642014fe5cfe68c2c0a818f9e3f522"
+git-tree-sha1 = "8411b920f59d8c0e5bab56748e0619275dc13bbb"
 registries = "General"
 uuid = "1914dd2f-81c6-5fcd-8719-6d5c9610ff09"
-version = "0.5.16"
+version = "0.5.17"
 
 [[deps.Markdown]]
 deps = ["Base64", "JuliaSyntaxHighlighting", "StyledStrings"]
@@ -586,22 +589,22 @@ version = "1.1.5"
 
 [[deps.Nemo]]
 deps = ["AbstractAlgebra", "FLINT_jll", "LinearAlgebra", "Random", "RandomExtensions", "SHA"]
-git-tree-sha1 = "9a1c91731d5127666be24468faf6da924fe71c3d"
+git-tree-sha1 = "6df1a9fbe1a25b633b5fb5c80a5bc0efec96e891"
 registries = "General"
 uuid = "2edaba10-b0f1-5616-af89-8c11ac63239a"
-version = "0.56.2"
+version = "0.57.2"
 
 [[deps.OpenBLAS32_jll]]
 deps = ["Artifacts", "CompilerSupportLibraries_jll", "JLLWrappers", "Libdl", "libblastrampoline_jll"]
-git-tree-sha1 = "5d1dcefd56c4e3edfaf995c08ae27f86d726f919"
+git-tree-sha1 = "5f3c793e9769276c7d272e396fea31f42f6ef883"
 registries = "General"
 uuid = "656ef2d0-ae68-5445-9ca0-591084a874a2"
-version = "0.3.34+1"
+version = "0.3.34+2"
 
 [[deps.OpenBLAS_jll]]
 deps = ["Artifacts", "CompilerSupportLibraries_jll", "Libdl"]
 uuid = "4536629a-c528-5b80-bd46-f80d51c5b363"
-version = "0.3.30+0"
+version = "0.3.30+1"
 
 [[deps.OpenLibm_jll]]
 deps = ["Artifacts", "CompilerSupportLibraries_jll", "Libdl"]
@@ -716,10 +719,10 @@ version = "1.2.2"
 
 [[deps.RischIntegrate]]
 deps = ["HypergeometricFunctions", "PolyLog", "PrecompileTools", "SpecialFunctions", "TermInterface"]
-git-tree-sha1 = "e721e9c3cee51cd3c366df45a9c9c70ed22321fb"
+git-tree-sha1 = "884066d9cd85d73b70d1bd31e1b09b7f9df1007b"
 registries = "General"
 uuid = "c180fd1b-065d-41df-ac4d-d8d9562c1957"
-version = "1.4.0"
+version = "1.5.1"
 
 [[deps.RuntimeGeneratedFunctions]]
 deps = ["ExprTools", "PrecompileTools", "SHA", "Serialization"]
@@ -884,10 +887,10 @@ version = "1.2.2"
 
 [[deps.SymbolicUtils]]
 deps = ["AbstractTrees", "ArrayInterface", "Combinatorics", "ConstructionBase", "DataStructures", "DocStringExtensions", "DynamicPolynomials", "EnumX", "ExproniconLite", "Graphs", "LinearAlgebra", "MacroTools", "Moshi", "MultivariatePolynomials", "MutableArithmetics", "NaNMath", "OrderedCollections", "PrecompileTools", "ReadOnlyArrays", "SciMLPublic", "Setfield", "SparseArrays", "SpecialFunctions", "StaticArraysCore", "SymbolicIndexingInterface", "TaskLocalValues", "TermInterface", "WeakCacheSets"]
-git-tree-sha1 = "2a3ffe75ff5ef6ac20c5cf3b94e6367688dfdcb1"
+git-tree-sha1 = "88471839cd63a848a471c5b070e8e3668d49e50a"
 registries = "General"
 uuid = "d1185830-fcd6-423d-90d6-eec64667417b"
-version = "4.56.1"
+version = "4.56.4"
 
     [deps.SymbolicUtils.extensions]
     SymbolicUtilsChainRulesCoreExt = "ChainRulesCore"
@@ -903,10 +906,10 @@ version = "4.56.1"
 
 [[deps.Symbolics]]
 deps = ["ADTypes", "AbstractPlutoDingetjes", "ArrayInterface", "Bijections", "CommonWorldInvalidations", "ConstructionBase", "DataStructures", "DiffRules", "DocStringExtensions", "DomainSets", "DynamicPolynomials", "IntervalSets", "Libdl", "LinearAlgebra", "LogExpFunctions", "MacroTools", "Markdown", "Moshi", "MultivariatePolynomials", "MutableArithmetics", "NaNMath", "PrecompileTools", "Preferences", "Primes", "RecipesBase", "RuntimeGeneratedFunctions", "SciMLPublic", "Setfield", "SparseArrays", "SpecialFunctions", "StaticArraysCore", "SymbolicIndexingInterface", "SymbolicLimits", "SymbolicUtils", "TermInterface"]
-git-tree-sha1 = "17f7ed4897106238d42fcd76b4750f160d899476"
+git-tree-sha1 = "0e09328a4f47377e52f4c5d7b1d1b258cd60a562"
 registries = "General"
 uuid = "0c5d862f-8b57-4792-8d23-62f2024744c7"
-version = "7.49.0"
+version = "7.50.1"
 
     [deps.Symbolics.extensions]
     SymbolicsD3TreesExt = "D3Trees"

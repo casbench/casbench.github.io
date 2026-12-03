@@ -292,9 +292,13 @@ the machine, which the calibration workload makes comparable.
   Frequency scaling is not controlled. Treat sub-millisecond differences as
   indicative. The earlier reference, `giac-bench`, was a Converix virtual
   machine (6 vCPU of an Intel Core i5-13500T, 7 GiB, NixOS).
-- To re-run the exact closure: `nix run .#bench` with the committed
-  `flake.lock` and manifests. `nix flake metadata . --json` prints the pinned
-  nixpkgs revision.
+- To reproduce a historical environment, check out the harness and submodule
+  revisions recorded for that run, then use `nix run .#bench` with its
+  `flake.lock` and manifests. The pins on the current branch can be newer than
+  the published measurements. The 2026-12-03 update also advances the Giac.jl
+  submodule to a development commit after its 0.14.3 release; its exact commit
+  is recorded rather than presented as a new release. `nix flake metadata .
+  --json` prints the pinned nixpkgs revision.
 - CI does not run the benches; it checks that `tables/`, `figures/` and
   `results/summary.md` are what `make_tables.jl` produces from the committed
   results, and tests the site generator.

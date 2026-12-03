@@ -1,4 +1,4 @@
-# GrobX 0.73.3 (GPL-3.0-only): a Python process per call, with its own
+# GrobX 0.202.1 (GPL-3.0-only): a Python process per call, with its own
 # in-process wall time. The common G check is performed separately in Julia.
 const SYSTEM = "GrobX"
 const VAR = Dict{Symbol,Any}()
@@ -61,7 +61,7 @@ function GROEBNER(polys::Vector{String}, vars::Vector{String}, p::Int)
     isempty(gs) && !occursin("<<STOP>>", txt) && error("GrobX returned no basis")
     GrobxBasis(gs, parse(Float64, timed[1]), parse(Int, rss[1]))
 end
-const OPS = Dict{Symbol,Any}(:groebner => GROBX_VERSION == "0.73.3" ? GROEBNER : missing)
+const OPS = Dict{Symbol,Any}(:groebner => GROBX_VERSION == "0.202.1" ? GROEBNER : missing)
 EVAL(ex, vals) = ex isa Number ? ex : nothing
 NTERMS(ex) = 1
 NFACTORS(ex) = 1

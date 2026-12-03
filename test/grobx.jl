@@ -6,7 +6,7 @@ include(joinpath(@__DIR__, "..", "G_groebner", "problems.jl"))
 include(joinpath(@__DIR__, "..", "G_groebner", "systems.jl"))
 
 @testset "GrobX Q and finite fields" begin
-    @test GROBX_VERSION == "0.73.3"
+    @test GROBX_VERSION == "0.202.1"
     @test "grobx" in selected_g_systems("")
     @test selected_g_systems("grobx") == ["grobx"]
     @test_throws ErrorException selected_g_systems("grobx,missing")

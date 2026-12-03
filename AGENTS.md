@@ -32,6 +32,23 @@ AI assistance row exists. See `CONTRIBUTING.md`.
   time; `tools/site/sitegen.py` refuses a home page whose counters disagree
   with the data, and the tests recompute them independently.
 
+## System versions
+
+- Before a new benchmark campaign or a dependency update, check the latest
+  stable releases of every compared system and its Julia wrapper against the
+  authoritative registry or upstream release. Update each system to the latest
+  compatible stable release where possible, rather than silently retaining an
+  older pin. Include direct Julia environments and Git sources, Nix-provided
+  subprocesses, Python wheels and the Compute Engine npm package and runtime.
+- Pin the resolved versions, revisions and hashes in the corresponding Julia
+  manifests, submodules, `flake.lock`, package URLs and dependency files. Keep
+  the builds reproducible; do not resolve moving versions at benchmark runtime.
+  Inspect API changes and run adapter and supervisor smoke tests after updating.
+- If a system cannot be updated or validated, record the exact blocker and
+  retained version; never silently describe it as current. Version updates do
+  not update historical measurements: retain their recorded machine and
+  package metadata, and run a new campaign before publishing new numbers.
+
 ## Measuring and rerunning
 
 - Measure on a quiet machine, one supervised run at a time: no other

@@ -136,7 +136,7 @@ not be evaluated and was unverified).
 
 **G, Gröbner bases** (`G_groebner/`; Giac.jl `gbasis`, Groebner.jl, msolve
 through AlgebraicSolving.jl, SymPy `groebner`; Singular and Giac through
-SageMath, Macaulay2 and GrobX 0.73.3, as subprocesses). GrobX is GPL-3.0-only;
+SageMath, Macaulay2 and GrobX, as subprocesses). GrobX is GPL-3.0-only;
 its pinned Python wheel is supplied by the Nix environment. Reduced degrevlex Gröbner
 bases of sixteen classical systems of the literature (katsura 5 to 9,
 cyclic 4 to 7, eco 7 and 10, noon 4 to 6, henrion 5, chandran 5), written

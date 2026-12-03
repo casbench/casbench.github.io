@@ -6,16 +6,20 @@ import grobx
 
 if sys.platform != 'linux':
     raise RuntimeError('GrobX benchmark process RSS is defined here only on Linux')
-if grobx.__version__ != '0.73.3':
-    raise RuntimeError('expected GrobX 0.73.3, got ' + grobx.__version__)
+if grobx.__version__ != '0.202.1':
+    raise RuntimeError('expected GrobX 0.202.1, got ' + grobx.__version__)
 with open(sys.argv[1], encoding='utf-8') as f:
     instance = f.read()
 t0 = time.perf_counter()
-answer = grobx.groebner(instance, order='grevlex', threads=1, seed=0, checker=None)
+try:
+    answer = grobx.groebner(instance, order='grevlex', threads=1, seed=0, checker=None)
+except grobx.Stopped as stopped:
+    answer = None
+    stop_reason = stopped.stopped
 elapsed = time.perf_counter() - t0
 print('<<TIME>>', format(elapsed, '.17g'))
-if answer.basis is None:
-    print('<<STOP>>', answer.stopped or 'no basis')
+if answer is None:
+    print('<<STOP>>', stop_reason or 'no basis')
 else:
     basis = answer.basis.strip()
     if not basis.endswith(']:') or not basis.startswith('['):

@@ -8,4 +8,4 @@ SymJ = "73a6d648-42a5-483e-b8b5-fc71c1696ef5"
 TermInterface = "8ea1fca8-c5ef-4a55-8b96-4e9afe9c9a3c"
 
 [sources]
-SymJ = {url = "https://github.com/jverzani/SymJ.jl.git"}
+SymJ = {rev = "7afaa0a8cf6fff959472eb92b30b6f81ab57f1d2", url = "https://github.com/jverzani/SymJ.jl.git"}

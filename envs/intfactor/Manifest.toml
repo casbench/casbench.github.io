@@ -1,8 +1,8 @@
 # This file is machine-generated - editing it directly is not advised
 
-julia_version = "1.13.3"
+julia_version = "1.13.4"
 manifest_format = "2.1"
-project_hash = "cc94c4f038a1b996f72934f488e4259f205cd847"
+project_hash = "66d739eea156eecd01531df558e513854048d132"
 
 [[deps.ArgTools]]
 uuid = "0dad84c5-d112-42e6-8d28-ef12dabb789f"
@@ -101,26 +101,32 @@ uuid = "78b55507-aeef-58d4-861c-77aaff3498b1"
 version = "0.21.0+0"
 
 [[deps.Giac]]
-deps = ["CommonSolve", "CxxWrap", "GIAC_jll", "Libdl", "LinearAlgebra", "Tables", "libcxxwrap_julia_jll", "libgiac_julia_jll"]
+deps = ["CommonSolve", "CxxWrap", "GIAC_jll", "Libdl", "LinearAlgebra", "TOML", "Tables", "libcxxwrap_julia_jll", "libgiac_julia_jll"]
 path = "../../Giac.jl"
 uuid = "e4421f97-9838-4fd0-9fa5-94f11373bf78"
 version = "0.14.3"
 
     [deps.Giac.extensions]
+    GiacBlockArraysExt = "BlockArrays"
     GiacLibPARIExt = "LibPARI"
     GiacMCPExt = "ModelContextProtocol"
     GiacMathJSONExt = "MathJSON"
     GiacNemoExt = "Nemo"
+    GiacOpenMathExt = "OpenMath"
     GiacSymPyExt = "SymPy"
+    GiacSymbolicUtilsExt = "SymbolicUtils"
     GiacSymbolicsExt = "Symbolics"
     GiacTermInterfaceExt = "TermInterface"
 
     [deps.Giac.weakdeps]
+    BlockArrays = "8e7c35d0-a365-5155-bbbb-fb81a777f24e"
     LibPARI = "75bc234d-eb99-4f80-8816-cb1dc773483e"
     MathJSON = "77215b4b-6f01-425c-beac-950ae6536d4d"
     ModelContextProtocol = "c58f755f-f2a7-4f48-bf29-4e9659b78499"
     Nemo = "2edaba10-b0f1-5616-af89-8c11ac63239a"
+    OpenMath = "a3e62119-7808-4860-a560-991581b033be"
     SymPy = "24249f21-da20-56a4-8eb1-6a02cf4ae2e6"
+    SymbolicUtils = "d1185830-fcd6-423d-90d6-eec64667417b"
     Symbolics = "0c5d862f-8b57-4792-8d23-62f2024744c7"
     TermInterface = "8ea1fca8-c5ef-4a55-8b96-4e9afe9c9a3c"
 
@@ -147,6 +153,13 @@ version = "1.8.0"
 deps = ["StyledStrings"]
 uuid = "ac6e5ff7-fb65-4e79-a425-ec3bc9c03011"
 version = "1.12.0"
+
+[[deps.LazyJLLWrappers]]
+deps = ["Artifacts", "Libdl", "Pkg", "Preferences", "TOML"]
+git-tree-sha1 = "4753919f2a12d14862eab9e4e4cfa2ed08af48d3"
+registries = "General"
+uuid = "21706172-204c-4d4f-5420-656854206f44"
+version = "1.2.7"
 
 [[deps.LibCURL]]
 deps = ["LibCURL_jll", "MozillaCACerts_jll"]
@@ -193,11 +206,11 @@ uuid = "8f399da3-3557-5675-b5ff-fb832c97cbdb"
 version = "1.11.0"
 
 [[deps.Libiconv_jll]]
-deps = ["Artifacts", "JLLWrappers", "Libdl"]
-git-tree-sha1 = "be484f5c92fad0bd8acfef35fe017900b0b73809"
+deps = ["Artifacts", "LazyJLLWrappers", "Libdl"]
+git-tree-sha1 = "7b395350a0ba7cf31fd533af9f59ebc8eb144e08"
 registries = "General"
 uuid = "94ce4f54-9a6c-5748-9c1c-f9c7231a4531"
-version = "1.18.0+0"
+version = "1.18.1"
 
 [[deps.LinearAlgebra]]
 deps = ["Libdl", "OpenBLAS_jll", "libblastrampoline_jll"]
@@ -211,13 +224,13 @@ version = "1.11.0"
 [[deps.MPFR_jll]]
 deps = ["Artifacts", "CompilerSupportLibraries_jll", "GMP_jll", "Libdl"]
 uuid = "3a97d323-0669-5f0c-9066-3539efd106a3"
-version = "4.2.2+0"
+version = "4.2.2+2"
 
 [[deps.MacroTools]]
-git-tree-sha1 = "1e0228a030642014fe5cfe68c2c0a818f9e3f522"
+git-tree-sha1 = "8411b920f59d8c0e5bab56748e0619275dc13bbb"
 registries = "General"
 uuid = "1914dd2f-81c6-5fcd-8719-6d5c9610ff09"
-version = "0.5.16"
+version = "0.5.17"
 
 [[deps.Markdown]]
 deps = ["Base64", "JuliaSyntaxHighlighting", "StyledStrings"]
@@ -226,14 +239,14 @@ version = "1.11.0"
 
 [[deps.MozillaCACerts_jll]]
 uuid = "14a3606d-f60d-562e-9121-12d972cd8159"
-version = "2026.10.20"
+version = "2026.11.5"
 
 [[deps.Ncurses_jll]]
-deps = ["Artifacts", "JLLWrappers", "Libdl"]
-git-tree-sha1 = "095850bc2a585bb20cad8d8f6f9f643d11b49a3d"
+deps = ["Artifacts", "LazyJLLWrappers", "Libdl"]
+git-tree-sha1 = "d831a04003316b596996d547d8f7da51965a1692"
 registries = "General"
 uuid = "68e3532b-a499-55ff-9963-d1c0c0748b3a"
-version = "6.6.0+2"
+version = "6.6.2"
 
 [[deps.NetworkOptions]]
 uuid = "ca575930-c2e3-43a9-ace4-1e988b2c1908"
@@ -241,15 +254,15 @@ version = "1.3.0"
 
 [[deps.OpenBLAS32_jll]]
 deps = ["Artifacts", "CompilerSupportLibraries_jll", "JLLWrappers", "Libdl", "libblastrampoline_jll"]
-git-tree-sha1 = "5d1dcefd56c4e3edfaf995c08ae27f86d726f919"
+git-tree-sha1 = "5f3c793e9769276c7d272e396fea31f42f6ef883"
 registries = "General"
 uuid = "656ef2d0-ae68-5445-9ca0-591084a874a2"
-version = "0.3.34+1"
+version = "0.3.34+2"
 
 [[deps.OpenBLAS_jll]]
 deps = ["Artifacts", "CompilerSupportLibraries_jll", "Libdl"]
 uuid = "4536629a-c528-5b80-bd46-f80d51c5b363"
-version = "0.3.30+0"
+version = "0.3.30+1"
 
 [[deps.OpenSSL_jll]]
 deps = ["Artifacts", "Libdl"]
@@ -317,11 +330,11 @@ uuid = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
 version = "1.11.0"
 
 [[deps.Readline_jll]]
-deps = ["Artifacts", "JLLWrappers", "Libdl", "Ncurses_jll"]
-git-tree-sha1 = "5d26d91800500cd67d4743cdbb59749e46ed726b"
+deps = ["Artifacts", "LazyJLLWrappers", "Libdl", "Ncurses_jll"]
+git-tree-sha1 = "308e4a8118b5b37298044c3b6340cc2ecd0396f5"
 registries = "General"
 uuid = "05236dd9-4125-5232-aa7c-9ec0c9b2c25a"
-version = "8.3.3+0"
+version = "8.3.4"
 
 [[deps.SHA]]
 uuid = "ea8e919c-243c-51af-8825-aaa63cd721ce"
@@ -388,10 +401,10 @@ version = "5.15.0+0"
 
 [[deps.libcxxwrap_julia_jll]]
 deps = ["Artifacts", "JLLWrappers", "Libdl"]
-git-tree-sha1 = "f3085dd7569c4716627d937aa41e281aea7ef52f"
+git-tree-sha1 = "7d49d68ee65d36e1523c1e2d4e31d5f55c06b2b3"
 registries = "General"
 uuid = "3eaa8342-bff7-56a5-9981-c04077f7cee7"
-version = "0.14.13+0"
+version = "0.14.14+0"
 
 [[deps.libgiac_julia_jll]]
 deps = ["Artifacts", "GIAC_jll", "GMP_jll", "JLLWrappers", "Libdl", "MPFR_jll", "libcxxwrap_julia_jll"]
@@ -408,7 +421,7 @@ version = "1.70.0+0"
 [[deps.p7zip_jll]]
 deps = ["Artifacts", "CompilerSupportLibraries_jll", "Libdl"]
 uuid = "3f19e933-33d8-53b3-aaab-bd5110c3b7a0"
-version = "17.8.3+0"
+version = "17.8.5+0"
 
 [registries.General]
 url = "https://github.com/JuliaRegistries/General.git"

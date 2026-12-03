@@ -8,7 +8,7 @@
   # When this repository is the `benchmark` submodule of the paper repository,
   # the same commands work with ./benchmark in place of `.`.
   #
-  # nixpkgs is pinned by flake.lock. Julia is the official 1.13.3 binary
+  # nixpkgs is pinned by flake.lock. Julia is the official 1.13.4 binary
   # tarball (nixpkgs only ships 1.12 at the pinned revision), patched for the
   # Nix store the same way nixpkgs' julia-bin is. Python is the nixpkgs
   # interpreter with sympy; PythonCall is pointed at it so that CondaPkg does
@@ -22,13 +22,13 @@
     let
       system = "x86_64-linux";
       pkgs = import nixpkgs { inherit system; };
-      juliaVersion = "1.13.3";
+      juliaVersion = "1.13.4";
       julia = pkgs.stdenv.mkDerivation {
         pname = "julia-bin";
         version = juliaVersion;
         src = pkgs.fetchurl {
           url = "https://julialang-s3.julialang.org/bin/linux/x64/1.13/julia-${juliaVersion}-linux-x86_64.tar.gz";
-          sha256 = "1r33bkw1657h37nns4d1lk597h6sypi7jxsfa2ivab1k815wnqaw";
+          hash = "sha256-zxZY8TuR+szNV9QUZNcSWg5IodJPSQYtcVMtBNTsQTA=";
         };
         nativeBuildInputs = [ pkgs.autoPatchelfHook ];
         buildInputs = [ pkgs.stdenv.cc.cc.lib ];
@@ -43,11 +43,11 @@
       # the engine and its Python interface for the benchmark environment.
       grobx = pkgs.python3Packages.buildPythonPackage {
         pname = "grobx";
-        version = "0.73.3";
+        version = "0.202.1";
         format = "wheel";
         src = pkgs.fetchurl {
-          url = "https://files.pythonhosted.org/packages/99/23/2a0838556c7497db90daaae7c9ff409598933151797b19d9d3cc4ae6e718/grobx-0.73.3-cp312-abi3-manylinux_2_28_x86_64.whl";
-          hash = "sha256-5xAO+gxGgXW9oK73sdo/xYLj89NylwRBPgSK2wfAJRk=";
+          url = "https://files.pythonhosted.org/packages/46/98/66778a83a7ea569465c9f5647cede7a8cc9e892c8a8ea2f9eed7b20ceca1/grobx-0.202.1-cp312-abi3-manylinux_2_28_x86_64.whl";
+          hash = "sha256-sx8Wyq8h+GCdHE7sZ665cRmDTyCJVBEhCU+ScH3TWU8=";
         };
         nativeBuildInputs = [ pkgs.autoPatchelfHook ];
         pythonImportsCheck = [ "grobx" ];
@@ -56,10 +56,10 @@
       python = pkgs.python3.withPackages (p: [ p.sympy p.numpy grobx ]);
       # the CortexJS Compute Engine (MathJSON, JavaScript), pinned by the npm tarball; driven by Node.js
       computeEngine = pkgs.fetchzip {
-        url = "https://registry.npmjs.org/@cortex-js/compute-engine/-/compute-engine-0.205.0.tgz";
-        hash = "sha256-9MwjFR0gPfQibsXYqvGY05OHUXOzxvoTFKKxaiS3fqc=";
+        url = "https://registry.npmjs.org/@cortex-js/compute-engine/-/compute-engine-0.210.1.tgz";
+        hash = "sha256-6HA2FGZXp/jTPjCTQAneCSfqmOkR8Rw4h7lZOQwVhRc=";
       };
-      runtimeInputs = [ julia python pkgs.git pkgs.util-linux pkgs.coreutils pkgs.maxima pkgs.fricas pkgs.sage pkgs.giac pkgs.macaulay2 pkgs.nodejs_24 ];   # Maxima, FriCAS, SageMath (and the giac binary it drives), Macaulay2, Node.js for the Compute Engine
+      runtimeInputs = [ julia python pkgs.git pkgs.util-linux pkgs.coreutils pkgs.maxima pkgs.fricas pkgs.sage pkgs.giac pkgs.macaulay2 pkgs.nodejs_26 ];   # Maxima, FriCAS, SageMath (and the giac binary it drives), Macaulay2, Node.js for the Compute Engine
       envHook = ''
         export JULIA_PYTHONCALL_EXE=${python}/bin/python3
         export JULIA_CONDAPKG_BACKEND=Null

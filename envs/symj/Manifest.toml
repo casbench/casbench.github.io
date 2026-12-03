@@ -1,8 +1,8 @@
 # This file is machine-generated - editing it directly is not advised
 
-julia_version = "1.13.3"
+julia_version = "1.13.4"
 manifest_format = "2.1"
-project_hash = "d683a8aaccf20d0d53be89ad979cea6a0440ad59"
+project_hash = "ea41883ca058d94d7ab9ffea7d2b8412e4358611"
 
 [[deps.Artifacts]]
 uuid = "56f22d72-fd6d-98f1-02f0-08ddc0907c33"
@@ -25,6 +25,13 @@ version = "0.2.14"
 deps = ["Artifacts", "Libdl"]
 uuid = "e66e0078-7015-5450-92f7-15fbd957f2ae"
 version = "1.5.5+2"
+
+[[deps.DataStructures]]
+deps = ["OrderedCollections"]
+git-tree-sha1 = "50fc132ca085b05b7e09fe54447adc179c96df41"
+registries = "General"
+uuid = "864edb3b-99cc-5e75-8d2d-829cb0a9cfe8"
+version = "0.19.7"
 
 [[deps.Dates]]
 deps = ["Printf"]
@@ -52,10 +59,10 @@ version = "1.2.1"
 
 [[deps.GruntzLimit]]
 deps = ["ScopedValues", "SpecialFunctions", "TermInterface"]
-git-tree-sha1 = "557f8afc7eb98da39577dee0d19cffc939a6b1f5"
+git-tree-sha1 = "951824cc55057b333dafe1081956fbd741895833"
 registries = "General"
 uuid = "549ac5eb-4437-4bd1-88f1-51d4e2fa49c9"
-version = "1.7.0"
+version = "1.9.1"
 
 [[deps.HashArrayMappedTries]]
 git-tree-sha1 = "2eaa69a7cab70a52b9687c8bf950a5a93ec895ae"
@@ -123,7 +130,7 @@ version = "1.11.0"
 [[deps.OpenBLAS_jll]]
 deps = ["Artifacts", "CompilerSupportLibraries_jll", "Libdl"]
 uuid = "4536629a-c528-5b80-bd46-f80d51c5b363"
-version = "0.3.30+0"
+version = "0.3.30+1"
 
 [[deps.OpenLibm_jll]]
 deps = ["Artifacts", "CompilerSupportLibraries_jll", "Libdl"]
@@ -136,6 +143,12 @@ git-tree-sha1 = "1346c9208249809840c91b26703912dff463d335"
 registries = "General"
 uuid = "efe28fd5-8261-553b-a9e1-b2916fc3738e"
 version = "0.5.6+0"
+
+[[deps.OrderedCollections]]
+git-tree-sha1 = "b079a6affebde167dad8ffe0d670b53917fbcb68"
+registries = "General"
+uuid = "bac558e1-5e72-5ebc-8fee-abe8a469f55d"
+version = "2.0.3"
 
 [[deps.PolyLog]]
 git-tree-sha1 = "202faebe4bbfd585d1c7a898911f1c9eed3e0aab"
@@ -170,12 +183,25 @@ deps = ["Unicode"]
 uuid = "de0858da-6303-5e67-8744-51eddeeeb8d7"
 version = "1.11.0"
 
+[[deps.QuadGK]]
+deps = ["DataStructures", "LinearAlgebra"]
+git-tree-sha1 = "5e8e8b0ab68215d7a2b14b9921a946fee794749e"
+registries = "General"
+uuid = "1fd47b50-473d-5c70-9696-f719f8f3bcdc"
+version = "2.11.3"
+
+    [deps.QuadGK.extensions]
+    QuadGKEnzymeExt = "Enzyme"
+
+    [deps.QuadGK.weakdeps]
+    Enzyme = "7da242da-08ed-463a-9acd-ee780be4f1d9"
+
 [[deps.RischIntegrate]]
 deps = ["HypergeometricFunctions", "PolyLog", "PrecompileTools", "SpecialFunctions", "TermInterface"]
-git-tree-sha1 = "e721e9c3cee51cd3c366df45a9c9c70ed22321fb"
+git-tree-sha1 = "884066d9cd85d73b70d1bd31e1b09b7f9df1007b"
 registries = "General"
 uuid = "c180fd1b-065d-41df-ac4d-d8d9562c1957"
-version = "1.4.0"
+version = "1.5.1"
 
 [[deps.RuntimeGeneratedFunctions]]
 deps = ["ExprTools", "PrecompileTools", "SHA", "Serialization"]
@@ -213,9 +239,9 @@ version = "2.9.2"
     ChainRulesCore = "d360d2e6-b24c-11e9-a2a3-2a2ae2dbcce4"
 
 [[deps.SymJ]]
-deps = ["CommonEq", "CommonSolve", "GruntzLimit", "HypergeometricFunctions", "LambertW", "LinearAlgebra", "PolyLog", "PrecompileTools", "RuntimeGeneratedFunctions", "ScopedValues", "SpecialFunctions", "TermInterface"]
-git-tree-sha1 = "85ae3531af1dbc59168e8c014cefa48128cc363a"
-repo-rev = "main"
+deps = ["CommonEq", "CommonSolve", "GruntzLimit", "HypergeometricFunctions", "LambertW", "LinearAlgebra", "PolyLog", "PrecompileTools", "QuadGK", "RuntimeGeneratedFunctions", "SpecialFunctions", "TermInterface"]
+git-tree-sha1 = "54225e9ae882473ef2cb2f9ce97fdfec7ed74edd"
+repo-rev = "7afaa0a8cf6fff959472eb92b30b6f81ab57f1d2"
 repo-url = "https://github.com/jverzani/SymJ.jl.git"
 uuid = "73a6d648-42a5-483e-b8b5-fc71c1696ef5"
 version = "0.1.0"
