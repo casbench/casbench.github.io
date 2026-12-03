@@ -289,7 +289,9 @@ machine; it is not a conversion factor for comparing raw times across hosts.
   builds on NixOS; the environment is installed before measurement. Sage's
   Giac and FriCAS backends use the Nix-pinned binaries, while Sage/Maxima uses
   the locked Maxima build. Wrapper startup is included where the benchmark
-  measures process startup. Historical results retain their original versions.
+  measures process startup. The FHS wrapper requires Linux user namespaces;
+  the first installation needs network access to the locked packages. Historical
+  results retain their original versions.
 - Inputs are never drawn at run time. The semiprimes of bench C were produced
   once by `C_ifactor/generate_inputs.jl` (next prime after fixed starting
   points) and pasted into `inputs.jl`.
