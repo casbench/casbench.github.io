@@ -276,10 +276,10 @@ the git history.
 machine's `machine.txt` and `environment.txt`; `<name>` is also the host
 recorded in `machine.txt`, so a neutral name keeps the machine's own name out
 of the published files, and `environment.txt` keeps only the `JULIA_*`
-variables. Commit the directory and the
-site's Hosts page compares every host. Statuses should agree across hosts (a
-difference is a bug of the benchmark or an unstable case); times scale with
-the machine, which the calibration workload makes comparable.
+variables. When results are committed, the site's Hosts page shows each host.
+Differences can arise from the machine, software versions, inputs, checks or
+budgets, as well as a benchmark error. Calibration provides context about the
+machine; it is not a conversion factor for comparing raw times across hosts.
 
 ## Reproducibility notes
 
