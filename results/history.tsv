@@ -166,3 +166,6 @@ date	host	bench	system	n	verified	wrong	unverified	unsolved	unavailable	error	ti
 2026-11-29 18:07:51	host-2	G_groebner	hard_sage_giac	5	4	0	0	0	0	0	1	171.839	22.7003	sage_algorithm giac; SageMath SageMath version 10.9, Release Date: 2026-05-04	run
 2026-11-29 16:27:39	host-2	G_groebner	hard_sage_singular	5	0	0	0	0	0	0	5	0	NaN	sage_algorithm singular; SageMath SageMath version 10.9, Release Date: 2026-05-04	run
 2026-11-29 14:47:11	host-2	G_groebner	hard_sympy	5	0	0	0	0	0	0	5	0	NaN	SymPyPythonCall 0.5.3; SymPy 1.14.0	run
+2026-12-03 21:29:07	host-2	F_integration	computeengine	639	303	2	113	192	0	25	4	135.666	NaN	compute-engine 0.210.1; node v26.14.0	run
+2026-12-04 07:08:05	host-2	H_osr	computeengine	641	250	1	93	291	0	0	6	49.8421	NaN	compute-engine 0.210.1; node v26.14.0	run
+2026-12-04 00:34:57	host-2	I_scale	computeengine	14	11	1	0	1	1	0	0	7.28767	NaN	compute-engine 0.210.1; node v26.14.0	run

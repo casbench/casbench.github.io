@@ -254,6 +254,13 @@ Every file is copied unchanged from the run that wrote it and named in
 - bench D for SymEngine.jl at ae15afc on 2026-11-28, whose adapter passes
   `series` and `det` their arguments in the form SymEngine.jl takes;
 
+- benches F, H and I for Compute Engine at 8e9ed38 on 2026-12-03, after
+  the update of its adapter (pull request 2). Builds and an activation of
+  another project ran on the host from about 22:55 to 23:21 during bench H,
+  so its cases 276 to 362 come from a rerun on 2026-12-04 (same commit, a
+  quiet host, one warm-up case before them; their rows carry the rerun's
+  run id); two of them changed status (342 and 344, unsolved to
+  unverified), the others kept theirs;
 - the hard tier of bench G at fad4bc5 on 2026-11-29, for every system of
   bench G, one system after another on a quiet host (load 1.0 to 2.7). The
   five files over 50 MB, which hold the full bases (up to 104 MB, over

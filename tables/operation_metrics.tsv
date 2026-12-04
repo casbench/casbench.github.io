@@ -577,7 +577,7 @@ E_suite	E_suite_sympy.tsv	x^3+y^3+z^3-3xyz	1	1	1	1.0	0.00278689	0.00278689	0.002
 E_suite	E_suite_sympy.tsv	x^8-1 over Q	1	1	1	1.0	0.000781201	0.000781201	0.000781201
 E_suite	E_suite_sympy.tsv	x^x at 0	1	1	1	1.0	0.0105762	0.0105762	0.0105762
 E_suite	E_suite_sympy.tsv	zeta(6)	1	1	1	1.0	0.00798946	0.00798946	0.00798946
-F_integration	F_integration_computeengine.tsv	integrate_text	639	25	25	0.03912363067292645	NaN	NaN	NaN
+F_integration	F_integration_computeengine.tsv	integrate_text	639	303	303	0.47417840375586856	NaN	NaN	NaN
 F_integration	F_integration_fricas.tsv	integrate_text	639	270	270	0.4225352112676056	NaN	NaN	NaN
 F_integration	F_integration_giac.tsv	integrate_text	639	208	208	0.325508607198748	NaN	NaN	NaN
 F_integration	F_integration_maxima.tsv	integrate_text	639	191	191	0.29890453834115804	NaN	NaN	NaN
@@ -604,7 +604,7 @@ G_groebner	G_groebner_sage_singular.tsv	groebner	32	29	29	0.90625	0.00283933	0.0
 G_groebner	G_groebner_sage_singular.tsv	groebner_hard	5	0	0	0.0	NaN	NaN	NaN
 G_groebner	G_groebner_sympy.tsv	groebner	32	24	24	0.75	0.26368625	4.62912	17.998375
 G_groebner	G_groebner_sympy.tsv	groebner_hard	5	0	0	0.0	NaN	NaN	NaN
-H_osr	H_osr_computeengine.tsv	integrate_text	641	8	8	0.0124804992199688	NaN	NaN	NaN
+H_osr	H_osr_computeengine.tsv	integrate_text	641	250	250	0.39001560062402496	NaN	NaN	NaN
 H_osr	H_osr_fricas.tsv	integrate_text	641	60	60	0.093603744149766	NaN	NaN	NaN
 H_osr	H_osr_giac.tsv	integrate_text	641	59	59	0.09204368174726989	NaN	NaN	NaN
 H_osr	H_osr_maxima.tsv	integrate_text	641	60	60	0.093603744149766	NaN	NaN	NaN
@@ -615,12 +615,12 @@ H_osr	H_osr_sage_sympy.tsv	integrate_text	641	48	48	0.0748829953198128	NaN	NaN	N
 H_osr	H_osr_symbolics.tsv	integrate_text	641	79	79	0.12324492979719189	NaN	NaN	NaN
 H_osr	H_osr_symj.tsv	integrate_text	641	79	79	0.12324492979719189	NaN	NaN	NaN
 H_osr	H_osr_sympy.tsv	integrate_text	641	52	52	0.0811232449297972	NaN	NaN	NaN
-I_scale	I_scale_computeengine.tsv	codegen_text	2	2	2	1.0	0.027452	0.047789	0.06812599999999999
-I_scale	I_scale_computeengine.tsv	eval_text	3	3	3	1.0	0.2670479	0.485521	3.0128655
+I_scale	I_scale_computeengine.tsv	codegen_text	2	2	2	1.0	0.0275015	0.048259	0.06901650000000001
+I_scale	I_scale_computeengine.tsv	eval_text	3	3	3	1.0	0.25237025	0.454299	2.6556545
 I_scale	I_scale_computeengine.tsv	expand_diff_text	1	0	0	0.0	NaN	NaN	NaN
-I_scale	I_scale_computeengine.tsv	expand_text	4	4	4	1.0	0.133494	0.31883300000000003	0.60268075
+I_scale	I_scale_computeengine.tsv	expand_text	4	3	3	0.75	0.0809965	0.129744	0.255146
 I_scale	I_scale_computeengine.tsv	series_text	0	0	0	NaN	NaN	NaN	NaN
-I_scale	I_scale_computeengine.tsv	subs_text	3	3	3	1.0	0.071825	0.125086	0.6655030000000001
+I_scale	I_scale_computeengine.tsv	subs_text	3	3	3	1.0	0.066535	0.118484	0.6361370000000001
 I_scale	I_scale_giac.tsv	codegen_text	2	0	0	0.0	NaN	NaN	NaN
 I_scale	I_scale_giac.tsv	eval_text	3	3	3	1.0	0.00877269	0.0159736	0.1033623
 I_scale	I_scale_giac.tsv	expand_diff_text	1	1	1	1.0	0.100174	0.100174	0.100174
