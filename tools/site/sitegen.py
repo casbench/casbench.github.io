@@ -227,6 +227,14 @@ def esc(s):
     return html.escape(str(s), quote=False)
 
 
+def history_label(key):
+    """The label of a history row's system key: `hard_giac` (the hard tier of bench G, its own row) is "Giac.jl (hard tier)"."""
+    if key.startswith("hard_"):
+        base = key[len("hard_"):]
+        return SYSTEM_LABELS.get(base, base) + " (hard tier)"
+    return SYSTEM_LABELS.get(key, key)
+
+
 def system_slug(label):
     """Directory name of a system page: "Giac.jl" is giac-jl, "Sage/Giac" sage-giac."""
     return re.sub(r"[^a-z0-9]+", "-", label.lower()).strip("-")
@@ -1627,7 +1635,7 @@ class Site:
             rows = [r for r in self.history if r["bench"] == b]
             multi = len({r["host"] for r in rows}) > 1
             series = sorted({(r["system"], r["host"]) for r in rows})
-            lab = lambda s, h: SYSTEM_LABELS.get(s, s) + (f" @{h}" if multi and h else "")
+            lab = lambda s, h: history_label(s) + (f" @{h}" if multi and h else "")
             out += f"## {esc(title)}\n\n"
             # a time series needs two runs: a series with one run is listed, not drawn as a lone point (most series had
             # a single run when the host-2 campaign was published, and the page was a wall of one-point charts)
@@ -1642,11 +1650,11 @@ class Site:
                         "\n\n| system | host | run | verified / cases |\n|---|---|---|---|\n")
                 for s, h in single:
                     r = max((r for r in rows if r["system"] == s and r["host"] == h), key=lambda r: r["date"])
-                    out += f"| {esc(SYSTEM_LABELS.get(s, s))} | {esc(h)} | {esc(r['date'][:10])} | {r['verified']} / {r['n']} |\n"
+                    out += f"| {esc(history_label(s))} | {esc(h)} | {esc(r['date'][:10])} | {r['verified']} / {r['n']} |\n"
                 out += "\n"
             out += "<details><summary>runs (the values of the charts)</summary>\n\n| date | host | system | n | verified | wrong | unverified | unsolved | unavailable | error | timeout | source |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n"
             for r in rows:
-                out += (f"| {esc(r['date'][:16].replace('T', ' '))} | {esc(r['host'])} | {esc(SYSTEM_LABELS.get(r['system'], r['system']))} | {r['n']} | {r['verified']} | {r['wrong']} | {r['unverified']} | "
+                out += (f"| {esc(r['date'][:16].replace('T', ' '))} | {esc(r['host'])} | {esc(history_label(r['system']))} | {r['n']} | {r['verified']} | {r['wrong']} | {r['unverified']} | "
                         f"{r['unsolved']} | {r['unavailable']} | {r['error']} | {r['timeout']} | `{esc(r['source'])}` |\n")
             out += "\n</details>\n\n"
         return out

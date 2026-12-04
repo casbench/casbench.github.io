@@ -5,10 +5,11 @@ using .BenchMetrics: operation_metrics
 
 let files = sort(filter(p -> endswith(p, ".tsv"), readdir(RESULTS; join=true)))
     # A hard-tier G pass writes separate files but contributes to the same
-    # per-system operation profile when a base file exists.
+    # per-system operation profile when a base file exists; a published
+    # summary (G_groebner_hard_<system>_summary.tsv) counts like its full file.
     merged = Dict{String,Vector{Record}}()
     for p in files
-        base = replace(p, "G_groebner_hard_" => "G_groebner_")
+        base = replace(replace(p, "G_groebner_hard_" => "G_groebner_"), r"_summary\.tsv$" => ".tsv")
         target = base != p && isfile(base) ? base : p
         append!(get!(merged, target, Record[]), read_records(p))
     end

@@ -5,6 +5,11 @@
 # that pair) that is not in the file yet; rows are never rewritten, so the
 # file is the record.
 #
+# The run date of a file is that of the block of its own run (run_id) when the file records one: the hard tier of
+# bench G writes blocks with the same bench and system as the base tier, and must not re-date the base-tier file. The
+# hard tier is its own history row, system `hard_<system>` (a summary, G_groebner_hard_<system>_summary.tsv, counts
+# like the full file).
+#
 # Columns: date, host, bench, system, n, verified, wrong, unverified, unsolved,
 # unavailable, error, timeout, t_warm_sum, t_warm_median, versions, source
 
@@ -15,9 +20,10 @@ const HISTORY_HEADER = "date\thost\tbench\tsystem\tn\tverified\twrong\tunverifie
 const HISTORY_FIXED = ("host", "host_slug", "kernel", "cpu", "memory_GiB", "julia", "julia_threads", "bench", "system", "giac_version",
                        "run_id", "harness_commit", "harness_dirty", "giac_jl_commit", "osr_commit", "load_avg", "calibration_s")
 
-# (bench, system key) -> (date, versions) from the last block of the host's machine.txt mentioning the pair
+# (bench, system key) and (bench, system key, run id) -> (date, versions) from the last block of the host's machine.txt
+# mentioning them
 function run_dates(hostdir)
-    out = Dict{Tuple{String,String},Tuple{String,String}}()
+    out = Dict{Tuple,Tuple{String,String}}()
     path = joinpath(hostdir, "machine.txt")
     isfile(path) || return out
     date = ""; kv = Dict{String,String}()
@@ -25,6 +31,7 @@ function run_dates(hostdir)
         if haskey(kv, "bench")
             vers = join(["$k $v" for (k, v) in kv if !(k in HISTORY_FIXED)], "; ")
             out[(kv["bench"], get(kv, "system", ""))] = (date, vers)   # bench A writes no system key
+            haskey(kv, "run_id") && (out[(kv["bench"], get(kv, "system", ""), kv["run_id"])] = (date, vers))
         end
         kv = Dict{String,String}()
     end
@@ -65,10 +72,21 @@ function update_history()
         for path in sort(filter(p -> endswith(p, ".tsv"), readdir(hostdir)))
             m = match(r"^([A-Z]_[a-z]+)_([a-z0-9_]+)\.tsv$", path)
             m === nothing && continue
-            bench, system = m[1], m[2]
+            bench, system = m[1], replace(m[2], r"^(hard_.+)_summary$" => s"\1")
             recs = read_records(joinpath(hostdir, path))
             label = (i = findfirst(r -> r.case != "_load", recs); i === nothing ? "" : recs[i].system)
-            d = get(dates, (bench, label), nothing)
+            runs = unique(r.run for r in recs if r.case != "_load" && !isempty(r.run))
+            # the names a block may give the system: the records' (a supervisor writes the key, the worker the label)
+            # and, for the hard tier, those of the base-tier file of the same system
+            names = unique(r.system for r in recs if r.case != "_load")
+            base = replace(system, r"^hard_" => "")
+            sibling = joinpath(hostdir, "$(bench)_$(base).tsv")
+            base != system && isfile(sibling) && append!(names, unique(r.system for r in read_records(sibling) if r.case != "_load"))
+            d = nothing
+            for key in [names; system; base]
+                length(runs) == 1 && d === nothing && (d = get(dates, (bench, key, only(runs)), nothing))
+            end
+            d === nothing && (d = get(dates, (bench, label), nothing))
             d === nothing && (d = get(dates, (bench, system), nothing))
             d === nothing && (d = get(dates, (bench, ""), nothing))
             d === nothing && continue
@@ -87,4 +105,4 @@ function update_history()
     println("history: ", length(rows), " rows added")
 end
 
-update_history()
+@isdefined(HISTORY_NO_RUN) || update_history()   # test/history_runs.jl includes this file without running it

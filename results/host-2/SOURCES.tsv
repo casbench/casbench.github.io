@@ -1,13 +1,16 @@
 # The host-2 campaign: each results file as the harness wrote it in the run named here, copied unchanged; machine.txt
 # holds the machine blocks of these files, in time order. See docs/methodology.md, "host-2 campaign".
-# Not published here: the hard tier of bench G, whose files hold the full bases (up to 104 MB a file, over GitHub's file
-# and Pages limits), measured in earlier runs and kept with their checksums in the review archive; the bench E files of
+# The hard tier of bench G (run at fad4bc5): files over 50 MB, which hold the full bases (up to 104 MB, over GitHub's
+# file and Pages limits), are published here as G_groebner_hard_<system>_summary.tsv (tools/g_hard_summary.py: the same
+# records without the bases and the inputs); sha256 is the summary's, sha256_as_written the full file's, and the full
+# files are assets of the release results-host-2-ghard-20261128 of the repository, with their SHA256SUMS.
+# Not published here: the bench E files of
 # the run at 11b5954, which measured the earlier suite, replaced on 2026-11-28 (the new suite is the run at 6503ecd);
 # the bench F file of Symbolics.jl of that run, replaced on 2026-11-28 by the run at fad4bc5, whose adapter evaluates
 # the special functions of the integrands; its bench F file of SymJ.jl, replaced by the run at 98f00de, likewise (with
 # SymJ's own lambertw kept); its bench D file of SymEngine.jl, replaced by the run at ae15afc, whose adapter passes
 # series and det their arguments (docs/methodology.md, "host-2 campaign").
-# All runs were written under the neutral host name: sha256_as_written equals sha256.
+# All runs were written under the neutral host name: sha256_as_written equals sha256, except for the summaries.
 file	run_directory	commit	run_id	sha256	sha256_as_written
 A_ffi_giac.tsv	host-2-full-20261126	11b5954	20261126_host2_full_11b5954	daf41bc4baba3dc7b48594c37ec09b6e785d80977af5eafe41abfa24c71b42db	daf41bc4baba3dc7b48594c37ec09b6e785d80977af5eafe41abfa24c71b42db
 A_interfaces_fricas.tsv	host-2-full-20261126	11b5954	20261126_host2_full_11b5954	6f0232868e18b677f1a7e43ccb175716d774e71b3c7eccff3cc555451dc7ada8	6f0232868e18b677f1a7e43ccb175716d774e71b3c7eccff3cc555451dc7ada8
@@ -48,6 +51,14 @@ F_integration_sympy.tsv	host-2-full-20261126	11b5954	20261126_host2_full_11b5954
 G_groebner_giac.tsv	host-2-full-20261126	11b5954	20261126_host2_full_11b5954	30852d408ca4bce82e472b13c9f7f43073ed0e0c4ebaeec0c61074072cc00261	30852d408ca4bce82e472b13c9f7f43073ed0e0c4ebaeec0c61074072cc00261
 G_groebner_grobx.tsv	host-2-full-20261126	11b5954	20261126_host2_full_11b5954	1d546847a38fdb2edc90025a7d87b8c99cf55996659c3703c5012e3589ad4bc8	1d546847a38fdb2edc90025a7d87b8c99cf55996659c3703c5012e3589ad4bc8
 G_groebner_groebner.tsv	host-2-full-20261126	11b5954	20261126_host2_full_11b5954	2621f7137588889b7e9fb98357c339f989a7299378dff3524fd5dce9c9799b11	2621f7137588889b7e9fb98357c339f989a7299378dff3524fd5dce9c9799b11
+G_groebner_hard_giac_summary.tsv	host-2-ghard-20261128	fad4bc5	20261128_host2_ghard_fad4bc5	7f86300358b5dc160e9fa2610e4250397651f04b2ab4d4a936ae52f64f5d766b	34242af3eb3a5610f8de3e6258b15919ce91f1a59bbfbc7362c346183091e531
+G_groebner_hard_grobx_summary.tsv	host-2-ghard-20261128	fad4bc5	20261128_host2_ghard_fad4bc5	ce61c53094aef964e2979121e822beb854515b66ca9f47f2d5221b4dcc8606a8	7a36983a2ec11d3c8d74a9028e354e80a952b84f3fb4f974fe1a5ca7722f47e8
+G_groebner_hard_groebner_summary.tsv	host-2-ghard-20261128	fad4bc5	20261128_host2_ghard_fad4bc5	e2c3b8538d4de538a2093b9293200630e83864f9a29d9c5b16630078d89d5e73	1a71d228f71b0a08582230cb0511c7f8e23e5ecd498524527ebf26f7e511c3b8
+G_groebner_hard_macaulay2.tsv	host-2-ghard-20261128	fad4bc5	20261128_host2_ghard_fad4bc5	6af7514009f964b6a56b9cdba9c6a80244565e9a657ac1cb29ddf788213fced6	6af7514009f964b6a56b9cdba9c6a80244565e9a657ac1cb29ddf788213fced6
+G_groebner_hard_msolve_summary.tsv	host-2-ghard-20261128	fad4bc5	20261128_host2_ghard_fad4bc5	7adebc389c1020acbe0019a68b5995cbc330e16ce67b4851b1671f32c87418b9	2ccb7bc7f5512ce8a64b5b1866ea0e5e4fdcf01223e8943a19d03bdeacefa6d0
+G_groebner_hard_sage_giac_summary.tsv	host-2-ghard-20261128	fad4bc5	20261128_host2_ghard_fad4bc5	52a3735a5b29ff2fdcfd24b736e8ffcaa6930fb37fe68250b0f6e963a2edee8a	a0d25059f75d04e8e6d84c7a2f0e6aedfa24bd1db2199f16f335e82f52f4058c
+G_groebner_hard_sage_singular.tsv	host-2-ghard-20261128	fad4bc5	20261128_host2_ghard_fad4bc5	c81c6a3becc5177e3bcfaf784d8574296e2a4d3e6c3fba1306e00647e32cc025	c81c6a3becc5177e3bcfaf784d8574296e2a4d3e6c3fba1306e00647e32cc025
+G_groebner_hard_sympy.tsv	host-2-ghard-20261128	fad4bc5	20261128_host2_ghard_fad4bc5	e9c8ca982f4537deb4d751bf2dcc5bc8cb971c6a846a1813fa1733266fdaa120	e9c8ca982f4537deb4d751bf2dcc5bc8cb971c6a846a1813fa1733266fdaa120
 G_groebner_macaulay2.tsv	host-2-full-20261126	11b5954	20261126_host2_full_11b5954	a041c3a747f059d5cc0800ab0b3f6845c0659989e3380a9aed6a8bed69d86cc1	a041c3a747f059d5cc0800ab0b3f6845c0659989e3380a9aed6a8bed69d86cc1
 G_groebner_msolve.tsv	host-2-full-20261126	11b5954	20261126_host2_full_11b5954	e2642b14636e735fb3b831b18078634e964561a0c8d796204aec90344b30323b	e2642b14636e735fb3b831b18078634e964561a0c8d796204aec90344b30323b
 G_groebner_sage_giac.tsv	host-2-full-20261126	11b5954	20261126_host2_full_11b5954	4906b075790f4733ba39a91f16b0c7a2292967e65ed163a29a9422bf03bfea7f	4906b075790f4733ba39a91f16b0c7a2292967e65ed163a29a9422bf03bfea7f

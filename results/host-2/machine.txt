@@ -1350,3 +1350,173 @@ system	SymJ.jl
 SymJ	0.1.0
 GruntzLimit	1.7.0
 RischIntegrate	1.4.0
+
+# 2026-11-29 11:41:17
+run_id	20261128_host2_ghard_fad4bc5
+harness_commit	fad4bc5a7dca9a5f439e48f09dc3921a7326cd3a
+harness_dirty	false
+giac_jl_commit	6c52365c8c161c551e1a91f08128d339b136fd2a
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-ghard-20261128
+host_slug	host-2-ghard-20261128
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.3
+julia_threads	1
+load_avg	1.17
+calibration_s	0.3459
+bench	G_groebner
+system	Giac.jl
+Giac.jl	0.14.3
+GIAC_jll	2.0.3+0
+libgiac_julia_jll	0.5.2+0
+giac_version	"giac 2.0.0, (c) B. Parisse and R. De Graeve, Institut Fourier, Universite Grenoble Alpes. Optimization, signalprocessing, graph theory (c) Luka Marohnić"
+
+
+# 2026-11-29 12:43:42
+run_id	20261128_host2_ghard_fad4bc5
+harness_commit	fad4bc5a7dca9a5f439e48f09dc3921a7326cd3a
+harness_dirty	false
+giac_jl_commit	6c52365c8c161c551e1a91f08128d339b136fd2a
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-ghard-20261128
+host_slug	host-2-ghard-20261128
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.3
+julia_threads	1
+load_avg	2.64
+calibration_s	0.3433
+bench	G_groebner
+system	Groebner.jl
+Groebner	0.10.11
+AbstractAlgebra	0.50.5
+
+
+# 2026-11-29 13:45:19
+run_id	20261128_host2_ghard_fad4bc5
+harness_commit	fad4bc5a7dca9a5f439e48f09dc3921a7326cd3a
+harness_dirty	false
+giac_jl_commit	6c52365c8c161c551e1a91f08128d339b136fd2a
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-ghard-20261128
+host_slug	host-2-ghard-20261128
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.3
+julia_threads	1
+load_avg	2.48
+calibration_s	0.3431
+bench	G_groebner
+system	msolve (AlgebraicSolving.jl)
+AlgebraicSolving	0.13.0
+Nemo	0.57.2
+msolve_jll	0.1100.0+0
+
+
+# 2026-11-29 14:47:11
+run_id	20261128_host2_ghard_fad4bc5
+harness_commit	fad4bc5a7dca9a5f439e48f09dc3921a7326cd3a
+harness_dirty	false
+giac_jl_commit	6c52365c8c161c551e1a91f08128d339b136fd2a
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-ghard-20261128
+host_slug	host-2-ghard-20261128
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.3
+julia_threads	1
+load_avg	2.38
+calibration_s	0.3357
+bench	G_groebner
+system	SymPy
+SymPy	1.14.0
+SymPyPythonCall	0.5.3
+
+
+# 2026-11-29 16:27:39
+run_id	20261128_host2_ghard_fad4bc5
+harness_commit	fad4bc5a7dca9a5f439e48f09dc3921a7326cd3a
+harness_dirty	false
+giac_jl_commit	6c52365c8c161c551e1a91f08128d339b136fd2a
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-ghard-20261128
+host_slug	host-2-ghard-20261128
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.3
+julia_threads	1
+load_avg	2.2
+calibration_s	0.3461
+bench	G_groebner
+system	Sage/Singular
+SageMath	SageMath version 10.9, Release Date: 2026-05-04
+sage_algorithm	singular
+
+
+# 2026-11-29 18:07:51
+run_id	20261128_host2_ghard_fad4bc5
+harness_commit	fad4bc5a7dca9a5f439e48f09dc3921a7326cd3a
+harness_dirty	false
+giac_jl_commit	6c52365c8c161c551e1a91f08128d339b136fd2a
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-ghard-20261128
+host_slug	host-2-ghard-20261128
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.3
+julia_threads	1
+load_avg	2.65
+calibration_s	0.3492
+bench	G_groebner
+system	Sage/Giac
+SageMath	SageMath version 10.9, Release Date: 2026-05-04
+sage_algorithm	giac
+
+
+# 2026-11-29 19:25:10
+run_id	20261128_host2_ghard_fad4bc5
+harness_commit	fad4bc5a7dca9a5f439e48f09dc3921a7326cd3a
+harness_dirty	false
+giac_jl_commit	6c52365c8c161c551e1a91f08128d339b136fd2a
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-ghard-20261128
+host_slug	host-2-ghard-20261128
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.3
+julia_threads	1
+load_avg	2.23
+calibration_s	0.3369
+bench	G_groebner
+system	Macaulay2
+Macaulay2	1.26.06
+
+
+# 2026-11-29 20:12:58
+run_id	20261128_host2_ghard_fad4bc5
+harness_commit	fad4bc5a7dca9a5f439e48f09dc3921a7326cd3a
+harness_dirty	false
+giac_jl_commit	6c52365c8c161c551e1a91f08128d339b136fd2a
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-ghard-20261128
+host_slug	host-2-ghard-20261128
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.3
+julia_threads	1
+load_avg	1.95
+calibration_s	0.3417
+bench	G_groebner
+system	GrobX
+GrobX	0.73.3
+GrobX Python	Python 3.14.10
+GrobX Python executable	/nix/store/4r7hwbzpyp3gbb5bz50ka9n7rqg4zr76-python3-3.14.10-env/bin/python3

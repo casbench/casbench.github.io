@@ -1,0 +1,6 @@
+bench	system	idx	case	op	status	t_first_s	t_warm_s	result	note	input	t_wall_s	t_repeats_s	load_avg	run	verify_status	verify_time_s	verify_input
+G_groebner	Groebner.jl	33	cyclic8 over Q (hard tier)	groebner_hard	verified	12.829	NaN		hard tier; per-case budget 600 s; k=372 maxdeg=14 terms=93503 sha=f6fb7ebd1f29; check_wall_s=3.7422		12.829		2.64	20261128_host2_ghard_fad4bc5		NaN	
+G_groebner	groebner	34	cyclic9 over Q (hard tier)	groebner_hard	timeout	3600.09	NaN		stopped after 3600.1 s, limit 3600.0 s (t_first is the time consumed when stopped)		NaN		NaN	20261128_host2_ghard_fad4bc5		NaN	
+G_groebner	Groebner.jl	35	katsura10 over Q (hard tier)	groebner_hard	verified	13.3865	NaN		hard tier; per-case budget 600 s; k=537 maxdeg=11 terms=383467 sha=3d5854c4fbc2; check_wall_s=14.8656		13.3865		2.59	20261128_host2_ghard_fad4bc5		NaN	
+G_groebner	Groebner.jl	36	eco11 over Q (hard tier)	groebner_hard	verified	1.72337	1.65496		hard tier; per-case budget 600 s; k=389 maxdeg=7 terms=115823 sha=0fb918960095; check_wall_s=2.78615		1.65496	1.70208;1.65496;1.72838;1.65603;1.74397	2.58	20261128_host2_ghard_fad4bc5		NaN	
+G_groebner	Groebner.jl	37	eco12 over Q (hard tier)	groebner_hard	verified	11.165	NaN		hard tier; per-case budget 600 s; k=743 maxdeg=8 terms=400226 sha=7335385fe6ab; check_wall_s=15.2413		11.165		2.53	20261128_host2_ghard_fad4bc5		NaN	

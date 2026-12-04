@@ -533,6 +533,11 @@ class SiteGenTests(unittest.TestCase):
         self.assertEqual(site.result_date("D_coverage", "Giac.jl", {"run": "run-one", "recorded_at_utc": "2026-11-28T01:02:03Z"}),
                          "recorded 2026-11-28T01:02:03Z")
 
+    def test_history_names_the_hard_tier(self):
+        self.assertEqual(sitegen.history_label("hard_giac"), "Giac.jl (hard tier)")
+        self.assertEqual(sitegen.history_label("giac"), "Giac.jl")
+        self.assertEqual(sitegen.history_label("hard_newsys"), "newsys (hard tier)")
+
     def test_history(self):
         root = self.make_root()
         (root / "results" / "history.tsv").write_text(
