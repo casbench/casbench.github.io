@@ -273,8 +273,15 @@ class SiteGenTests(unittest.TestCase):
         c = out / "content" / "results" / "systems"
         page = (c / "giac-jl" / "_index.md").read_text(encoding="utf-8")
         self.assertIn("## Versions tested", page)
-        self.assertIn("| first | 2026-11-18 | `testhost` | Giac.jl 0.14.2; GIAC_jll 2.0.3+0 |", page)
-        self.assertIn("| last | 2026-11-25 | `otherhost` | Giac.jl 0.14.3; GIAC_jll 2.1.0+0 |", page)
+        # user, 2026-12-04: every new version tested is recorded with its date, not only the first and the last run
+        self.assertIn("| Giac.jl 0.14.2; GIAC_jll 2.0.3+0 | 2026-11-18 | 2026-11-20 | `testhost` | A, D |", page)
+        self.assertIn("| Giac.jl 0.14.3; GIAC_jll 2.1.0+0 | 2026-11-25 | 2026-11-25 | `otherhost` | D |", page)
+        site = sitegen.Site(root)
+        site.history.append({"date": "2026-11-26 00:00:00", "host": "testhost", "bench": "C_ifactor", "system": "giac",
+                             "versions": "Giac.jl 0.14.3"})          # fewer packages recorded: not a new version
+        self.assertEqual([t[0] for t in site.versions_tested("Giac.jl")],
+                         ["Giac.jl 0.14.2; GIAC_jll 2.0.3+0", "Giac.jl 0.14.3; GIAC_jll 2.1.0+0"])
+        self.assertEqual(site.versions_tested("Giac.jl")[1][2:], ("2026-11-26 00:00:00", ["otherhost", "testhost"], ["D_coverage", "C_ifactor"]))
         # every case row of the system page names the versions that produced it
         self.assertIn("| versions |", page)
         self.assertIn("GIAC 2.0.0; Giac.jl 0.14.3", page)

@@ -942,10 +942,32 @@ class Site:
         return text or "not recorded"
 
     def versions_tested(self, system):
-        """(first, last) rows of results/history.tsv for a system, over every host and bench, with versions."""
-        rows = [r for r in self.history if r.get("versions", "").strip()
-                and self.SYSTEM_ALIASES.get(history_label(r["system"]), history_label(r["system"])) == system]
-        return (rows[0], rows[-1]) if rows else None
+        """Every version set of a system in results/history.tsv (append-only), over every host and bench, in the order
+        it was first tested: [(versions, first date, last date, hosts, benches)]."""
+        seen = {}
+        for r in self.history:            # sorted by date
+            if not r.get("versions", "").strip():
+                continue
+            if self.SYSTEM_ALIASES.get(history_label(r["system"]), history_label(r["system"])) != system:
+                continue
+            v = history_versions(r["versions"])
+            e = seen.setdefault(v, {"first": r["date"], "last": r["date"], "hosts": [], "benches": []})
+            e["last"] = r["date"]
+            if r["host"] not in e["hosts"]:
+                e["hosts"].append(r["host"])
+            if r["bench"] not in e["benches"]:
+                e["benches"].append(r["bench"])
+        # a run that recorded fewer packages (bench C names no wrapper library) is not a new version: its set, a strict
+        # subset of another's, counts with that one
+        items = {v: set(v.split("; ")) for v in seen}
+        for v in list(seen):
+            whole = next((w for w in seen if w != v and items[v] < items[w]), None)
+            if whole:
+                e, f = seen.pop(v), seen[whole]
+                f["first"], f["last"] = min(f["first"], e["first"]), max(f["last"], e["last"])
+                f["hosts"] += [h for h in e["hosts"] if h not in f["hosts"]]
+                f["benches"] += [b for b in e["benches"] if b not in f["benches"]]
+        return sorted(((v, e["first"], e["last"], e["hosts"], e["benches"]) for v, e in seen.items()), key=lambda t: t[1])
 
     def result_date(self, bench, system, row):
         """Use the case timestamp, or the matching worker start, never a different run's date."""
@@ -1166,12 +1188,13 @@ class Site:
         out += self.system_links_section(system)
         tested = self.versions_tested(system)
         if tested:
-            first, last = tested
-            out += ("## Versions tested\n\nThe first and the last runs of any bench on any host, from "
+            out += ("## Versions tested\n\nEvery version of the system (with its wrapper and runtime) measured in a published "
+                    "run, with the date it was first and last tested, on any host and bench, from the append-only "
                     "[History](../../../history/); each case below names the versions of its own run.\n\n"
-                    "| run | date | host | versions |\n|---|---|---|---|\n")
-            for which, r in (("first", first), ("last", last)):
-                out += f"| {which} | {esc(r['date'][:10])} | `{esc(r['host'])}` | {esc(history_versions(r['versions']))} |\n"
+                    "| versions | first tested | last tested | hosts | benches |\n|---|---|---|---|---|\n")
+            for v, first, last, hosts, benches in tested:
+                out += (f"| {esc(v)} | {esc(first[:10])} | {esc(last[:10])} | " + ", ".join(f"`{esc(h)}`" for h in hosts) + " | "
+                        + ", ".join(dict.fromkeys(esc(BENCHES.get(b, (b, ""))[0].split(". ", 1)[0]) for b in sorted(benches))) + " |\n")
             out += "\n"
         keys = [k for k in BENCHES if self.system_columns(self.results, k, system)]
         if keys:

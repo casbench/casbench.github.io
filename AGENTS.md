@@ -96,6 +96,11 @@ AI assistance row exists. See `CONTRIBUTING.md`.
   `tools/g_hard_summary.py` (the same records without the bases and the
   input); `SOURCES.tsv` names the full file, its checksum and the release
   (the hard tier of bench G stores full bases, up to 104 MB a file).
+- Every version of a system that is measured is recorded with its date:
+  `results/history.tsv` (append-only, written by `make_tables.jl`) keeps
+  the versions of every published run, and each system page lists every
+  version tested with the dates it was first and last tested. Publish the
+  run of a new version; do not replace a file without its machine block.
 - After adding results, regenerate `results/history.tsv`,
   `results/summary.md`, `tables/` and `figures/` with `make_tables.jl` (on
   the measuring machine) and commit them with the results; CI rejects a
