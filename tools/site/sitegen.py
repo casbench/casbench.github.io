@@ -227,6 +227,43 @@ def esc(s):
     return html.escape(str(s), quote=False)
 
 
+# keys of a machine.txt block that describe the run, not a version of what it measured
+RUN_KEYS = FIXED_KEYS | {"run_id", "harness_commit", "harness_dirty", "giac_jl_commit", "osr_commit", "host_slug",
+                         "load_avg", "calibration_s", "system"}
+VERSION_NAMES = {"giac_version": "GIAC"}
+
+
+def clean_version(value):
+    """The version number in a recorded value: the tools print banners, store paths and release dates around it
+    (`SageMath version 10.9, Release Date: …`, FriCAS's `…-fricas-1.4.0/…`); "" when there is none."""
+    m = re.search(r"\d+(?:\.\d+)+(?:\+\d+)?", value)
+    return m.group(0) if m else ""
+
+
+def version_item(name, value):
+    """"name version", the value reduced to its version number (`sage_algorithm` names a backend, kept as is)."""
+    if name == "sage_algorithm":
+        return f"{name} {value}"
+    version = clean_version(value)
+    return f"{VERSION_NAMES.get(name, name)} {version}" if version else f"{VERSION_NAMES.get(name, name)} (version not recorded)"
+
+
+def machine_versions(kv):
+    """The versions of a machine.txt block, "name version; …" in name order (paths of executables left out)."""
+    items = [version_item(k, v.strip('"')) for k, v in kv.items() if k not in RUN_KEYS and "executable" not in k]
+    return "; ".join(sorted(items, key=str.casefold))
+
+
+def history_versions(text):
+    """The `versions` column of results/history.tsv, each item reduced to "name version", in name order."""
+    items = []
+    for item in (t.strip() for t in text.split(";")):
+        if item and "executable" not in item:
+            name, _, value = item.partition(" ")
+            items.append(version_item(name, value))
+    return "; ".join(sorted(items, key=str.casefold))
+
+
 def history_label(key):
     """The label of a history row's system key: `hard_giac` (the hard tier of bench G, its own row) is "Giac.jl (hard tier)"."""
     if key.startswith("hard_"):
@@ -625,6 +662,17 @@ class Site:
         self.up = "../../"         # from a bench page to the site root
         self.machine = self.machines.get(self.reference, [])
         self.run_starts = {}
+        # the versions each run recorded: (host, bench, system, run) and, for rows without a run id, the last
+        # block of (host, bench, system); a block without a system (the first runs) is (host, bench, None)
+        self.run_versions, self.last_versions = {}, {}
+        for host, blocks in self.machines.items():
+            for date, data in blocks:
+                if data.get("bench"):
+                    system = SYSTEM_LABELS.get(data["system"], data["system"]) if data.get("system") else None
+                    text = machine_versions(data)
+                    if data.get("run_id") and system:
+                        self.run_versions[(host, data["bench"], system, data["run_id"])] = text
+                    self.last_versions[(host, data["bench"], system)] = text
         for host, blocks in self.machines.items():
             for date, data in blocks:
                 if all(data.get(k) for k in ("bench", "system", "run_id")):
@@ -882,6 +930,23 @@ class Site:
             return out + ".\n\n"
         return ""
 
+    def result_versions(self, bench, system, row):
+        """The versions of the run that produced a result: its run's block, else (no run id in the row) the last
+        block of its bench and system, else a block of the bench naming no system if the bench has only this system."""
+        host = self.reference
+        text = self.run_versions.get((host, bench, system, row.get("run", "")))
+        if text is None and not row.get("run"):
+            text = self.last_versions.get((host, bench, system))
+            if text is None and len(self.results.get(bench, {})) == 1:
+                text = self.last_versions.get((host, bench, None))
+        return text or "not recorded"
+
+    def versions_tested(self, system):
+        """(first, last) rows of results/history.tsv for a system, over every host and bench, with versions."""
+        rows = [r for r in self.history if r.get("versions", "").strip()
+                and self.SYSTEM_ALIASES.get(history_label(r["system"]), history_label(r["system"])) == system]
+        return (rows[0], rows[-1]) if rows else None
+
     def result_date(self, bench, system, row):
         """Use the case timestamp, or the matching worker start, never a different run's date."""
         if row.get("recorded_at_utc"):
@@ -1099,13 +1164,22 @@ class Site:
                 "Versions are on the [Systems](../../../docs/systems/) page, the relation of the contributors to each system "
                 "on the [Disclosures](../../../disclosures/) page. An unsolved or wrong case may hide a benchmark error.\n\n")
         out += self.system_links_section(system)
+        tested = self.versions_tested(system)
+        if tested:
+            first, last = tested
+            out += ("## Versions tested\n\nThe first and the last runs of any bench on any host, from "
+                    "[History](../../../history/); each case below names the versions of its own run.\n\n"
+                    "| run | date | host | versions |\n|---|---|---|---|\n")
+            for which, r in (("first", first), ("last", last)):
+                out += f"| {which} | {esc(r['date'][:10])} | `{esc(r['host'])}` | {esc(history_versions(r['versions']))} |\n"
+            out += "\n"
         keys = [k for k in BENCHES if self.system_columns(self.results, k, system)]
         if keys:
             out += f"## Answer statuses by bench\n\nOn the reference host `{esc(self.reference)}`.\n\n"
             out += status_chart({f"{BENCHES[k][0]}" + (f" ({c})" if len(cols) > 1 else ""): rows
                                  for k in keys for cols in [self.system_columns(self.results, k, system)] for c, rows in cols},
                                 label="bench")
-            out += "| bench | verified / attempted | median time by operation [Q1, Q3] | self-check | bench page |\n|---|---|---|---|---|\n"
+            out += "| bench | verified / attempted | median time by operation [Q1, Q3] | self-check |\n|---|---|---|---|\n"
             for k in keys:
                 for c, rows in self.system_columns(self.results, k, system):
                     n, v, _ = operation_metrics(rows)
@@ -1116,7 +1190,7 @@ class Site:
                     shown = "; ".join(ops) if len(ops) <= 6 else f"{len(ops)} operations, on the bench page"
                     check = self_verification_summary(rows) if k in self.VERIFIED_BENCHES and self.has_self_check(k) else "--"
                     title = BENCHES[k][0] + (f" ({esc(c)})" if c != system else "")
-                    out += f"| {esc(title)} | {v}/{n} verified | {shown or '--'} | {check} | [{esc(BENCHES[k][0])}](../../{k.lower()}/) |\n"
+                    out += f"| [{esc(title)}](../../{k.lower()}/) | {v}/{n} verified | {shown or '--'} | {check} |\n"
             out += "\n"
         else:
             out += f"No result for {esc(system)} on the reference host `{esc(self.reference)}`.\n\n"
@@ -1140,7 +1214,7 @@ class Site:
                     if h != self.reference and h in self.self_check_hosts(k):
                         cell = f"[{cell}](../../{esc(h)}/{k.lower()}/)"
                     cells.append(cell)
-                out += f"| {esc(BENCHES[k][0])} | " + " | ".join(cells) + " |\n"
+                out += f"| [{esc(BENCHES[k][0])}](../../{k.lower()}/) | " + " | ".join(cells) + " |\n"
             out += "\n"
         if keys:
             out += ("## Cases\n\nEvery case of the reference host, with its status and time (the minimum over repeated calls, "
@@ -1150,15 +1224,16 @@ class Site:
                 for c, rows in self.system_columns(self.results, k, system):
                     title = BENCHES[k][0] + (f" ({c})" if c != system else "")
                     out += f"<details><summary>{esc(title)}: {len(rows)} cases</summary>\n\n<div class=\"filterable\" data-sticky-cols=\"2\">\n\n"
-                    out += "| # | case | op | status | time |" + (" self-check |" if verification else "") + "\n"
-                    out += "|---|---|---|---|---|" + ("---|" if verification else "") + "\n"
+                    out += "| # | case | op | status | time |" + (" self-check |" if verification else "") + " versions |\n"
+                    out += "|---|---|---|---|---|" + ("---|" if verification else "") + "---|\n"
                     for r in sorted(rows, key=lambda r: r["idx"]):
                         t = fmt_time(etime(r)) if r["status"] in TIMED_STATUSES else ""
                         vs = r.get("verify_status", "")
                         page = f"../../{k.lower()}/{slug(r['idx'], r['case'])}/"
                         answer = f"{page}#{system_anchor(r['system'])}"
                         out += (f"| {r['idx']} | [{esc(r['case'])}]({page}) | `{esc(r['op'])}` | "
-                                f"[{badge(r['status'])}]({answer}) | {t} |" + (f" {f'[{badge(vs)}]({answer})' if vs else 'not measured'} |" if verification else "") + "\n")
+                                f"[{badge(r['status'])}]({answer}) | {t} |" + (f" {f'[{badge(vs)}]({answer})' if vs else 'not measured'} |" if verification else "")
+                                + f" {esc(self.result_versions(k, r['system'], r))} |\n")
                     out += "\n</div>\n\n</details>\n\n"
         return out
 
@@ -1342,8 +1417,8 @@ class Site:
             if groebner:
                 out += ("Check time includes any checker compilation. Process peak RSS, where recorded, includes "
                         "the whole subprocess and is not directly comparable to an engine-only memory measurement.\n\n")
-            out += "| system | status | first call | warm | date |" + (" self-check | verification time |" if verification else "") + (" basis size | terms | check time | process peak RSS |" if groebner else "") + "\n"
-            out += "|---|---|---|---|---|" + ("---|---|" if verification else "") + ("---|---|---|---|" if groebner else "") + "\n"
+            out += "| system | status | first call | warm | date | versions |" + (" self-check | verification time |" if verification else "") + (" basis size | terms | check time | process peak RSS |" if groebner else "") + "\n"
+            out += "|---|---|---|---|---|---|" + ("---|---|" if verification else "") + ("---|---|---|---|" if groebner else "") + "\n"
             for s in systems:
                 r = e[s]
                 extra = ""
@@ -1361,7 +1436,8 @@ class Site:
                     rss = metric(r"\bprocess_peak_rss_kib=(\d+)")
                     check_display = fmt_time(float(check)) if check else "--"
                     extra = f" {size or '--'} | {terms or '--'} | {check_display} | {rss + ' KiB' if rss else '--'} |"
-                out += f"| {esc(s)} | {badge(r['status'])} | {fmt_time(r['t_first_s'])} | {fmt_time(r['t_warm_s'])} | {esc(self.result_date(key, s, r))} |{extra}\n"
+                out += (f"| {esc(s)} | {badge(r['status'])} | {fmt_time(r['t_first_s'])} | {fmt_time(r['t_warm_s'])} | "
+                        f"{esc(self.result_date(key, s, r))} | {esc(self.result_versions(key, s, r))} |{extra}\n")
             out += "\n## Problem\n\n"
             tex = self.statement_tex(key, i, name)
             if tex:

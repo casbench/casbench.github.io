@@ -217,7 +217,8 @@ class SiteGenTests(unittest.TestCase):
         self.assertIn("](../../f_integration/)", page)
         self.assertIn(f"](../../d_coverage/{sitegen.slug(1, 'factor x^4-1')}/)", page)
         self.assertIn(f"](../../f_integration/{sitegen.slug(1, 'integral')}/)", page)
-        self.assertIn("| D. Functional coverage | 2/3 verified |", page)      # the reference host's counts
+        self.assertIn("| [D. Functional coverage](../../d_coverage/) | 2/3 verified |", page)   # the reference host's counts, the bench a link
+        self.assertNotIn("bench page |", page)                                 # no second column repeating the bench
         self.assertIn("`other`", page)                                         # and the other host's
         self.assertIn("unsolved", page)
         self.assertIn("| Giac | the engine | [example.org/giac](https://example.org/giac) | [example.org/giac-src](https://example.org/giac-src) |", page)
@@ -228,6 +229,67 @@ class SiteGenTests(unittest.TestCase):
         self.assertIn("](sympy/)", index)
         self.assertIn("](systems/)", (out / "content" / "results" / "_index.md").read_text(encoding="utf-8"))
         self.assertIn("](../../results/systems/)", (out / "content" / "docs" / "systems" / "_index.md").read_text(encoding="utf-8"))
+
+    def test_clean_version(self):
+        """A recorded version reduced to its number: the tools print banners, paths and dates around it."""
+        self.assertEqual(sitegen.clean_version('Checking for foreign routines FRICAS="/nix/store/nf6krkzamhas2gyr8nwhbq4d941yjxgs-fricas-1.4.0/lib/fricas/target/x86_64-'), "1.4.0")
+        self.assertEqual(sitegen.clean_version("SageMath version 10.9, Release Date: 2026-05-04"), "10.9")
+        self.assertEqual(sitegen.clean_version('"giac 2.0.0, (c) B. Parisse and R. De Graeve"'), "2.0.0")
+        self.assertEqual(sitegen.clean_version("2.0.3+0"), "2.0.3+0")
+        self.assertEqual(sitegen.clean_version("Maxima 5.49.0"), "5.49.0")
+        self.assertEqual(sitegen.clean_version("v24.22.2"), "24.22.2")
+        self.assertEqual(sitegen.clean_version("1.26.06"), "1.26.06")
+        self.assertEqual(sitegen.clean_version('Checking for foreign routines FRICAS="/nix/store/nf6krkzamhas2gyr8nwhbq4d941yjxg'), "")
+        self.assertEqual(sitegen.history_versions("Giac.jl 0.14.3; GIAC_jll 2.0.3+0"), "Giac.jl 0.14.3; GIAC_jll 2.0.3+0")
+        self.assertEqual(sitegen.history_versions("SageMath SageMath version 10.9, Release Date: 2026-05-04; sage_algorithm giac"),
+                         "sage_algorithm giac; SageMath 10.9")
+        self.assertEqual(sitegen.history_versions("GrobX 0.73.3; GrobX Python executable /nix/store/x-python3-3.14.10/bin/python3"),
+                         "GrobX 0.73.3")
+        # a value cut before its version says so, rather than showing the banner
+        self.assertEqual(sitegen.history_versions('FriCAS Checking for foreign routines FRICAS="/nix/store/nf6krkzamhas2gyr8nwhbq4d941yjxg'),
+                         "FriCAS (version not recorded)")
+
+    def test_versions_of_systems_and_results(self):
+        """A system page gives the first and the last versions tested (from the history of every host), and every
+        result, on the system page and on its case page, the versions of the run that produced it."""
+        root = self.make_root()
+        (root / "results" / "testhost" / "machine.txt").write_text(
+            MACHINE.replace("bench\tD_coverage\n", "bench\tD_coverage\nsystem\tGiac.jl\n")
+            + "\n# 2026-11-26 10:00:00\nrun_id\tr2\nhost\tvm\nbench\tD_coverage\nsystem\tSymPy\nSymPy\t1.14.0\n",
+            encoding="utf-8")
+        tsv = TSV.replace("\tfactor(x**4 - 1)\n", "\tfactor(x**4 - 1)\n", 1)
+        lines = tsv.splitlines()
+        lines[0] += "\trun"
+        lines[1:] = [l + ("\tr2" if "\tSymPy\t" in l else "\t") for l in lines[1:]]
+        (root / "results" / "testhost" / "D_coverage_giac.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        (root / "results" / "history.tsv").write_text(
+            "date\thost\tbench\tsystem\tn\tverified\twrong\tunverified\tunsolved\tunavailable\terror\ttimeout\tt_warm_sum\tt_warm_median\tversions\tsource\n"
+            "2026-11-18 08:28:32\ttesthost\tD_coverage\tgiac\t3\t2\t1\t0\t0\t0\t0\t0\t1.8\t7.5e-05\tGiac.jl 0.14.2; GIAC_jll 2.0.3+0\tabc\n"
+            "2026-11-20 08:28:32\ttesthost\tA_ffi\tgiac\t3\t3\t0\t0\t0\t0\t0\t0\t1.8\t7.5e-05\tGiac.jl 0.14.2; GIAC_jll 2.0.3+0\tabc\n"
+            "2026-11-25 05:16:00\totherhost\tD_coverage\tgiac\t3\t3\t0\t0\t0\t0\t0\t0\t1.8\t7.0e-05\tGiac.jl 0.14.3; GIAC_jll 2.1.0+0\tdef\n",
+            encoding="utf-8")
+        out = pathlib.Path(_mkdtemp())
+        sitegen.generate(root, out)
+        c = out / "content" / "results" / "systems"
+        page = (c / "giac-jl" / "_index.md").read_text(encoding="utf-8")
+        self.assertIn("## Versions tested", page)
+        self.assertIn("| first | 2026-11-18 | `testhost` | Giac.jl 0.14.2; GIAC_jll 2.0.3+0 |", page)
+        self.assertIn("| last | 2026-11-25 | `otherhost` | Giac.jl 0.14.3; GIAC_jll 2.1.0+0 |", page)
+        # every case row of the system page names the versions that produced it
+        self.assertIn("| versions |", page)
+        self.assertIn("GIAC 2.0.0; Giac.jl 0.14.3", page)
+        sympy = (c / "sympy" / "_index.md").read_text(encoding="utf-8")
+        self.assertIn("SymPy 1.14.0", sympy)
+        self.assertNotIn("Giac.jl 0.14.3", sympy)          # a block of another system is never shown for it
+        case = (out / "content" / "results" / "d_coverage" / "001-factor-x-4-1" / "_index.md").read_text(encoding="utf-8")
+        self.assertIn("| system | status | first call | warm | date | versions |", case)
+        # a block naming no system is used only for a bench with one system: here D has two
+        root2 = self.make_root()
+        out2 = pathlib.Path(_mkdtemp())
+        sitegen.generate(root2, out2)
+        self.assertIn("not recorded", (out2 / "content" / "results" / "systems" / "giac-jl" / "_index.md").read_text(encoding="utf-8"))
+        self.assertIn("SymPy 1.14.0", case)
+        self.assertIn("GIAC 2.0.0; Giac.jl 0.14.3", case)
 
     def test_host_pages_show_their_self_check(self):
         """The reference host's files may predate the self-check: its F page then has no empty self-check columns and
