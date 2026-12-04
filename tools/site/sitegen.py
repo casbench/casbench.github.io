@@ -510,7 +510,24 @@ STATUS_COLORS = {
 
 def status_chart(systems, label="system"):
     """Plot recorded answer statuses, including unavailable and any unknown status."""
-    counts = {name: Counter(r["status"] for r in rows) for name, rows in systems.items()}
+    return status_count_chart({name: Counter(r["status"] for r in rows) for name, rows in systems.items()}, label)
+
+
+HISTORY_STATUSES = ("verified", "wrong", "unverified", "unsolved", "unavailable", "error", "timeout")
+
+
+def status_history_chart(rows, label="run"):
+    """Statuses of one series of results/history.tsv (a system on a host, for a bench), one bar per run date, oldest
+    first: the "Answer statuses by system" chart of a bench page, through time. History rows count every verified kind
+    (exact, numeric, symbolic) as verified."""
+    counts = {}
+    for r in sorted(rows, key=lambda r: r["date"]):
+        counts[r["date"][:16].replace("T", " ")] = Counter({k: r[k] for k in HISTORY_STATUSES if r.get(k)})
+    return status_count_chart(counts, label)
+
+
+def status_count_chart(counts, label="system"):
+    """The bar chart of status counts {name: Counter} with its legend and table (see status_chart)."""
     present = {status for c in counts.values() for status in c}
     order = (*STATUSES, "verified_symbolic")
     statuses = [s for s in order if s in present] + sorted(present - set(order))
@@ -941,6 +958,15 @@ class Site:
                 text = self.last_versions.get((host, bench, None))
         return text or "not recorded"
 
+    def history_system(self, key):
+        """The system label of a history row's key, its hard tier of bench G included (`hard_giac` is Giac.jl)."""
+        label = history_label(key[len("hard_"):] if key.startswith("hard_") else key)
+        return self.SYSTEM_ALIASES.get(label, label)
+
+    def history_rows(self, system):
+        """The rows of results/history.tsv of a system, on every host and bench (the hard tier of bench G included)."""
+        return [r for r in self.history if self.history_system(r["system"]) == system]
+
     def versions_tested(self, system):
         """Every version set of a system in results/history.tsv (append-only), over every host and bench, in the order
         it was first tested: [(versions, first date, last date, hosts, benches)]."""
@@ -948,7 +974,7 @@ class Site:
         for r in self.history:            # sorted by date
             if not r.get("versions", "").strip():
                 continue
-            if self.SYSTEM_ALIASES.get(history_label(r["system"]), history_label(r["system"])) != system:
+            if self.history_system(r["system"]) != system:
                 continue
             v = history_versions(r["versions"])
             e = seen.setdefault(v, {"first": r["date"], "last": r["date"], "hosts": [], "benches": []})
@@ -1186,6 +1212,7 @@ class Site:
                 "Versions are on the [Systems](../../../docs/systems/) page, the relation of the contributors to each system "
                 "on the [Disclosures](../../../disclosures/) page. An unsolved or wrong case may hide a benchmark error.\n\n")
         out += self.system_links_section(system)
+        timeline = self.history_rows(system)
         tested = self.versions_tested(system)
         if tested:
             out += ("## Versions tested\n\nEvery version of the system (with its wrapper and runtime) measured in a published "
@@ -1217,6 +1244,16 @@ class Site:
             out += "\n"
         else:
             out += f"No result for {esc(system)} on the reference host `{esc(self.reference)}`.\n\n"
+        if timeline:
+            out += ("## Answer statuses over time\n\nEvery run of each bench on every host, oldest first, from the "
+                    "[History](../../../history/) (every verified kind counts as verified).\n\n")
+            multi = len({r["host"] for r in timeline}) > 1
+            for b in [k for k in BENCHES if any(r["bench"] == k for r in timeline)]:
+                for key in sorted({r["system"] for r in timeline if r["bench"] == b}):
+                    for h in sorted({r["host"] for r in timeline if r["bench"] == b and r["system"] == key}):
+                        name = BENCHES[b][0] + (" (hard tier)" if key.startswith("hard_") else "") + (f" @{h}" if multi else "")
+                        out += f"### {esc(name)}\n\n" + status_history_chart(
+                            [r for r in timeline if r["bench"] == b and r["system"] == key and r["host"] == h])
         others = [h for h in self.hosts if h != self.reference]
         rows_hosts = [(k, h) for k in BENCHES for h in [self.reference] + others if self.system_columns(self.hosts[h], k, system)]
         if others and rows_hosts:
@@ -1751,6 +1788,11 @@ class Site:
                     r = max((r for r in rows if r["system"] == s and r["host"] == h), key=lambda r: r["date"])
                     out += f"| {esc(history_label(s))} | {esc(h)} | {esc(r['date'][:10])} | {r['verified']} / {r['n']} |\n"
                 out += "\n"
+            out += ("### Answer statuses by run, for each system\n\nThe statuses of every run of each system, oldest first: the "
+                    "\"Answer statuses by system\" chart of the bench page, through time (every verified kind counts as "
+                    "verified).\n\n")
+            for s, h in series:
+                out += f"#### {esc(lab(s, h))}\n\n" + status_history_chart([r for r in rows if r["system"] == s and r["host"] == h])
             out += "<details><summary>runs (the values of the charts)</summary>\n\n| date | host | system | n | verified | wrong | unverified | unsolved | unavailable | error | timeout | source |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n"
             for r in rows:
                 out += (f"| {esc(r['date'][:16].replace('T', ' '))} | {esc(r['host'])} | {esc(history_label(r['system']))} | {r['n']} | {r['verified']} | {r['wrong']} | {r['unverified']} | "

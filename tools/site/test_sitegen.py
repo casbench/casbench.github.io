@@ -602,6 +602,30 @@ class SiteGenTests(unittest.TestCase):
         self.assertEqual(site.result_date("D_coverage", "Giac.jl", {"run": "run-one", "recorded_at_utc": "2026-11-28T01:02:03Z"}),
                          "recorded 2026-11-28T01:02:03Z")
 
+    def test_statuses_through_time_for_every_system(self):
+        # user, 2026-12-04: the bench pages show the current statuses; the history needs them through time, per system
+        root = self.make_root()
+        head = "date\thost\tbench\tsystem\tn\tverified\twrong\tunverified\tunsolved\tunavailable\terror\ttimeout\tt_warm_sum\tt_warm_median\tversions\tsource\n"
+        (root / "results" / "history.tsv").write_text(head +
+            "2026-11-18 08:28:32\ttesthost\tD_coverage\tgiac\t3\t2\t1\t0\t0\t0\t0\t0\t1.8\tNaN\tGiac.jl 0.14.2\trun\n"
+            "2026-11-25 05:16:00\ttesthost\tD_coverage\tgiac\t3\t3\t0\t0\t0\t0\t0\t0\t1.8\tNaN\tGiac.jl 0.14.3\trun\n"
+            "2026-11-25 05:16:00\ttesthost\tD_coverage\tsympy\t3\t1\t0\t0\t0\t1\t0\t1\t1.8\tNaN\tSymPy 1.14.0\trun\n"
+            "2026-11-29 11:41:17\ttesthost\tG_groebner\thard_giac\t5\t4\t0\t0\t0\t0\t0\t1\t3.8\tNaN\tGiac.jl 0.14.3\trun\n",
+            encoding="utf-8")
+        out = pathlib.Path(_mkdtemp())
+        sitegen.generate(root, out)
+        history = (out / "content" / "history" / "_index.md").read_text(encoding="utf-8")
+        self.assertIn("### Answer statuses by run, for each system", history)
+        self.assertIn("#### SymPy", history)                     # a series with one run has its chart too
+        self.assertIn("| 2026-11-18 08:28 | 2 | 1 | 3 |", history)
+        self.assertIn("| 2026-11-25 05:16 | 3 | 0 | 3 |", history)
+        self.assertIn('aria-label="Answer statuses by run', history)
+        system = (out / "content" / "results" / "systems" / "giac-jl" / "_index.md").read_text(encoding="utf-8")
+        self.assertIn("## Answer statuses over time", system)
+        self.assertIn("### D. Functional coverage", system)
+        self.assertIn("### G. Gröbner bases (hard tier)", system)
+        self.assertIn("| 2026-11-29 11:41 | 4 | 1 | 5 |", system)
+
     def test_history_names_the_hard_tier(self):
         self.assertEqual(sitegen.history_label("hard_giac"), "Giac.jl (hard tier)")
         self.assertEqual(sitegen.history_label("giac"), "Giac.jl")
