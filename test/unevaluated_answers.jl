@@ -1,0 +1,38 @@
+# Integrals returned unevaluated are unsolved (feedback of Arno Gourdol, 2026-12-04):
+# - check_integral, for a reference with no closed form, did not see the LaTeX \int of Compute Engine (45 bench F
+#   cases "returned, not checked"), and took special functions (SinIntegral, sin_integral, log_integral) for one;
+# - the provisional record of an integration case said "unverified" for an answer returned unevaluated, which an
+#   interrupted warm timing then kept (42 bench H cases of Compute Engine).
+#
+#   julia test/unevaluated_answers.jl
+using Test
+include(joinpath(@__DIR__, "..", "lib", "common.jl"))
+using .BenchCommon
+include(joinpath(@__DIR__, "..", "lib", "integration_check.jl"))
+
+@testset "unevaluated integrals, in every notation" begin
+    for s in (raw"\int x^2\,\mathrm{d}x", raw"\int\frac{1}{x}\mathrm{d}x", "integrate(f(x), x)", "'integrate(f(x),x)",
+              "Integral(f(x), x)", "integral(f(x), x)", "∫ f(x) dx",
+              raw"\frac{x^{2}}{2}+\mathrm{Integral}(\tanh(x), x)")             # a residual integral of a partial answer
+        @test unevaluated(s)
+    end
+    for s in (raw"\mathrm{SinIntegral}(x)", raw"\mathrm{CosIntegral}(x)", "sin_integral(x)", "log_integral(x)",
+              "exp_integral_e(1, x)", "SinIntegral[x]", "Si(x) + Ci(x)", raw"\sin(x)+\intercal")
+        @test !unevaluated(s)
+    end
+    @test check_integral(raw"\int\frac{\sin(x)}{\log(x)}\,\mathrm{d}x", "sin(x)/log(x)", "Unintegrable")[1] == :unsolved
+    @test check_integral("sin_integral(x)", "sin(x)/x", "Unintegrable")[1] == :unverified    # an answer, not checked
+end
+
+@testset "a provisional record of an unevaluated answer is unsolved" begin
+    r = pending_record("H_osr", "Compute Engine", 51, "case", "integrate_text", raw"\int f\,\mathrm{d}x", 0.5, NaN,
+                       "input", 1.0, "run"; unsolved = true)
+    @test (r.status, r.note) == ("unsolved", "returned unevaluated; warm timing interrupted")
+    r = pending_record("H_osr", "Compute Engine", 51, "case", "integrate_text", "x^2/2", 0.5, NaN, "input", 1.0, "run";
+                       unsolved = false)
+    @test (r.status, r.note) == ("unverified", "warm timing or numeric verification interrupted")
+    # the worker decides with the adapter's UNSOLVED, the same test as the final status
+    worker = read(joinpath(@__DIR__, "..", "lib", "worker.jl"), String)
+    @test occursin("unsolved = declined_answer(answer)", worker)
+    @test occursin("status = if declined_answer(out)", worker)
+end

@@ -3,6 +3,12 @@ include(joinpath(@__DIR__, "..", "lib", "common.jl"))
 using .BenchCommon
 include(joinpath(@__DIR__, "..", "lib", "adapters", "computeengine.jl"))
 include(joinpath(@__DIR__, "..", "lib", "integration_check.jl"))
+@testset "Compute Engine: an integral left unevaluated, whole or residual, is unsolved" begin
+    answer(text) = CEAnswer(text, Dict{ComplexF64,ComplexF64}(), nothing, Float64[], NaN, UInt64(0))
+    @test UNSOLVED(:integrate_text, answer(raw"\int\frac{1}{\log(x)}\,\mathrm{d}x"))
+    @test UNSOLVED(:integrate_text, answer(raw"\frac{x^{2}}{2}+\mathrm{Integral}(\tanh(c+dx^{n})x^{m-n}, x)"))
+    @test !UNSOLVED(:integrate_text, answer(raw"\mathrm{SinIntegral}(x)"))
+end
 @testset "Compute Engine integral self-check" begin
     cmd = VERIFY_INTEGRAL_COMMAND(raw"\frac{x^3}{3}", "x^2", "x")
     @test occursin("verify_integral", cmd)

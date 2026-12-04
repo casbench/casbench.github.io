@@ -10,7 +10,7 @@ module BenchCommon
 using Dates
 using Printf
 
-export Record, HEADER, append_record, read_records, write_machine_info, INPUT_LOG, log_input!,
+export Record, HEADER, append_record, read_records, write_machine_info, INPUT_LOG, log_input!, pending_record,
        time_call, truncate_str, clean, numeq, POINTS, POINTS_POS,
        run_id, host_slug, results_dir, git_info, loadavg, calibrate, with_verification,
        ANSWER_CALLBACK, TIME_CALL_START, notify_answer
@@ -254,6 +254,16 @@ appended when the harness tree has uncommitted changes: BENCH_RUN_ID when
 set (run_all.jl and supervise.jl set it for their children, so that every
 record of one run carries the same id), else generated once per process.
 """
+# The provisional record of an integration case, written when its answer is known and kept by the supervisor if the
+# warm timing or the numeric check is then interrupted. An answer the adapter declares unsolved (an integral returned
+# unevaluated) is unsolved, interrupted or not: before 2026-12-04 the record said "unverified" for it (42 bench H cases
+# of Compute Engine, feedback of Arno Gourdol).
+function pending_record(bench, system, i, name, op, answer, tf, tw, input, load, run; unsolved::Bool)
+    note = unsolved ? "returned unevaluated; warm timing interrupted" : "warm timing or numeric verification interrupted"
+    Record(bench, system, i, name, op, unsolved ? "unsolved" : "unverified", tf, tw, string(answer), note, input,
+           NaN, "", load, run)
+end
+
 function run_id()
     if isempty(RUN_ID[])
         RUN_ID[] = get(ENV, "BENCH_RUN_ID", "")

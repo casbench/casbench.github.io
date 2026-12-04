@@ -55,11 +55,13 @@ for i in START:STOP
     numeric_request = OUT * ".numeric-request"
     numeric_started = Ref(false)
     pending_input = Ref("")
+    # an answer the adapter declines: nothing, or an integral returned unevaluated (UNSOLVED)
+    declined_answer(answer) = answer === nothing || (answer isa Tuple && !isempty(answer) && answer[1] === nothing) ||
+                              (UNSOLVED(prob.op, answer) && !get(prob, :accept_unsolved, false))
     function save_numeric_pending(answer, tf, tw=NaN; advance=true)
-        pending = Record(BENCH, SYSTEM, i, prob.name, op_label, "unverified", tf, tw,
-                         string(answer), "warm timing or numeric verification interrupted",
-                         isempty(INPUT_LOG) ? pending_input[] : join(unique(INPUT_LOG), " ⏎ "),
-                         NaN, "", load, run_id())
+        pending = pending_record(BENCH, SYSTEM, i, prob.name, op_label, answer, tf, tw,
+                                 isempty(INPUT_LOG) ? pending_input[] : join(unique(INPUT_LOG), " ⏎ "),
+                                 load, run_id(); unsolved = declined_answer(answer))
         tmp = numeric_request * ".tmp"
         open(io -> serialize(io, (record=pending,)), tmp, "w")
         mv(tmp, numeric_request; force=true)
@@ -91,9 +93,7 @@ for i in START:STOP
         end
         first_answer = (answer, elapsed) -> begin
             if numeric_check
-                declined = answer === nothing || (answer isa Tuple && !isempty(answer) && answer[1] === nothing) ||
-                           (UNSOLVED(prob.op, answer) && !get(prob, :accept_unsolved, false))
-                !declined && save_numeric_pending(answer, elapsed; advance=false)
+                declined_answer(answer) || save_numeric_pending(answer, elapsed; advance=false)
             end
         end
         out, tf, tw = try
@@ -111,7 +111,7 @@ for i in START:STOP
         twall = isempty(reps) ? tf : minimum(reps)   # the harness's own wall time, the same meaning for every system
         note = prob.note
         check_elapsed = Ref(NaN)
-        status = if out === nothing || (out isa Tuple && !isempty(out) && out[1] === nothing) || (UNSOLVED(prob.op, out) && !get(prob, :accept_unsolved, false))
+        status = if declined_answer(out)
             :unsolved
         else
             check_started = time_ns()

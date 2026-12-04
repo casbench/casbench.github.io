@@ -173,7 +173,9 @@ const OPS = Dict{Symbol,Any}(
 EVAL(ex, vals) = ex isa CEAnswer ? get(ex.values, ComplexF64(vals[:x]), nothing) : (ex isa Number ? ex : nothing)
 NTERMS(ex) = ex isa CEAnswer ? count("+", ex.text) + 1 : 1     # terms of a LaTeX sum (the engine prints a flat sum)
 NFACTORS(ex) = 1
-UNSOLVED(op, out) = out isa CEAnswer && occursin(r"\\int|\\mathrm\{d\}|\\operatorname\{D\}|ce_error", out.text)
+# an integral left unevaluated, whole (\int ... \mathrm{d}x) or as a residual \mathrm{Integral}(f, x) of a partial
+# answer (bench H cases 304 and 305, found 2026-12-04), or an error of the engine
+UNSOLVED(op, out) = out isa CEAnswer && occursin(r"\\int|\\mathrm\{d\}|\\operatorname\{D\}|\\mathrm\{Integral\}|ce_error", out.text)
 CLEARCACHE() = nothing
 function VERSIONS()
     v = try

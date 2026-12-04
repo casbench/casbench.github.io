@@ -109,7 +109,13 @@ function complex_sample_enabled(source, params)
     selected === nothing ? analytic_complex_sample(source, params) : selected
 end
 
-unevaluated(out) = (s = string(out); occursin(r"integrate\(|Integral\(|∫|Integral\b|integral\(", s))
+# an integral left unevaluated, in any system's notation: integrate(...), Integral(...), integral(...), Maxima's
+# 'integrate(...), ∫, and LaTeX \int (Compute Engine) or \mathrm{Integral}(...) (a residual integral of a partial answer).
+# Anchored, so that the special functions an answer may rightly contain are not taken for one: SinIntegral,
+# CosIntegral, sin_integral(, log_integral(, exp_integral_e( (before 2026-12-04, Integral\b and integral\( matched
+# them, and \int was missed: bench F answers of Compute Engine were "returned, not checked", feedback of Arno Gourdol)
+const UNEVALUATED = r"(?<![A-Za-z_])(?:integrate|Integral|integral)\(|(?<![A-Za-z_])Integral\b|∫|\\int(?![A-Za-z])"
+unevaluated(out) = occursin(UNEVALUATED, string(out))
 
 # the forms of an answer given as a list (FriCAS returns one antiderivative per case of a parameter's sign, for
 # instance two forms of ∫ 1/(a+b cos x) dx for a² > b² and a² < b²); an adapter that evaluates each form puts them,
