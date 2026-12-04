@@ -647,7 +647,9 @@ class SiteGenTests(unittest.TestCase):
         self.assertEqual(page.count('<svg class="viz-chart"'), 1)                 # verified counts, the series with two runs only
         self.assertIn("One run so far for the other series", page)                     # a one-run series is listed, not drawn
         self.assertIn("| Giac.jl | otherhost | 2026-11-25 | 23 / 23 |", page)
-        self.assertNotIn("@otherhost", page)
+        line_chart = page[page.index('<svg class="viz-chart"'):page.index("</svg>", page.index('<svg class="viz-chart"'))]
+        self.assertNotIn("@otherhost", line_chart)                                     # not in the verified-count chart
+        self.assertIn("#### Giac.jl @otherhost", page)                                 # but its status chart is drawn
         self.assertIn('<g class="viz-pt" aria-label="2026-11-18 08:28: Giac.jl @testhost 22">', page)   # the label starts with the date
         self.assertIn('data-viz="dense"', page)
         self.assertIn("<table", page.replace("| date | host |", "<table"))             # the values are on the page
