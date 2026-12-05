@@ -161,6 +161,23 @@ has the separate numeric-verification budget (`BENCH_NUMERIC_VERIFY_TIMEOUT`,
 
 ## Integration verification
 
+Since 2026-12-05 the check runs at two sets of parameter values (feedback of
+Arno Gourdol). The second set has the same values as the first, each
+parameter keeping its sign, with their order reversed among the parameters
+of one sign (`reversed_params` in `lib/integration_check.jl`): every relation
+`a > b` of the first set is `a < b` in the second, so that an answer right
+on one side of a relation only (bench F case 485, a branch of a complex
+square root) fails one of the two. Signs are kept because some systems are
+told the sign of each parameter (`assume(a > 0)` for Maxima and Sage). In
+bench H the second set must satisfy the rule's conditions (else, with the
+integer values kept; else the rule has none, and its note says so). An
+answer is `verified_numeric` only if it verifies at both sets, or at the
+first when the second has fewer than four usable points (the note says so);
+it is `wrong` if it fails at either, with a note naming the set. The complex
+point is checked at the first set only. When Maxima asked about the
+parameters, its answer is conditioned on the first set (the oracle answers
+with its values) and the second set is not applied (the note says so).
+
 For F and H, six fixed real candidate points in (0, 1) are evaluated at
 Float64 precision. The central difference uses `h = 1e-5`; the integrand must
 be finite and real at the point and both neighboring points, and at least

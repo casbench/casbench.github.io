@@ -42,6 +42,7 @@ const STOP = parse(Int, get(ENV, "BENCH_STOP", string(length(PROBLEMS))))   # la
 for i in START:STOP
     prob = PROBLEMS[i]
     BenchCommon.COMPLEX_SAMPLE_ENABLED[] = hasproperty(prob, :complex_point) ? prob.complex_point !== nothing : nothing
+    BenchCommon.SECOND_PARAMS[] = hasproperty(prob, :params2) ? prob.params2 : nothing   # checked at both sets
     op_label = BENCH == "G_groebner" && hasproperty(prob, :budget) ? "groebner_hard" : string(prob.op)
     write(PROGRESS, string(i, '\t', prob.name))
     opf = get(OPS, prob.op, missing)

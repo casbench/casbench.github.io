@@ -15,22 +15,17 @@ const CASE_LIMIT = get(ENV, "BENCH_CASE_TIMEOUT", "600")   # seconds; a subproce
 
 struct MaximaAnswer
     text::String                       # the antiderivative as Maxima prints it (1D)
-    values::Dict{ComplexF64,ComplexF64}   # x => numeric value of the answer at the check points
+    values::AbstractDict               # point_key(x, params) => numeric value of the answer at the check points
     elapsed::Float64                   # seconds of the integrate call inside Maxima
     answer_ns::UInt64                  # monotonic timestamp when answer was received
+    asked::Bool                        # Maxima asked about the parameters: answered with the first set's values
 end
 const REPEATS = 1                      # one process per case; the warm time is the in-process time
 Base.string(a::MaximaAnswer) = a.text
 
-# points of the check (FPOINTS, FPARAMS and h of F_integration/problems.jl, read at call time)
-function check_points(integrand, params)
-    h = 1e-5
-    xs = ComplexF64[x0 + s*h for x0 in Main.FPOINTS for s in (-1, 0, 1)]
-    if Main.complex_sample_enabled(integrand, params)
-        append!(xs, (Main.FCOMPLEX_POINT - h, Main.FCOMPLEX_POINT + h, Main.FCOMPLEX_POINT - im*h, Main.FCOMPLEX_POINT + im*h))
-    end
-    xs
-end
+# points of the check (FPOINTS, h, the complex stencil and the second parameter set: lib/common.jl, integration_points)
+check_points(integrand, params) =
+    integration_points(params, Main.FPOINTS, Main.complex_sample_enabled(integrand, params), Main.FCOMPLEX_POINT)
 maxima_point(z) = iszero(imag(z)) ? string(real(z)) : "(" * string(real(z)) * "+(" * string(imag(z)) * ")*%i)"
 # only the parameters the integrand uses
 param_list(integrand, params) = ["$k=$(v)" for (k, v) in params if occursin(Regex("\\b$k\\b"), integrand)]
@@ -68,7 +63,7 @@ function INTEGRATE_TEXT(integrand::String, var::String, params = Main.FPARAMS)
     # questions Maxima asks in batch mode (asksign, askinteger, ...) are answered by an oracle that evaluates the
     # expression asked about at the fixed values of the parameters and at x = 0.57 (the middle check point)
     subst = join(["$k=$(v)" for (k, v) in params] ∪ ["x=0.57"], ",")
-    oracle = ["oracle_(e_, t_) := block([v_], v_: errcatch(float(subst([$subst], e_))), " *
+    oracle = ["oracle_(e_, t_) := block([v_], print(concat(\"<<AS\", \"K>>\")), v_: errcatch(float(subst([$subst], e_))), " *
               "if length(v_) = 0 or not numberp(first(v_)) then (if ssearch(\"integer\", t_) # false or ssearch(\"even\", t_) # false or ssearch(\"odd\", t_) # false then 'no else 'pos) " *
               "else block([w_: first(v_)], if ssearch(\"integer\", t_) # false then (if integerp(w_) then 'yes else 'no) " *
               "elseif ssearch(\"even\", t_) # false then (if evenp(w_) then 'yes else 'no) elseif ssearch(\"odd\", t_) # false then (if oddp(w_) then 'yes else 'no) " *
@@ -79,8 +74,8 @@ function INTEGRATE_TEXT(integrand::String, var::String, params = Main.FPARAMS)
              "res_: errcatch(integrate($f, $var))\$", "res_: if length(res_) = 0 then 'maxima_error else first(res_)\$",
              "print(concat(\"<<T\", \"IME>>\"), string(float(elapsed_real_time() - t0_)))\$",
              "print(concat(\"<<AN\", \"S>>\"), string(res_))\$", ":lisp (finish-output)"]
-    for (i, xv) in enumerate(xs)
-        args = join(["$var=$(maxima_point(xv))"; plist; "numer"], ",")
+    for (i, (xv, p)) in enumerate(xs)
+        args = join(["$var=$(maxima_point(xv))"; param_list(integrand, p); "numer"], ",")
         push!(lines, "print(concat(\"<<V\", $i, \">>\"), string(float(rectform(ev(res_, $args)))))\$")
     end
     log_input!(join(lines, "\n"))
@@ -88,15 +83,18 @@ function INTEGRATE_TEXT(integrand::String, var::String, params = Main.FPARAMS)
     m = match(r"<<ANS>>\s*(.*)", txt)
     m === nothing && error("maxima gave no answer: " * first(txt, 200))
     ans = strip(m[1])
-    vals = Dict{ComplexF64,ComplexF64}()
-    for (i, xv) in enumerate(xs)
+    vals = Dict{Any,ComplexF64}()
+    for (i, (xv, p)) in enumerate(xs)
         mv = match(Regex("<<V$i>>\\s*(.*)"), txt)
         mv === nothing && continue
         v = parse_maxima_number(strip(mv[1]))
-        v === nothing || (vals[xv] = v)
+        v === nothing || (vals[point_key(xv, p)] = v)
     end
     mt = match(r"<<TIME>>\s*([0-9.eE+-]+)", txt)
-    MaximaAnswer(ans, vals, mt === nothing ? NaN : parse(Float64, mt[1]), answer_ns)
+    # a question answered before the answer was printed conditioned it on the first set (lib/integration_check.jl)
+    head = something(findfirst("<<ANS>>", txt), 1:length(txt))
+    asked = occursin("<<ASK>>", txt[1:first(head)])
+    MaximaAnswer(ans, vals, mt === nothing ? NaN : parse(Float64, mt[1]), answer_ns, asked)
 end
 
 # "1.234", "-5.6e-3", "1.2*%i+3.4", "3.4-1.2*%i", "%i*1.2"
@@ -117,7 +115,7 @@ function parse_maxima_number(s::AbstractString)
 end
 
 const OPS = Dict{Symbol,Any}(:integrate_text => INTEGRATE_TEXT)
-EVAL(ex, vals) = ex isa MaximaAnswer ? get(ex.values, ComplexF64(vals[:x]), nothing) : (ex isa Number ? ex : nothing)
+EVAL(ex, vals) = ex isa MaximaAnswer ? point_value(ex.values, vals) : (ex isa Number ? ex : nothing)
 NTERMS(ex) = 1
 NFACTORS(ex) = 1
 # the first answer reaches the worker as text (notify_answer), the final one as an answer object: both are judged, so

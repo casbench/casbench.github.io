@@ -70,7 +70,7 @@ end
 
 struct CEAnswer
     text::String                       # LaTeX of the result
-    values::Dict{ComplexF64,ComplexF64}   # x => value at the check points (when requested)
+    values::AbstractDict                # check point => value: point_key(x, params) for F and H, x for bench I
     number::Union{Nothing,ComplexF64}  # the value for op eval
     cvalues::Vector{Float64}           # values of the compiled function (op codegen)
     elapsed::Float64
@@ -104,7 +104,7 @@ function request(json::String)
     ans === nothing && error("compute engine gave no answer: " * first(join(lines, " "), 200))
     startswith(ans, "ce_error:") && error(ans)
     t = marker("<<TIME>>")
-    vals = Dict{ComplexF64,ComplexF64}()
+    vals = Dict{Any,ComplexF64}()
     for l in lines
         m = match(r"^<<V(\d+)>> (.*)$", l)
         m === nothing && continue
@@ -123,28 +123,29 @@ function request(json::String)
              ct !== nothing ? parse(Float64, ct) : (t === nothing || t == "nan" ? NaN : parse(Float64, t)), answer_ns)
 end
 
-# the six points of the integration check (F, H): x0 ± h for the three x0 of lib/integration_check.jl
-const CHECK_XS = ComplexF64[]
+# the points of the integration check (F, H): x0 - h, x0, x0 + h for each x0 of lib/integration_check.jl, the complex
+# stencil when asserted, and the real points at the second set of parameter values when the case has one; each value
+# is keyed by its point and parameter values (point_key), so that the check of either set reads its own
+const CHECK_XS = Any[]
 function points_json(params, integrand)
     empty!(CHECK_XS)
-    for x0 in Main.FPOINTS, s in (-1, 0, 1)
-        push!(CHECK_XS, x0 + s * 1e-5)
-    end
-    if Main.complex_sample_enabled(integrand, params)
-        append!(CHECK_XS, (Main.FCOMPLEX_POINT - 1e-5, Main.FCOMPLEX_POINT + 1e-5,
-                           Main.FCOMPLEX_POINT - im*1e-5, Main.FCOMPLEX_POINT + im*1e-5))
-    end
+    pts = integration_points(params, Main.FPOINTS, Main.complex_sample_enabled(integrand, params), Main.FCOMPLEX_POINT)
     value(z) = iszero(imag(z)) ? string(real(z)) : "[\"Complex\",$(real(z)),$(imag(z))]"
-    "[" * join(["{" * join(["\"$k\": $v" for (k, v) in params] ∪ ["\"x\": $(value(xv))"], ", ") * "}" for xv in CHECK_XS], ", ") * "]"
+    used(p) = [(k, v) for (k, v) in p if occursin(Regex("\\b$k\\b"), integrand)]
+    items = String[]
+    for (xv, p) in pts
+        push!(CHECK_XS, point_key(xv, p))
+        push!(items, "{" * join(["\"$k\": $v" for (k, v) in used(p)] ∪ ["\"x\": $(value(xv))"], ", ") * "}")
+    end
+    "[" * join(items, ", ") * "]"
 end
 
 function INTEGRATE_TEXT(integrand::String, var::String, params = Main.FPARAMS)
-    used = Dict(k => v for (k, v) in params if occursin(Regex("\\b$k\\b"), integrand))
-    request("{\"op\": \"integrate\", \"expr\": " * to_mathjson(integrand) * ", \"var\": " * jsonstr(var) * ", \"points_eval\": " * points_json(used, integrand) * "}")
+    request("{\"op\": \"integrate\", \"expr\": " * to_mathjson(integrand) * ", \"var\": " * jsonstr(var) * ", \"points_eval\": " * points_json(params, integrand) * "}")
 end
 # the numeric check of bench I evaluates the answer at IPOINT (or at (1.1, 0.7, 1.3) for the derivative): one point
 function ipoint_json(pt)
-    empty!(CHECK_XS); push!(CHECK_XS, Float64(pt[:x]))
+    empty!(CHECK_XS); push!(CHECK_XS, ComplexF64(pt[:x]))
     "[{" * join(["\"$k\": $(Float64(v))" for (k, v) in pt], ", ") * "}]"
 end
 ipoint() = isdefined(Main, :IPOINT) ? Main.IPOINT : Dict(:x => 0.37, :y => 0.83, :z => 1.21, :w => 0.61, :a => 0.9, :b => 1.3, :c => 0.7)
@@ -170,7 +171,7 @@ const OPS = Dict{Symbol,Any}(
     :eval_text => EVAL_TEXT, :codegen_text => CODEGEN_TEXT,
     :series_text => missing,                    # no Taylor series
 )
-EVAL(ex, vals) = ex isa CEAnswer ? get(ex.values, ComplexF64(vals[:x]), nothing) : (ex isa Number ? ex : nothing)
+EVAL(ex, vals) = ex isa CEAnswer ? point_value(ex.values, vals) : (ex isa Number ? ex : nothing)
 NTERMS(ex) = ex isa CEAnswer ? count("+", ex.text) + 1 : 1     # terms of a LaTeX sum (the engine prints a flat sum)
 NFACTORS(ex) = 1
 # an integral left unevaluated, whole (\int ... \mathrm{d}x) or as a residual \mathrm{Integral}(f, x) of a partial

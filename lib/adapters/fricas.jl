@@ -14,7 +14,7 @@ const CASE_LIMIT = get(ENV, "BENCH_CASE_TIMEOUT", "600")   # seconds; a subproce
 
 struct FricasAnswer
     text::String
-    values::Dict{ComplexF64,ComplexF64}
+    values::AbstractDict                 # point_key(x, params) => value at the check points
     answer_ns::UInt64
     alternatives::Vector{FricasAnswer}     # the forms of a list answer, each with its values (lib/integration_check.jl)
 end
@@ -22,14 +22,9 @@ FricasAnswer(text, values, answer_ns) = FricasAnswer(text, values, answer_ns, Fr
 const REPEATS = 1                      # one process per case
 Base.string(a::FricasAnswer) = a.text
 
-function check_points(integrand, params)
-    h = 1e-5
-    xs = ComplexF64[x0 + s*h for x0 in Main.FPOINTS for s in (-1, 0, 1)]
-    if Main.complex_sample_enabled(integrand, params)
-        append!(xs, (Main.FCOMPLEX_POINT - h, Main.FCOMPLEX_POINT + h, Main.FCOMPLEX_POINT - im*h, Main.FCOMPLEX_POINT + im*h))
-    end
-    xs
-end
+# points of the check, with the second parameter set (lib/common.jl, integration_points)
+check_points(integrand, params) =
+    integration_points(params, Main.FPOINTS, Main.complex_sample_enabled(integrand, params), Main.FCOMPLEX_POINT)
 fricas_point(z, cplx) = iszero(imag(z)) ? "($(real(z))$(cplx ? "::Complex Float" : "::Float"))" :
     "complex($(real(z))::Float,$(imag(z))::Float)"
 # only the parameters the integrand uses (D is FriCAS's differentiation operator, F and others are fine as symbols)
@@ -68,12 +63,12 @@ function INTEGRATE_TEXT(integrand::String, var::String, params = Main.FPARAMS)
              "casbenchf := $f", "casbenchres := integrate(casbenchf, $var)",
              "output(concat(\"<<ANS>>\", unparse(casbenchres::InputForm)))",
              "output(concat(\"<<DO\", \"NE>>\"))", ")lisp (finish-output)"]
-    for (i, xv) in enumerate(xs)
+    for (i, (xv, p)) in enumerate(xs)
         # real values first (an Expression Integer evaluates cleanly), complex ones second (logarithms of negative values);
         # with )set break resume an error in one line does not stop the next
-        push!(lines, "casbenchv$i := complexNumeric(eval(casbenchres, [$(param_list(xv, integrand, params, false))]))")
+        push!(lines, "casbenchv$i := complexNumeric(eval(casbenchres, [$(param_list(xv, integrand, p, false))]))")
         push!(lines, "output(concat(\"<<V$i>>\", unparse(casbenchv$i::InputForm)))")
-        push!(lines, "casbenchw$i := complexNumeric(eval(casbenchres, [$(param_list(xv, integrand, params, true))]))")
+        push!(lines, "casbenchw$i := complexNumeric(eval(casbenchres, [$(param_list(xv, integrand, p, true))]))")
         push!(lines, "output(concat(\"<<W$i>>\", unparse(casbenchw$i::InputForm)))")
     end
     path = tempname() * ".input"
@@ -86,14 +81,14 @@ function INTEGRATE_TEXT(integrand::String, var::String, params = Main.FPARAMS)
     end
     ans = marker_text(txt, "<<ANS>>")
     ans === nothing && error("fricas gave no answer: " * last(strip(replace(txt, "\n" => " ")), 200))
-    vals = Dict{ComplexF64,ComplexF64}()
-    for (i, xv) in enumerate(xs)
+    vals = Dict{Any,ComplexF64}()
+    for (i, (xv, p)) in enumerate(xs)
         for mk in ("<<V$i>>", "<<W$i>>")
             mv = marker_text(txt, mk)
             mv === nothing && continue
             v = parse_fricas_number(mv)
             v === nothing && continue
-            vals[xv] = v
+            vals[point_key(xv, p)] = v
             break
         end
     end
@@ -123,10 +118,10 @@ function list_forms(ans::AbstractString, integrand, params, xs)
     length(forms) > 1 || return FricasAnswer[]
     lines = [")set message autoload off", ")set message type off", ")set output algebra off", ")set output length 245", ")set break resume",
              "casbenchl : List(Expression(Integer)) := $ans"]
-    for k in eachindex(forms), (i, xv) in enumerate(xs)
-        push!(lines, "casbenchv$(i)_$k := complexNumeric(eval(casbenchl.$k, [$(param_list(xv, integrand, params, false))]))")
+    for k in eachindex(forms), (i, (xv, p)) in enumerate(xs)
+        push!(lines, "casbenchv$(i)_$k := complexNumeric(eval(casbenchl.$k, [$(param_list(xv, integrand, p, false))]))")
         push!(lines, "output(concat(\"<<V$(i)_$(k)>>\", unparse(casbenchv$(i)_$k::InputForm)))")
-        push!(lines, "casbenchw$(i)_$k := complexNumeric(eval(casbenchl.$k, [$(param_list(xv, integrand, params, true))]))")
+        push!(lines, "casbenchw$(i)_$k := complexNumeric(eval(casbenchl.$k, [$(param_list(xv, integrand, p, true))]))")
         push!(lines, "output(concat(\"<<W$(i)_$(k)>>\", unparse(casbenchw$(i)_$k::InputForm)))")
     end
     path = tempname() * ".input"
@@ -138,14 +133,14 @@ function list_forms(ans::AbstractString, integrand, params, xs)
     end
     alts = FricasAnswer[]
     for (k, form) in enumerate(forms)
-        vals = Dict{ComplexF64,ComplexF64}()
-        for (i, xv) in enumerate(xs)
+        vals = Dict{Any,ComplexF64}()
+        for (i, (xv, p)) in enumerate(xs)
             for mk in ("<<V$(i)_$(k)>>", "<<W$(i)_$(k)>>")      # the real evaluation first, as for a single answer
                 mv = marker_text(txt, mk)
                 mv === nothing && continue
                 v = parse_fricas_number(mv)
                 v === nothing && continue
-                vals[xv] = v
+                vals[point_key(xv, p)] = v
                 break
             end
         end
@@ -188,7 +183,7 @@ function parse_fricas_number(s::AbstractString)
 end
 
 const OPS = Dict{Symbol,Any}(:integrate_text => INTEGRATE_TEXT)
-EVAL(ex, vals) = ex isa FricasAnswer ? get(ex.values, ComplexF64(vals[:x]), nothing) : (ex isa Number ? ex : nothing)
+EVAL(ex, vals) = ex isa FricasAnswer ? point_value(ex.values, vals) : (ex isa Number ? ex : nothing)
 NTERMS(ex) = 1
 NFACTORS(ex) = 1
 # the first answer reaches the worker as text (notify_answer), the final one as an answer object: both are judged, so

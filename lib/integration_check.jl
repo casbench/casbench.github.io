@@ -13,6 +13,28 @@ using .Mapleish
 const FPARAMS = Dict(:a => 1.7, :b => 0.6, :c => 2.3, :d => 1.1, :e => 0.7, :f => 1.3, :g => 0.9, :h => 1.9, :m => 2.5,
                      :n => 1.5, :p => 0.8, :q => 1.2, :r => 2.1, :s => 1.9, :k => 2.0, :j => 0.35, :i => 0.65,
                      :A => 1.4, :B => 0.9, :C => 2.2, :D => 0.5, :F => 1.6)
+# The second set of parameter values (feedback of Arno Gourdol, 2026-12-04): the same values, each parameter keeping its
+# sign, with their order reversed among the parameters of one sign, so that every relation a > b of the first set is
+# a < b in the second. An antiderivative right only on one side of such a relation (bench F case 485: a branch of a
+# complex square root, right for a < b and wrong for a > b) fails one of the two. The signs are kept because the
+# adapters tell some systems the sign of each parameter (Maxima, Sage: assume(a > 0)): a negative value would check an
+# answer outside what the system was told.
+function reversed_params(params)
+    out = Dict{Symbol,Float64}()
+    for positive in (true, false)
+        ks = sort!([k for (k, v) in params if k !== :x && (v > 0) == positive && v != 0]; by = k -> (params[k], string(k)))
+        vs = [Float64(params[k]) for k in ks]
+        for (k, v) in zip(ks, reverse(vs))
+            out[k] = v
+        end
+    end
+    for (k, v) in params
+        (k === :x || haskey(out, k)) || (out[k] = Float64(v))
+    end
+    out
+end
+const FPARAMS2 = reversed_params(FPARAMS)
+
 # Fixed candidate points in (0, 1); per-case singular or non-real points are
 # skipped after checking the integrand at x and x ± h. Arithmetic is Float64.
 const FPOINTS = (0.21, 0.31, 0.43, 0.57, 0.71, 0.83)
@@ -259,4 +281,31 @@ function check_integral(out, integrand::String, reference::String; params::Dict{
     end
     note = replace(note, grade_note(:unverified) => grade_note(:verified); count=1)
     (:verified_numeric, note)
+end
+
+"""
+    check_two_sets(out, integrand, reference; params, params2, kwargs...)
+
+check_integral at the first set of parameter values, then at the second (`params2`, real points only): an answer is
+verified only if it verifies at both, or at the first when the second has too few usable points (said in the note);
+it is wrong if it fails at either. The second set is not applied when there is none (`params2 === nothing`) or when
+the answer was conditioned on the first set: Maxima asks about the parameters and the adapter answers with the first
+set's values (`out.asked`).
+"""
+function check_two_sets(out, integrand, reference; params = FPARAMS, params2 = nothing, kwargs...)
+    r1 = check_integral(out, integrand, reference; params, kwargs...)
+    params2 === nothing && return r1
+    if hasproperty(out, :asked) && getproperty(out, :asked)
+        return (r1[1], r1[2] * "; second set not applied: the system's questions about the parameters were answered with the first set")
+    end
+    r1[1] in (:verified_numeric, :unverified) || return r1
+    used = sort!([k for k in keys(params2) if occursin(Regex("\\b$k\\b"), integrand)]; by = string)
+    any(k -> get(params, k, nothing) != params2[k], used) || return r1     # no parameter changes: nothing more to check
+    kw = Dict{Symbol,Any}(kwargs); kw[:complex_point] = nothing
+    r2 = check_integral(out, integrand, reference; params = params2, kw...)
+    set2 = join(["$k=$(params2[k])" for k in used], " ")
+    r2[1] == :wrong && return (:wrong, "second parameter set ($set2): " * r2[2])
+    r1[1] == :verified_numeric || return r1
+    r2[1] == :verified_numeric && return (:verified_numeric, r1[2] * "; second set ($set2) verified")
+    (:verified_numeric, r1[2] * "; second set ($set2) not usable: " * first(r2[2], 90))
 end

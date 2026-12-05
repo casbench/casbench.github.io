@@ -61,6 +61,19 @@ function choose_values(rule)
     nothing
 end
 
+# the second set of parameter values of a rule (lib/integration_check.jl, reversed_params): the rule's own values in
+# reverse order among the parameters of one sign; if that breaks the rule's conditions, the same with the values that
+# are integers kept (a condition often asks for an integer exponent); else none (the note says so)
+function second_values(rule, params)
+    own = Dict{Symbol,Float64}(v => params[v] for v in rule.variables if v != :x && haskey(params, v))
+    integer_kept = reversed_params(Dict(k => v for (k, v) in own if !isinteger(v)))
+    for cand in (reversed_params(own), merge(own, integer_kept))
+        cand == own && continue
+        satisfies(rule.conditions, cand, rule.variables) && return merge(params, cand)
+    end
+    nothing
+end
+
 const RULES = read_rules()
 const PROBLEMS = NamedTuple[]
 let skipped = 0
@@ -71,17 +84,21 @@ let skipped = 0
             continue
         end
         params = merge(Dict{Symbol,Float64}(FPARAMS), vals)        # every parameter symbol has a value; the rule's own first
+        params2 = second_values(r, params)
         certified = r.real == "proved" ? r.result : nothing
         sample = analytic_complex_sample(r.integrand, params) ? FCOMPLEX_POINT : nothing
         push!(PROBLEMS, (name = r.id * " " * first(r.integrand, 70), op = :integrate_text,
                          args = V -> (r.integrand, "x", params),
                          real_points = FPOINTS,
                          complex_point = sample,
-                         check = o -> check_integral(o, r.integrand, ""; params = params, certified = certified,
-                                                     real_points = FPOINTS,
+                         params2 = params2,
+                         check = o -> check_two_sets(o, r.integrand, ""; params = params, params2 = params2,
+                                                     certified = certified, real_points = FPOINTS,
                                                      complex_point = sample),
                          note = "int " * first(r.integrand, 100) * " dx; R: " * r.real * ", C: " * r.complex * "; " *
                                 join(["$k=$(v)" for (k, v) in sort!(collect(vals); by = kv -> string(kv[1]))], " ") *
+                                (params2 === nothing ? "; no admissible second set" : "; second set " *
+                                 join(["$k=$(params2[k])" for k in sort!(collect(keys(vals)); by = string)], " ")) *
                                 "; " * r.legacy * (sample === nothing ? "; no complex analyticity asserted" : "; complex sample $sample (local syntax, poles and principal cuts screened at stencil)"),
                          accept_unsolved = false))
     end

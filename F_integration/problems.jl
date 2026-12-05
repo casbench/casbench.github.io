@@ -39,7 +39,9 @@ function integration_problem(r)
     (name = "$(r.id) " * replace(r.file, r"\.txt$" => "") * ":" * string(r.line) * " " * first(r.integrand, 60),
      op = :integrate_text, args = V -> (r.integrand, r.var, FPARAMS),
      real_points = FPOINTS, complex_point = sample,
-     check = o -> check_integral(o, r.integrand, r.reference; real_points=FPOINTS, complex_point=sample),
+     params2 = FPARAMS2,           # the second set of parameter values (lib/integration_check.jl, check_two_sets)
+     check = o -> check_two_sets(o, r.integrand, r.reference; params = FPARAMS, params2 = FPARAMS2,
+                                 real_points=FPOINTS, complex_point=sample),
      note = "int " * first(r.integrand, 120) * " dx; reference " * first(r.reference, 100) *
             (sample === nothing ? "; no complex analyticity asserted" : "; complex sample $sample (local syntax, poles and principal cuts screened at stencil)"),
      accept_unsolved = occursin("Unintegrable", r.reference) || occursin("CannotIntegrate", r.reference))

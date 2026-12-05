@@ -11,6 +11,7 @@ using Dates
 using Printf
 
 export Record, HEADER, append_record, read_records, write_machine_info, INPUT_LOG, log_input!, pending_record,
+       SECOND_PARAMS, point_key, point_value, integration_points,
        time_call, truncate_str, clean, numeq, POINTS, POINTS_POS,
        run_id, host_slug, results_dir, git_info, loadavg, calibrate, with_verification,
        ANSWER_CALLBACK, TIME_CALL_START, notify_answer
@@ -80,6 +81,31 @@ const HEADER = "bench\tsystem\tidx\tcase\top\tstatus\tt_first_s\tt_warm_s\tresul
 # if the later checking phase is interrupted.
 const COMPLEX_SAMPLE_ENABLED = Ref{Union{Nothing,Bool}}(nothing)
 const ANSWER_CALLBACK = Ref{Any}(nothing)
+
+# The second set of parameter values of the current integration case (benches F and H), set by the worker before the
+# case, or nothing: an answer is checked at both sets (lib/integration_check.jl, check_two_sets). Adapters that evaluate
+# an answer inside their system (Compute Engine, Maxima, FriCAS, Sage) compute its values at the points of both sets,
+# keyed by the point and the parameter values (point_key), and look them up with point_value.
+const SECOND_PARAMS = Ref{Any}(nothing)
+point_key(x, params) = (ComplexF64(x), Tuple(sort!([(string(k), Float64(real(v))) for (k, v) in params if k !== :x]; by = first)))
+# the value of an answer at a check point `vals` (x and every parameter): by point and parameters; a table keyed by x
+# alone (bench I, one point) is read by x
+function point_value(values::AbstractDict, vals)
+    v = get(values, point_key(vals[:x], vals), nothing)
+    v !== nothing && return v
+    any(k -> k isa Tuple, keys(values)) && return nothing    # keyed by parameters: never another set's value
+    get(values, ComplexF64(vals[:x]), nothing)
+end
+# the check points of an integration case: x0 - h, x0, x0 + h for each real point at the first set, the complex stencil
+# when asserted (first set only), then the real points at the second set when there is one
+function integration_points(params, fpoints, complex_enabled::Bool, zc; h = 1e-5)
+    pts = Tuple{ComplexF64,Any}[(ComplexF64(x0 + s * h), params) for x0 in fpoints for s in (-1, 0, 1)]
+    complex_enabled && append!(pts, [(ComplexF64(zc - h), params), (ComplexF64(zc + h), params),
+                                      (ComplexF64(zc - im * h), params), (ComplexF64(zc + im * h), params)])
+    p2 = SECOND_PARAMS[]
+    p2 === nothing || append!(pts, [(ComplexF64(x0 + s * h), p2) for x0 in fpoints for s in (-1, 0, 1)])
+    pts
+end
 const TIME_CALL_START = Ref{UInt64}(0)
 notify_answer(text, stamp) = ANSWER_CALLBACK[] === nothing ? nothing : ANSWER_CALLBACK[](String(text), stamp)
 

@@ -27,7 +27,7 @@ const CASE_LIMIT = get(ENV, "BENCH_CASE_TIMEOUT", "600")   # seconds; a subproce
 
 struct SageAnswer
     text::String
-    values::Dict{ComplexF64,ComplexF64}
+    values::AbstractDict                 # point_key(x, params) => value at the check points
     elapsed::Float64
     answer_ns::UInt64
     alternatives::Vector{SageAnswer}     # the forms of a list answer, each with its values (lib/integration_check.jl)
@@ -44,14 +44,9 @@ Base.length(b::SageBasis) = length(b.polys)
 Base.iterate(b::SageBasis, st...) = iterate(b.polys, st...)
 Base.isempty(b::SageBasis) = isempty(b.polys)
 
-function check_points(integrand, params)
-    h = 1e-5
-    xs = ComplexF64[x0 + s*h for x0 in Main.FPOINTS for s in (-1, 0, 1)]
-    if Main.complex_sample_enabled(integrand, params)
-        append!(xs, (Main.FCOMPLEX_POINT - h, Main.FCOMPLEX_POINT + h, Main.FCOMPLEX_POINT - im*h, Main.FCOMPLEX_POINT + im*h))
-    end
-    xs
-end
+# points of the check, with the second parameter set (lib/common.jl, integration_points)
+check_points(integrand, params) =
+    integration_points(params, Main.FPOINTS, Main.complex_sample_enabled(integrand, params), Main.FCOMPLEX_POINT)
 sage_point(z) = iszero(imag(z)) ? string(real(z)) : "CC(" * string(real(z)) * "," * string(imag(z)) * ")"
 
 # one Sage process per worker (lib/adapters/sage_server.py), fed the path of a script per case; restarted if it died
@@ -184,8 +179,9 @@ function INTEGRATE_TEXT(integrand::String, var::String, params = Main.FPARAMS)
              "for _casbench_k, _casbench_form in enumerate(_casbench_forms, 1):",
              "    if len(_casbench_forms) > 1: print('<<' + 'FORM%d>>' % _casbench_k, str(_casbench_form))"]
     xs = check_points(integrand, params)
-    for (i, xv) in enumerate(xs)
+    for (i, (xv, p)) in enumerate(xs)
         point = sage_point(xv)
+        pt = join(["$k: $(v)" for (k, v) in p if k in used], ", ")
         push!(lines, "for _casbench_k, _casbench_form in enumerate(_casbench_forms, 1):\n" *
                      "    _casbench_mark = 'V$i' if _casbench_k == 1 else 'V$(i)_%d' % _casbench_k\n" *
                      "    try:\n        _casbench_value = CC(SR(_casbench_form).subs({$var: $point" * (isempty(pt) ? "" : ", " * pt) * "}))\n" *
@@ -198,12 +194,12 @@ function INTEGRATE_TEXT(integrand::String, var::String, params = Main.FPARAMS)
     # an exception inside Sage is an error of the interface (e.g. the pexpect giac interface cannot parse an answer that
     # giac prints with a warning), unless the system declares that it cannot integrate (then the worker says unsolved)
     startswith(ans, "sage_error:") && !occursin(r"not implemented|NotImplemented|cannot|unable", ans) && error(ans)
-    values_of(suffix) = (vals = Dict{ComplexF64,ComplexF64}();
-        for (i, xv) in enumerate(xs)
+    values_of(suffix) = (vals = Dict{Any,ComplexF64}();
+        for (i, (xv, p)) in enumerate(xs)
             v = marker(txt, "<<V$i$suffix>>")
             (v === nothing || v == "fail") && continue
             c = parse_sage_complex(v)
-            c === nothing || (vals[xv] = c)
+            c === nothing || (vals[point_key(xv, p)] = c)
         end; vals)
     t = marker(txt, "<<TIME>>")
     elapsed = t === nothing ? NaN : parse(Float64, t)
@@ -277,7 +273,7 @@ end
 
 const OPS = Dict{Symbol,Any}(:integrate_text => INTEGRATE_TEXT, :groebner => GROEBNER)
 SAGE_ALGORITHM == "singular" && (OPS[:rur] = RUR)
-EVAL(ex, vals) = ex isa SageAnswer ? get(ex.values, ComplexF64(vals[:x]), nothing) : (ex isa Number ? ex : nothing)
+EVAL(ex, vals) = ex isa SageAnswer ? point_value(ex.values, vals) : (ex isa Number ? ex : nothing)
 NTERMS(ex) = 1
 NFACTORS(ex) = 1
 # an unevaluated integral is printed integrate(...) by Sage's own front end and integral(...) when it comes back
