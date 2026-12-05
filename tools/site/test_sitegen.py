@@ -298,6 +298,44 @@ class SiteGenTests(unittest.TestCase):
         self.assertIn("SymPy 1.14.0", case)
         self.assertIn("GIAC 2.0.0; Giac.jl 0.14.3", case)
 
+    def test_case_pages_say_how_to_reproduce(self):
+        """Each system's answer on a case page carries its run: the run id, the harness commit, the host and its
+        machine, Julia, the Nix revisions when the host's environment capture is of that commit, the submodules,
+        the versions, and the command that reruns that one case."""
+        root = self.make_root()
+        commit = "11b5954faa4b3cb95eeca7565740a6ca77bfa4f9"
+        (root / "results" / "testhost" / "machine.txt").write_text(
+            MACHINE + f"\n# 2026-11-26 10:00:00\nrun_id\tr2\nharness_commit\t{commit}\nharness_dirty\tfalse\n"
+            "giac_jl_commit\t6c52365c8c161c551e1a91f08128d339b136fd2a\nhost\tvm\ncpu\tsome cpu x16\nmemory_GiB\t30.6\n"
+            "julia\t1.13.3\njulia_threads\t1\nload_avg\t2.51\ncalibration_s\t0.3429\nbench\tD_coverage\nsystem\tSymPy\nSymPy\t1.14.0\n",
+            encoding="utf-8")
+        (root / "results" / "testhost" / "environment.txt").write_text(
+            f"# environment capture 2026-11-26T21:59:51Z\nflake_rev {commit}\nnixpkgs_rev 1a08097fc1ed85575db39763b2c4a5d8970a37ba\n",
+            encoding="utf-8")
+        lines = TSV.splitlines()
+        lines[0] += "\trun"
+        lines[1:] = [l + ("\tr2" if "\tSymPy\t" in l else "\t") for l in lines[1:]]
+        (root / "results" / "testhost" / "D_coverage_giac.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        out = pathlib.Path(_mkdtemp())
+        sitegen.generate(root, out)
+        text = (out / "content" / "results" / "d_coverage" / "001-factor-x-4-1" / "_index.md").read_text(encoding="utf-8")
+        sympy = text[text.index("## SymPy"):]
+        self.assertIn("#### Run", sympy)
+        self.assertIn("| run | `r2` |", sympy)
+        self.assertIn(f"[`11b5954`](https://github.com/casbench/casbench.github.io/commit/{commit})", sympy)
+        self.assertIn("| host | `testhost`: some cpu x16, 30.6 GiB |", sympy)
+        self.assertIn("| Julia | 1.13.3, 1 thread |", sympy)
+        self.assertIn("nixpkgs `1a08097fc1ed`", sympy)
+        self.assertIn("| versions | SymPy 1.14.0 |", sympy)
+        self.assertIn("Giac.jl submodule `6c52365c8c16`", sympy)
+        self.assertIn("| load before the run | 2.51 (calibration 0.3429 s) |", sympy)
+        self.assertIn(f"git checkout {commit}", sympy)
+        self.assertIn("BENCH_STOP=1 julia --startup-file=no -t 1 --project=envs/sympy lib/worker.jl D_coverage sympy out.tsv 1 progress", sympy)
+        self.assertIn("BENCH_TIMEOUT_D", sympy)
+        # a result whose run is not recorded says so, rather than borrowing another run's record
+        giac = text[text.index("## Giac.jl"):text.index("## SymPy")]
+        self.assertIn("No run id was recorded", giac)
+
     def test_host_pages_show_their_self_check(self):
         """The reference host's files may predate the self-check: its F page then has no empty self-check columns and
         points to the hosts that have one; each such host gets its own F page and case pages, self-check included."""
