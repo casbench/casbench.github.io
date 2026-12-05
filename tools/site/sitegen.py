@@ -254,6 +254,31 @@ def machine_versions(kv):
     return "; ".join(sorted(items, key=str.casefold))
 
 
+# how run_all.jl drives a bench: the environment variable of its per-case limit and its default (s); the limit a
+# run used is not recorded
+TIMEOUTS = {"A_interfaces": ("BENCH_TIMEOUT_A_INTERFACES", 120), "B_cas": ("BENCH_TIMEOUT_B", 120),
+            "C_ifactor": ("BENCH_TIMEOUT_C", 600), "D_coverage": ("BENCH_TIMEOUT_D", 120), "E_suite": ("BENCH_TIMEOUT_E", 60),
+            "F_integration": ("BENCH_TIMEOUT_F", 30), "G_groebner": ("BENCH_TIMEOUT_G", 300), "H_osr": ("BENCH_TIMEOUT_H", 30),
+            "I_scale": ("BENCH_TIMEOUT_I", 300), "J_rur": ("BENCH_TIMEOUT_G", 300)}
+SUBPROCESS_SYSTEMS = {"maxima", "fricas", "sage_giac", "sage_maxima", "sage_fricas", "sage_sympy", "sage_singular",
+                      "macaulay2", "grobx", "computeengine"}
+SYSTEM_KEYS = {v: k for k, v in SYSTEM_LABELS.items()}
+
+
+def rerun_command(bench, system, idx):
+    """The shell command that reruns one case of a bench for a system, as run_all.jl drives it, or None."""
+    key = SYSTEM_KEYS.get(system)
+    if bench == "A_ffi":
+        return "julia --startup-file=no -t 1 --project=envs/giac A_ffi/run.jl out.tsv   # the whole bench A"
+    if key is None:
+        return None
+    if bench == "C_ifactor":
+        return (f"BENCH_STOP={idx} julia --startup-file=no -t 1 --project=envs/intfactor C_ifactor/worker.jl "
+                f"C_ifactor {key} out.tsv {idx} progress")
+    env = "subprocess" if key in SUBPROCESS_SYSTEMS else key
+    return f"BENCH_STOP={idx} julia --startup-file=no -t 1 --project=envs/{env} lib/worker.jl {bench} {key} out.tsv {idx} progress"
+
+
 def history_versions(text):
     """The `versions` column of results/history.tsv, each item reduced to "name version", in name order."""
     items = []
@@ -685,7 +710,7 @@ class Site:
         self.run_starts = {}
         # the versions each run recorded: (host, bench, system, run) and, for rows without a run id, the last
         # block of (host, bench, system); a block without a system (the first runs) is (host, bench, None)
-        self.run_versions, self.last_versions = {}, {}
+        self.run_versions, self.last_versions, self.run_blocks = {}, {}, {}
         for host, blocks in self.machines.items():
             for date, data in blocks:
                 if data.get("bench"):
@@ -693,7 +718,9 @@ class Site:
                     text = machine_versions(data)
                     if data.get("run_id") and system:
                         self.run_versions[(host, data["bench"], system, data["run_id"])] = text
+                        self.run_blocks[(host, data["bench"], system, data["run_id"])] = data
                     self.last_versions[(host, data["bench"], system)] = text
+        self.environments = {h: self.read_environment(self.root / "results" / h / "environment.txt") for h in self.machines}
         for host, blocks in self.machines.items():
             for date, data in blocks:
                 if all(data.get(k) for k in ("bench", "system", "run_id")):
@@ -740,6 +767,67 @@ class Site:
                 k, v = line.split("\t", 1)
                 blocks[-1][1][k] = v
         return blocks
+
+    def read_environment(self, p):
+        """flake_rev, nixpkgs_rev and the capture date of a host's environment.txt (it holds the last capture only)."""
+        env = {}
+        if p.exists():
+            for line in p.read_text(encoding="utf-8").splitlines()[:5]:
+                if line.startswith("# environment capture "):
+                    env["captured"] = line[len("# environment capture "):].strip()
+                elif line.startswith(("flake_rev ", "nixpkgs_rev ")):
+                    k, v = line.split(" ", 1)
+                    env[k] = v.strip()
+        return env
+
+    def run_section(self, key, system, row):
+        """What a reader needs to reproduce one result: the run, the harness commit, the machine, Julia, Nix, the
+        submodules, the versions, the time limit and the command that reruns the case."""
+        host = self.reference
+        out = "#### Run\n\n"
+        block = self.run_blocks.get((host, key, system, row.get("run", "")))
+        if not row.get("run"):
+            out += ("No run id was recorded for this result (files written before 2026-11-20); the versions below are the "
+                    "last recorded for this bench and system on this host.\n\n")
+        elif block is None:
+            out += f"The run `{esc(row['run'])}` left no block in `results/{esc(host)}/machine.txt`.\n\n"
+        out += "| | |\n|---|---|\n"
+        if row.get("run"):
+            out += f"| run | `{esc(row['run'])}` |\n"
+        out += f"| date | {esc(self.result_date(key, system, row))} |\n"
+        kv = block or {}
+        if kv.get("harness_commit"):
+            c = kv["harness_commit"]
+            out += f"| harness | [`{esc(c[:7])}`]({REPO}/commit/{esc(c)})" + (" (uncommitted changes)" if kv.get("harness_dirty") == "true" else "") + " |\n"
+        machine = ", ".join(x for x in (kv.get("cpu", ""), f"{kv['memory_GiB']} GiB" if kv.get("memory_GiB") else "") if x)
+        out += f"| host | `{esc(host)}`" + (f": {esc(machine)}" if machine else "") + " |\n"
+        if kv.get("julia"):
+            threads = kv.get("julia_threads", "")
+            out += f"| Julia | {esc(kv['julia'])}" + (f", {esc(threads)} thread{'s' if threads != '1' else ''}" if threads else "") + " |\n"
+        env = self.environments.get(host, {})
+        if kv.get("harness_commit"):
+            if env.get("flake_rev") == kv["harness_commit"]:
+                out += (f"| Nix | `flake.lock` of the harness commit, nixpkgs `{esc(env.get('nixpkgs_rev', '')[:12])}` "
+                        f"(captured {esc(env.get('captured', ''))}) |\n")
+            else:
+                out += "| Nix | `flake.lock` of the harness commit (the host's `environment.txt` captured another commit) |\n"
+        subs = [f"{name} submodule `{esc(kv[k][:12])}`" for k, name in (("giac_jl_commit", "Giac.jl"), ("osr_commit", "OSR"))
+                if kv.get(k)]
+        if subs:
+            out += "| submodules | " + "; ".join(subs) + " |\n"
+        out += f"| versions | {esc(self.result_versions(key, system, row))} |\n"
+        if kv.get("load_avg"):
+            out += f"| load before the run | {esc(kv['load_avg'])}" + (f" (calibration {esc(kv['calibration_s'])} s)" if kv.get("calibration_s") else "") + " |\n"
+        if key in TIMEOUTS:
+            var, default = TIMEOUTS[key]
+            out += f"| time limit | `{var}`, {default} s by default in `run_all.jl` (the run's own value is not recorded) |\n"
+        out += "\n"
+        cmd = rerun_command(key, system, row["idx"])
+        if cmd:
+            checkout = f"git checkout {kv['harness_commit']}\n" if kv.get("harness_commit") else ""
+            out += ("To rerun this case (in `nix develop`, from a clone of the repository; see the "
+                    f"[methodology]({self.up}../methodology/)):\n\n" + fence(checkout + cmd) + "\n")
+        return out
 
     def read_categories(self):
         """Problem index -> category name for bench E, from E_suite/problems.jl."""
@@ -1528,7 +1616,7 @@ class Site:
             sources = self.task_sources(key)
             for s in systems:
                 r = e[s]
-                out += f"## {esc(s)} {badge(r['status'])} {{#{system_anchor(s)}}}\n\n#### Input\n\n"
+                out += f"## {esc(s)} {badge(r['status'])} {{#{system_anchor(s)}}}\n\n" + self.run_section(key, s, r) + "#### Input\n\n"
                 if r.get("input"):
                     out += fence(r["input"].replace(" ⏎ ", "\n")) + "\n"
                 else:
