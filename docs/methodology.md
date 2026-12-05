@@ -254,13 +254,15 @@ Every file is copied unchanged from the run that wrote it and named in
 - bench D for SymEngine.jl at ae15afc on 2026-11-28, whose adapter passes
   `series` and `det` their arguments in the form SymEngine.jl takes;
 
-- benches F, H and I for Compute Engine at 8e9ed38 on 2026-12-03, after
-  the update of its adapter (pull request 2). Builds and an activation of
-  another project ran on the host from about 22:55 to 23:21 during bench H,
-  so its cases 276 to 362 come from a rerun on 2026-12-04 (same commit, a
-  quiet host, one warm-up case before them; their rows carry the rerun's
-  run id); two of them changed status (342 and 344, unsolved to
-  unverified), the others kept theirs;
+- Compute Engine, after the update of its adapter (pull request 2): bench I
+  at 8e9ed38 on 2026-12-03; benches F and H at c927f26 on 2026-12-05, after
+  the fix of the classification of integrals returned unevaluated (feedback
+  of Arno Gourdol): an answer that is an integral left unevaluated, whole or
+  as a residual `\mathrm{Integral}` of a partial answer, is unsolved, even
+  when the case is interrupted after it (bench F unverified 113 to 68, bench
+  H 93 to 47; no other status changed). The F and H files of 2026-12-03, and
+  a rerun of its disturbed bench H cases on 2026-12-04, are in the review
+  archive;
 - the hard tier of bench G at fad4bc5 on 2026-11-29, for every system of
   bench G, one system after another on a quiet host (load 1.0 to 2.7). The
   five files over 50 MB, which hold the full bases (up to 104 MB, over
@@ -277,7 +279,14 @@ Known limits of these files: the Symbolics.jl and SymJ.jl adapters have no
 symbolic form for `FresnelC`, `FresnelS` or `polylog` (bench F cases 613 to
 615 and 631 to 633), and the Symbolics.jl adapter none for `LambertW` (634 to
 636): these cases are errors of the adapter, which never reach the system;
-bench F case 444 for Sage/Giac has changed status from run to run. A NixOS
+bench F case 444 for Sage/Giac has changed status from run to run. Bench F
+case 137 for Sage/FriCAS is an integral returned unevaluated recorded as
+unverified (its numeric check interrupted, before the fix above); a rerun
+on 2026-12-04 timed out after its warm-up case had, so it stays until the
+next Sage/FriCAS run. On the earlier host `giac-bench`, 18 bench F answers
+in special functions (Si, li) to integrals without a closed form were
+taken for unevaluated integrals by the pattern of that time and counted
+unsolved; that host is not remeasured. A NixOS
 build on the host ran from 21:38:55 to 21:42:15 on 2026-11-27, during bench H for
 SymPy: cases 638 to 641 of that file were measured at a load of 6.4 to 6.8
 (their `load_avg` column), so their times are indicative; their statuses are

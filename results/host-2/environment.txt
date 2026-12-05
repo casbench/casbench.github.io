@@ -1061,8 +1061,8 @@ Vulnerability Tsa:                       Mitigation; Clear CPU buffers
 Vulnerability Tsx async abort:           Not affected
 Vulnerability Vmscape:                   Mitigation; IBPB before exit to userspace
 
-# environment capture 2026-12-04T06:07:56Z
-flake_rev 8e9ed38fd26d0e957618792bcfa55edbc7449bda
+# environment capture 2026-12-05T01:38:03Z
+flake_rev c927f262aafe19e33033cd01f1cbe662ef274224
 nixpkgs_rev c555305170f8bdcc9d420912c04cdf3d6d61d08c
 7537db4011f3e442a8509991f5ea954be46410ad141a59662b8f0f65e774877d  envs/sage/pixi.lock
 Julia Version 1.13.4
@@ -1097,7 +1097,7 @@ Socket(s):                               1
 Stepping:                                2
 Microcode version:                       0xa705208
 Frequency boost:                         enabled
-CPU(s) scaling MHz:                      38%
+CPU(s) scaling MHz:                      48%
 CPU max MHz:                             5263.0342
 CPU min MHz:                             1600.0000
 BogoMIPS:                                7984.95

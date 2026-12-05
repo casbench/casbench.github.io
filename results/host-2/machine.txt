@@ -1459,48 +1459,6 @@ GrobX	0.73.3
 GrobX Python	Python 3.14.10
 GrobX Python executable	/nix/store/4r7hwbzpyp3gbb5bz50ka9n7rqg4zr76-python3-3.14.10-env/bin/python3
 
-# 2026-12-03 21:29:07
-run_id	computeengine-pr2-20261203
-harness_commit	8e9ed38fd26d0e957618792bcfa55edbc7449bda
-harness_dirty	false
-giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
-osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
-host	host-2-ce-20261203
-host_slug	host-2-ce-20261203
-kernel	Linux x86_64-linux-gnu
-cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
-memory_GiB	30.6
-julia	1.13.4
-julia_threads	1
-load_avg	0.61
-calibration_s	0.3418
-bench	F_integration
-system	Compute Engine
-compute-engine	0.210.1
-node	v26.14.0
-
-
-# 2026-12-03 22:20:04
-run_id	computeengine-pr2-20261203
-harness_commit	8e9ed38fd26d0e957618792bcfa55edbc7449bda
-harness_dirty	false
-giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
-osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
-host	host-2-ce-20261203
-host_slug	host-2-ce-20261203
-kernel	Linux x86_64-linux-gnu
-cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
-memory_GiB	30.6
-julia	1.13.4
-julia_threads	1
-load_avg	1.84
-calibration_s	0.3428
-bench	H_osr
-system	Compute Engine
-compute-engine	0.210.1
-node	v26.14.0
-
-
 # 2026-12-04 00:34:57
 run_id	computeengine-pr2-20261203
 harness_commit	8e9ed38fd26d0e957618792bcfa55edbc7449bda
@@ -1521,21 +1479,42 @@ system	Compute Engine
 compute-engine	0.210.1
 node	v26.14.0
 
-# 2026-12-04 07:08:05
-run_id	20261204_host2_ceh_8e9ed38
-harness_commit	8e9ed38fd26d0e957618792bcfa55edbc7449bda
+# 2026-12-05 02:38:09
+run_id	20261205_host2_ce3_c927f26
+harness_commit	c927f262aafe19e33033cd01f1cbe662ef274224
 harness_dirty	false
 giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
 osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
-host	host-2-ceh-20261204
-host_slug	host-2-ceh-20261204
+host	host-2-ce3-20261205
+host_slug	host-2-ce3-20261205
 kernel	Linux x86_64-linux-gnu
 cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
 memory_GiB	30.6
 julia	1.13.4
 julia_threads	1
-load_avg	0.81
-calibration_s	0.3429
+load_avg	1.34
+calibration_s	0.3435
+bench	F_integration
+system	Compute Engine
+compute-engine	0.210.1
+node	v26.14.0
+
+
+# 2026-12-05 03:29:19
+run_id	20261205_host2_ce3_c927f26
+harness_commit	c927f262aafe19e33033cd01f1cbe662ef274224
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-ce3-20261205
+host_slug	host-2-ce3-20261205
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.83
+calibration_s	0.3419
 bench	H_osr
 system	Compute Engine
 compute-engine	0.210.1
