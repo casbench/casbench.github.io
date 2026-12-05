@@ -483,13 +483,28 @@ class SiteGenTests(unittest.TestCase):
         self.assertIn("sidebar:\n  exclude: true\nexcludeSearch: true\n---", text)   # case pages stay out of the sidebar
         self.assertIn("(x-1)*(x+1)*(x^2+1)", text)                 # every system's full answer
         self.assertIn("(x - 1)*(x + 1)*(x**2 + 1)", text)
-        self.assertIn("| Giac.jl | <span", text)
+        self.assertIn("| [Giac.jl](../../../results/systems/giac-jl/) | <span", text)   # the system opens its page
         self.assertIn("factor(x**4 - 1)", text)                      # the input sent to SymPy
         self.assertIn("Not recorded in this run", text)              # the Giac row of the fixture has no input
         self.assertIn("#### Output", text)
         self.assertIn("$$\\operatorname{factor}\\left(x^{4} - 1\\right)$$", text)   # the statement rendered as LaTeX
         self.assertTrue((out / "content" / "results" / "d_coverage" / "003-slow" / "_index.md").exists())
         self.assertTrue((out / "content" / "results" / "d_coverage" / "004-slow" / "_index.md").exists())
+
+    def test_every_system_column_opens_the_system(self):
+        # user, 2026-12-05: the system of "Answer statuses by system" and of every table with a system column is a link
+        root = self.make_root()
+        out = pathlib.Path(_mkdtemp())
+        sitegen.generate(root, out)
+        bench = (out / "content" / "results" / "d_coverage" / "_index.md").read_text(encoding="utf-8")
+        self.assertIn("| [Giac.jl](../../results/systems/giac-jl/) | 2 | 1 |", bench)            # the status table
+        self.assertIn('<a href="../../results/systems/sympy/"><text', bench)                  # the chart's label
+        self.assertRegex(bench, r"\| \[SymPy\]\(\.\./\.\./results/systems/sympy/\) \| factor \|")   # operation metrics
+        synthesis = (out / "content" / "results" / "synthesis" / "_index.md").read_text(encoding="utf-8")
+        self.assertIn("| [Giac.jl](../../results/systems/giac-jl/) |", synthesis)
+        for page in (bench, synthesis):                                                       # every link has a page
+            for slug_ in re.findall(r"results/systems/([a-z0-9-]+)/", page):
+                self.assertTrue((out / "content" / "results" / "systems" / slug_ / "_index.md").exists(), slug_)
 
     def test_every_status_links_to_its_answer(self):
         # user, 2026-12-03: each result of a table opens the system's input and output for that case
@@ -616,7 +631,7 @@ class SiteGenTests(unittest.TestCase):
         sitegen.generate(root, out)
         history = (out / "content" / "history" / "_index.md").read_text(encoding="utf-8")
         self.assertIn("### Answer statuses by run, for each system", history)
-        self.assertIn("#### SymPy", history)                     # a series with one run has its chart too
+        self.assertIn("#### [SymPy](../results/systems/sympy/)", history)   # a series with one run has its chart too
         self.assertIn("| 2026-11-18 08:28 | 2 | 1 | 3 |", history)
         self.assertIn("| 2026-11-25 05:16 | 3 | 0 | 3 |", history)
         self.assertIn('aria-label="Answer statuses by run', history)
@@ -646,10 +661,10 @@ class SiteGenTests(unittest.TestCase):
         self.assertIn("History up to the run of 2026-11-25 (<code>testhost</code> to 2026-11-19, <code>otherhost</code> to 2026-11-25)", page)
         self.assertEqual(page.count('<svg class="viz-chart"'), 1)                 # verified counts, the series with two runs only
         self.assertIn("One run so far for the other series", page)                     # a one-run series is listed, not drawn
-        self.assertIn("| Giac.jl | otherhost | 2026-11-25 | 23 / 23 |", page)
+        self.assertIn("| [Giac.jl](../results/systems/giac-jl/) | otherhost | 2026-11-25 | 23 / 23 |", page)
         line_chart = page[page.index('<svg class="viz-chart"'):page.index("</svg>", page.index('<svg class="viz-chart"'))]
         self.assertNotIn("@otherhost", line_chart)                                     # not in the verified-count chart
-        self.assertIn("#### Giac.jl @otherhost", page)                                 # but its status chart is drawn
+        self.assertIn("#### [Giac.jl @otherhost](../results/systems/giac-jl/)", page)   # but its status chart is drawn
         self.assertIn('<g class="viz-pt" aria-label="2026-11-18 08:28: Giac.jl @testhost 22">', page)   # the label starts with the date
         self.assertIn('data-viz="dense"', page)
         self.assertIn("<table", page.replace("| date | host |", "<table"))             # the values are on the page
@@ -676,7 +691,7 @@ class SiteGenTests(unittest.TestCase):
         self.assertIn("not a conversion factor", hosts)
         self.assertIn("machine, versions, inputs, checks and budgets", hosts)
         self.assertIn("| bench | system | `testhost` | `other` |", hosts)
-        self.assertIn("| D. Functional coverage | Giac.jl | 2/3 verified | 2/3 verified |", hosts)
+        self.assertIn("| D. Functional coverage | [Giac.jl](../../results/systems/giac-jl/) | 2/3 verified | 2/3 verified |", hosts)
         home = (out / "content" / "_index.md").read_text(encoding="utf-8")
         self.assertIn("1 other host (`other`) ran the same benches", home)
         self.assertTrue((out / "static" / "data" / "other" / "D_coverage_giac.tsv").exists())

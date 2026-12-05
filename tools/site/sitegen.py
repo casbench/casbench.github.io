@@ -508,9 +508,9 @@ STATUS_COLORS = {
 }
 
 
-def status_chart(systems, label="system"):
+def status_chart(systems, label="system", links=None):
     """Plot recorded answer statuses, including unavailable and any unknown status."""
-    return status_count_chart({name: Counter(r["status"] for r in rows) for name, rows in systems.items()}, label)
+    return status_count_chart({name: Counter(r["status"] for r in rows) for name, rows in systems.items()}, label, links)
 
 
 HISTORY_STATUSES = ("verified", "wrong", "unverified", "unsolved", "unavailable", "error", "timeout")
@@ -526,8 +526,10 @@ def status_history_chart(rows, label="run"):
     return status_count_chart(counts, label)
 
 
-def status_count_chart(counts, label="system"):
-    """The bar chart of status counts {name: Counter} with its legend and table (see status_chart)."""
+def status_count_chart(counts, label="system", links=None):
+    """The bar chart of status counts {name: Counter} with its legend and table (see status_chart); `links` maps a name
+    to the page it opens (a system's page), in the chart and in the table."""
+    links = links or {}
     present = {status for c in counts.values() for status in c}
     order = (*STATUSES, "verified_symbolic")
     statuses = [s for s in order if s in present] + sorted(present - set(order))
@@ -540,7 +542,8 @@ def status_count_chart(counts, label="system"):
     for i, (system, c) in enumerate(counts.items()):
         total = sum(c.values())
         y = top + i * row_height
-        out.append(f'<text x="{left - 10}" y="{y + 15}" text-anchor="end" font-size="13">{esc(system)}</text>')
+        name = f'<text x="{left - 10}" y="{y + 15}" text-anchor="end" font-size="13">{esc(system)}</text>'
+        out.append(f'<a href="{esc(links[system])}">{name}</a>' if system in links else name)
         x = left
         for status in statuses:
             n = c[status]
@@ -562,7 +565,8 @@ def status_count_chart(counts, label="system"):
     out.append(f'\n| {label} | ' + ' | '.join(esc(s) for s in statuses) + ' | total |\n')
     out.append('|---|' + '---:|' * (len(statuses) + 1) + '\n')
     for system, c in counts.items():
-        out.append(f'| {esc(system)} | ' + ' | '.join(str(c[s]) for s in statuses) + f' | {sum(c.values())} |\n')
+        cell = f"[{esc(system)}]({links[system]})" if system in links else esc(system)
+        out.append(f'| {cell} | ' + ' | '.join(str(c[s]) for s in statuses) + f' | {sum(c.values())} |\n')
     return ''.join(out) + '\n'
 
 
@@ -958,6 +962,19 @@ class Site:
                 text = self.last_versions.get((host, bench, None))
         return text or "not recorded"
 
+    def system_url(self, label, up):
+        """The address of a system's page from a page `up` from the site root, or None (no page for that label)."""
+        label = self.SYSTEM_ALIASES.get(label, label)
+        if not hasattr(self, "_system_set"):
+            self._system_set = set(self.system_names())
+        return f"{up}results/systems/{system_slug(label)}/" if label in self._system_set else None
+
+    def system_cell(self, label, up, shown=None):
+        """A table cell naming a system, linked to its page (user, 2026-12-05: every system column opens the system)."""
+        url = self.system_url(label, up)
+        text = esc(shown if shown is not None else label)
+        return f"[{text}]({url})" if url else text
+
     def history_system(self, key):
         """The system label of a history row's key, its hard tier of bench G included (`hard_giac` is Giac.jl)."""
         label = history_label(key[len("hard_"):] if key.startswith("hard_") else key)
@@ -1161,7 +1178,7 @@ class Site:
                 rows = self.results.get(key, {}).get(system)
                 value = self_verification_summary(rows) if rows else "not run"
                 cells.append(f"[{value}](../{key.lower()}/)" if key in self.results else value)
-            out += f"| {esc(system)} | " + " | ".join(cells) + " |\n"
+            out += f"| {self.system_cell(system, '../../')} | " + " | ".join(cells) + " |\n"
         return out
 
     # -- one page per system -------------------------------------------------
@@ -1342,7 +1359,8 @@ class Site:
                 "segment labels are case counts. Percentages use all recorded cases, including unavailable operations; "
                 "missing records are not counted. The table gives exact counts, including segments too small to label. "
                 "Historical `verified` statuses can include numeric checks. An unsolved or wrong case may hide a benchmark error.\n\n")
-        out += status_chart({name: systems[name] for name in names})
+        out += status_chart({name: systems[name] for name in names},
+                            links={n: u for n in names for u in [self.system_url(n, self.up)] if u})
         groups = {system: self.operation_groups(key, systems[system]) for system in names}
         operations = sorted({op for system in names for op in groups[system]})
         out += ("## Time by system\n\nEach bar is the median verified time for one operation; the whisker spans "
@@ -1365,12 +1383,12 @@ class Site:
             for op, rows in sorted(groups[system].items()):
                 n, k, q = operation_metrics(rows)
                 timing = f"{fmt_time(q[1])} [{fmt_time(q[0])}, {fmt_time(q[2])}]" if q else "not shown: fewer than half solved or missing time" if n else "not shown: no attempts"
-                out += f"| {esc(system)} | {esc(op)} | {k}/{n} | {timing} |\n"
+                out += f"| {self.system_cell(system, self.up)} | {esc(op)} | {k}/{n} | {timing} |\n"
         out += "\n<details><summary>Total warm time of verified cases (detail)</summary>\n\n"
         out += "| system | total warm time |\n|---|---|\n"
         for system in names:
             times = [r["t_warm_s"] for r in systems[system] if r["status"] in SOLVED_STATUSES and math.isfinite(r["t_warm_s"])]
-            out += f"| {esc(system)} | {fmt_time(sum(times)) if times else 'no warm times'} |\n"
+            out += f"| {self.system_cell(system, self.up)} | {fmt_time(sum(times)) if times else 'no warm times'} |\n"
         out += "\nTotals include only verified cases with a recorded warm time; they are sensitive to slow cases and differing solved counts.\n\n</details>\n\n"
         by_idx = self.by_case(key)
         if len(names) > 1:
@@ -1496,7 +1514,7 @@ class Site:
                     rss = metric(r"\bprocess_peak_rss_kib=(\d+)")
                     check_display = fmt_time(float(check)) if check else "--"
                     extra = f" {size or '--'} | {terms or '--'} | {check_display} | {rss + ' KiB' if rss else '--'} |"
-                out += (f"| {esc(s)} | {badge(r['status'])} | {fmt_time(r['t_first_s'])} | {fmt_time(r['t_warm_s'])} | "
+                out += (f"| {self.system_cell(s, self.up + '../')} | {badge(r['status'])} | {fmt_time(r['t_first_s'])} | {fmt_time(r['t_warm_s'])} | "
                         f"{esc(self.result_date(key, s, r))} | {esc(self.result_versions(key, s, r))} |{extra}\n")
             out += "\n## Problem\n\n"
             tex = self.statement_tex(key, i, name)
@@ -1734,7 +1752,7 @@ class Site:
                 ok = [r for r in rows if r["status"] in SOLVED_STATUSES]
                 attempted = sum(r["status"] != "unavailable" for r in rows)
                 cells.append(f"{len(ok)}/{attempted} verified")
-            out += f"| {esc(BENCHES.get(b, (b, ''))[0])} | {esc(s)} | " + " | ".join(cells) + " |\n"
+            out += f"| {esc(BENCHES.get(b, (b, ''))[0])} | {self.system_cell(s, '../../')} | " + " | ".join(cells) + " |\n"
         return out
 
     def history_stamp(self):
@@ -1786,16 +1804,17 @@ class Site:
                         "\n\n| system | host | run | verified / cases |\n|---|---|---|---|\n")
                 for s, h in single:
                     r = max((r for r in rows if r["system"] == s and r["host"] == h), key=lambda r: r["date"])
-                    out += f"| {esc(history_label(s))} | {esc(h)} | {esc(r['date'][:10])} | {r['verified']} / {r['n']} |\n"
+                    out += f"| {self.system_cell(self.history_system(s), '../', history_label(s))} | {esc(h)} | {esc(r['date'][:10])} | {r['verified']} / {r['n']} |\n"
                 out += "\n"
             out += ("### Answer statuses by run, for each system\n\nThe statuses of every run of each system, oldest first: the "
                     "\"Answer statuses by system\" chart of the bench page, through time (every verified kind counts as "
                     "verified).\n\n")
             for s, h in series:
-                out += f"#### {esc(lab(s, h))}\n\n" + status_history_chart([r for r in rows if r["system"] == s and r["host"] == h])
+                url = self.system_url(self.history_system(s), "../")
+                out += (f"#### [{esc(lab(s, h))}]({url})\n\n" if url else f"#### {esc(lab(s, h))}\n\n") + status_history_chart([r for r in rows if r["system"] == s and r["host"] == h])
             out += "<details><summary>runs (the values of the charts)</summary>\n\n| date | host | system | n | verified | wrong | unverified | unsolved | unavailable | error | timeout | source |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n"
             for r in rows:
-                out += (f"| {esc(r['date'][:16].replace('T', ' '))} | {esc(r['host'])} | {esc(history_label(r['system']))} | {r['n']} | {r['verified']} | {r['wrong']} | {r['unverified']} | "
+                out += (f"| {esc(r['date'][:16].replace('T', ' '))} | {esc(r['host'])} | {self.system_cell(self.history_system(r['system']), '../', history_label(r['system']))} | {r['n']} | {r['verified']} | {r['wrong']} | {r['unverified']} | "
                         f"{r['unsolved']} | {r['unavailable']} | {r['error']} | {r['timeout']} | `{esc(r['source'])}` |\n")
             out += "\n</details>\n\n"
         return out
