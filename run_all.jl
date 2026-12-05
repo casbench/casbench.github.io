@@ -19,6 +19,7 @@
 #   BENCH_G_SYSTEMS                   comma-separated G systems (default: all)
 #   BENCH_INTEGRATION_SYSTEMS         comma-separated F and H systems (default: all)
 #   BENCH_I_SYSTEMS                   comma-separated I systems (default: all)
+#   BENCH_BD_SYSTEMS                  comma-separated B and D systems (default: all)
 #   JULIA_CONDAPKG_BACKEND / JULIA_PYTHONCALL_EXE  forwarded to the SymPy environment
 #
 # Each bench/system pair runs in its own process under lib/supervise.jl, with
@@ -59,7 +60,8 @@ envs = Dict("giac" => joinpath(ROOT, "envs", "giac"),
             "sage_singular" => joinpath(ROOT, "envs", "subprocess"), "macaulay2" => joinpath(ROOT, "envs", "subprocess"),
             "grobx" => joinpath(ROOT, "envs", "subprocess"),
             "symengine" => joinpath(ROOT, "envs", "symengine"),
-            "computeengine" => joinpath(ROOT, "envs", "subprocess"))
+            "computeengine" => joinpath(ROOT, "envs", "subprocess"),
+            "rssn" => joinpath(ROOT, "envs", "rssn"))
 
 benches = isempty(ARGS) ? ["A", "A-interfaces", "B", "C", "D", "E", "F", "G", "H", "I", "J"] : ARGS
 tB = get(ENV, "BENCH_TIMEOUT_B", "120")
@@ -83,6 +85,7 @@ const RESUME = get(ENV, "BENCH_RESUME", "0") == "1"
 const G_SYSTEMS_TO_RUN = selected_g_systems(get(ENV, "BENCH_G_SYSTEMS", ""))
 const INTEGRATION_SYSTEMS_TO_RUN = selected_integration_systems(get(ENV, "BENCH_INTEGRATION_SYSTEMS", ""))
 const SCALE_SYSTEMS_TO_RUN = selected_scale_systems(get(ENV, "BENCH_I_SYSTEMS", ""))
+const BD_SYSTEMS_TO_RUN = selected_bd_systems(get(ENV, "BENCH_BD_SYSTEMS", ""))
 supervise(env, worker, bench, system, out, timeout) =
     run(`$JULIA --startup-file=no -t 1 $(joinpath(ROOT, "lib", "supervise.jl")) $env $worker $bench $system $out $timeout`)
 function fresh(out)
@@ -106,8 +109,7 @@ for b in benches
     elseif b in ("B", "D", "E")
         bench = b == "B" ? "B_cas" : b == "D" ? "D_coverage" : "E_suite"
         # E has task files for four systems; SymEngine participates in B and D.
-        systems = b == "E" ? ("giac", "symbolics", "sympy", "symj") :
-                            ("giac", "symbolics", "sympy", "symj", "symengine")
+        systems = b == "E" ? ("giac", "symbolics", "sympy", "symj") : BD_SYSTEMS_TO_RUN
         for sys in systems
             out = joinpath(RESULTS, "$(bench)_$(sys).tsv")
             fresh(out)

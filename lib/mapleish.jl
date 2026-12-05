@@ -42,11 +42,16 @@ const SAGE = Dict("ln" => "log", "GAMMA" => "gamma", "Zeta" => "zeta", "Ei" => "
                   "FresnelS" => "fresnel_sin", "EllipticF" => "elliptic_f", "EllipticE" => "elliptic_e", "EllipticPi" => "elliptic_pi",
                   "hypergeom" => "hypergeometric", "polylog" => "polylog", "HurwitzZeta" => "hurwitz_zeta",
                   "ExpIntegralE" => "exp_integral_e")
-const TABLES = Dict(:julia => JULIA, :giac => GIAC, :sympy => SYMPY, :maxima => MAXIMA, :fricas => FRICAS, :sage => SAGE)
+# RSSN (the Rust CAS, 2026-12-05): ^ for powers, ln for the natural logarithm (its log takes a base: log(b, x))
+const RSSN = Dict("arctan" => "atan", "arcsin" => "asin", "arccos" => "acos", "arccot" => "acot", "arcsec" => "asec",
+                  "arccsc" => "acsc", "arctanh" => "atanh", "arcsinh" => "asinh", "arccosh" => "acosh", "arccoth" => "acoth",
+                  "arcsech" => "asech", "arccsch" => "acsch", "log" => "ln", "GAMMA" => "gamma", "Zeta" => "zeta")
+const TABLES = Dict(:julia => JULIA, :giac => GIAC, :sympy => SYMPY, :maxima => MAXIMA, :fricas => FRICAS, :sage => SAGE,
+                    :rssn => RSSN)
 # constants per dialect
 const CONSTS = Dict(:julia => Dict("Pi" => "pi", "I" => "im"), :giac => Dict("Pi" => "pi", "I" => "i"),
                     :sympy => Dict("Pi" => "pi", "I" => "I"), :maxima => Dict("Pi" => "%pi", "I" => "%i"),
-                    :fricas => Dict("Pi" => "%pi", "I" => "%i"), :sage => Dict("Pi" => "pi", "I" => "I"))
+                    :fricas => Dict("Pi" => "%pi", "I" => "%i"), :sage => Dict("Pi" => "pi", "I" => "I"), :rssn => Dict("Pi" => "pi", "I" => "I"))
 # functions the test files use whose meaning is not a plain function call (abstract functions, held forms)
 const UNSUPPORTED = ("Derivative", "Unintegrable", "CannotIntegrate", "RootSum", "AppellF1", "HypergeometricPFQ", "f", "g",
                      "ZetaDerivative")

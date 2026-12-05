@@ -35,3 +35,5 @@ Compute Engine	Compute Engine	the JavaScript library	https://mathlive.io/compute
 Primes.jl factor	Primes.jl	the Julia package	https://github.com/JuliaMath/Primes.jl	https://github.com/JuliaMath/Primes.jl
 LibPARI.jl factors	LibPARI.jl	the Julia package	https://github.com/s-celles/LibPARI.jl	https://github.com/s-celles/LibPARI.jl
 LibPARI.jl factors	PARI/GP	the library	https://pari.math.u-bordeaux.fr/	https://pari.math.u-bordeaux.fr/git/pari.git
+RSSN	rssn	the Rust library	https://github.com/Apich-Organization/rssn	https://github.com/Apich-Organization/rssn
+RSSN	RSSN (Julia bindings)	the Julia package (bindings/julia, release v0.3.0)	https://github.com/Apich-Organization/rssn/tree/main/bindings/julia	https://github.com/Apich-Organization/rssn/tree/main/bindings/julia

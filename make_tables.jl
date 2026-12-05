@@ -62,6 +62,7 @@ end
 function per_system_table(bench, systems, texname, mdtitle; with_times = true)
     data = Dict(s => read_records(joinpath(RESULTS, "$(bench)_$(s).tsv")) for s in systems)
     any(!isempty, values(data)) || return
+    systems = [s for s in systems if !isempty(data[s])]      # a system without results has no column
     cases = String[]
     for s in systems, r in data[s]
         r.idx > 0 && !(r.case in cases) && push!(cases, r.case)
@@ -114,8 +115,8 @@ function per_system_table(bench, systems, texname, mdtitle; with_times = true)
     println(md)
 end
 
-per_system_table("B_cas", ["giac", "symbolics", "sympy", "symj", "symengine"], "B_cas", "B: CAS operations")
-per_system_table("D_coverage", ["giac", "symbolics", "sympy", "symj", "symengine"], "D_coverage", "D: functional coverage"; with_times = false)
+per_system_table("B_cas", ["giac", "symbolics", "sympy", "symj", "symengine", "rssn"], "B_cas", "B: CAS operations")
+per_system_table("D_coverage", ["giac", "symbolics", "sympy", "symj", "symengine", "rssn"], "D_coverage", "D: functional coverage"; with_times = false)
 
 # ---------------------------------------------------------------- C: integer factorisation
 let systems = ["giac", "primes", "pari"]

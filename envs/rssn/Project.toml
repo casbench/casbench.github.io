@@ -1,0 +1,8 @@
+[deps]
+Downloads = "f43a241f-c20a-4ad4-852c-f6b1247861c6"
+RSSN = "6f2a1c3e-8b47-4c1a-9f3d-2b7e5c9a4d10"
+SHA = "ea8e919c-243c-51af-8825-aaa63cd721ce"
+SpecialFunctions = "276daf66-3868-5448-9aa4-cd146d93841b"
+
+[sources]
+RSSN = {rev = "v0.3.0", subdir = "bindings/julia", url = "https://github.com/Apich-Organization/rssn"}

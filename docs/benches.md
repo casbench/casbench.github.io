@@ -34,7 +34,7 @@ the text path includes construction, so the paths need not perform equal work.
 The other benchmarks and the historical A results are unchanged.
 
 **B, CAS operations** (`B_cas/problems.jl`; Giac.jl, Symbolics.jl, SymPy, SymEngine.jl,
-SymJ.jl). `expand`, `factor`, `integrate` and `simplify` on 34 fixed inputs.
+SymJ.jl, RSSN). `expand`, `factor`, `integrate` and `simplify` on 34 fixed inputs.
 Returned answers are checked as well as timed: expansion by numeric equality with
 the input at three fixed points and the expected number of terms;
 factorisation by the product of the returned factors and the number of
@@ -206,7 +206,7 @@ The Sage/Singular adapter requires the last input variable to be separating;
 otherwise it reports `unsolved` rather than attempting a change of variables.
 
 **I, throughput at scale** (`I_scale/`; Giac.jl, Symbolics.jl, SymEngine.jl,
-SymJ.jl, SymPy). Where B and E time small expressions, this bench asks how
+SymJ.jl, SymPy, RSSN). Where B and E time small expressions, this bench asks how
 the time grows with the size of the expression, on fixed workloads: dense
 expansion of (x+y+z+w)^n for n = 8, 16, 24, 32; the derivative of the
 1 326-term expansion of (x^y+y^z+z^x)^50; the Taylor polynomial of order 15
@@ -225,7 +225,14 @@ MathJSON, driven through Node.js, `lib/adapters/computeengine.jl`) joins
 benches F, H and I: the Maple-like text becomes MathJSON, the answer comes
 back as LaTeX with the numeric values the check needs. SymEngine.jl (the C++
 symengine core) joins here and in benches B and D, where most of its cells are *unavailable*: it has no
-integration, factorisation or solving. The case pages show the individual
+integration, factorisation or solving. RSSN (the Rust computer algebra system rssn, release v0.3.0, through its
+Julia bindings, `lib/adapters/rssn.jl`; added on 2026-12-05 at the request of the SymJ.jl author) joins benches B,
+D, F, H and I: requests are terms of its own syntax reduced by `compute`, its shared library is the release asset,
+checked against its SHA-256. An RSSN answer is evaluated by RSSN at a real point and, at the complex point of F and
+H (RSSN's numeric evaluation is real), by the Maple-like evaluator in plain Julia, which lacks the complex forms of
+some special functions (Si, Ei, Fresnel): such answers stay *unverified* when a complex point is asserted. It has
+no substitution, code generation, trigonometric simplifier of its own or assumptions in this adapter. The case
+pages show the individual
 inputs, outputs and checks, including links to the measured data.
 
 **H, OSR rules** (`H_osr/`; the systems of bench F). The integration rules

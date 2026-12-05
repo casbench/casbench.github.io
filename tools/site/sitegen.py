@@ -97,7 +97,8 @@ SYSTEM_LABELS = {"giac": "Giac.jl", "symbolics": "Symbolics.jl", "sympy": "SymPy
                  "primes": "Primes.jl factor", "pari": "LibPARI.jl factors", "groebner": "Groebner.jl",
                  "msolve": "msolve (AlgebraicSolving.jl)", "maxima": "Maxima", "fricas": "FriCAS",
                  "sage_giac": "Sage/Giac", "sage_maxima": "Sage/Maxima", "sage_fricas": "Sage/FriCAS", "sage_sympy": "Sage/SymPy",
-                 "sage_singular": "Sage/Singular", "macaulay2": "Macaulay2", "grobx": "GrobX", "symengine": "SymEngine.jl", "computeengine": "Compute Engine"}
+                 "sage_singular": "Sage/Singular", "macaulay2": "Macaulay2", "grobx": "GrobX", "symengine": "SymEngine.jl", "computeengine": "Compute Engine",
+                 "rssn": "RSSN"}
 
 
 def package(label):
