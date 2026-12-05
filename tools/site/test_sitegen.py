@@ -679,6 +679,24 @@ class SiteGenTests(unittest.TestCase):
         self.assertIn("### G. Gröbner bases (hard tier)", system)
         self.assertIn("| 2026-11-29 11:41 | 4 | 1 | 5 |", system)
 
+    def test_planned_systems_are_listed_without_numbers(self):
+        # user, 2026-12-05: a system with an adapter and no published result shows as planned on the systems pages
+        root = self.make_root()
+        (root / "docs" / "planned.tsv").write_text(
+            "# planned\nsystem\tversion\tbenches\tadapter\tstatus\tlink\n"
+            "RSSN\trssn 0.3.0\tB, D\tlib/adapters/rssn.jl\tadapter written\thttps://example.org/6\n"
+            "Giac.jl\t0.14\tD\tlib/adapters/giac.jl\talready measured\t\n", encoding="utf-8")
+        out = pathlib.Path(_mkdtemp())
+        sitegen.generate(root, out)
+        for page in (out / "content" / "results" / "systems" / "_index.md", out / "content" / "docs" / "systems" / "_index.md"):
+            text = page.read_text(encoding="utf-8")
+            self.assertIn("## Planned, not yet measured", text)
+            self.assertIn("| RSSN | rssn 0.3.0 | B, D | [`lib/adapters/rssn.jl`]", text)
+            self.assertIn("([discussion](https://example.org/6))", text)
+            self.assertNotIn("| Giac.jl | 0.14 |", text)             # a measured system is not listed as planned
+        self.assertFalse((out / "content" / "results" / "systems" / "rssn" / "_index.md").exists())   # no page, no number
+        self.assertTrue((ROOT / "docs" / "planned.tsv").exists())
+
     def test_history_names_the_hard_tier(self):
         self.assertEqual(sitegen.history_label("hard_giac"), "Giac.jl (hard tier)")
         self.assertEqual(sitegen.history_label("giac"), "Giac.jl")

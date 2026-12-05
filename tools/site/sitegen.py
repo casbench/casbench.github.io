@@ -125,6 +125,16 @@ def read_system_links(path):
             if r.get("system") and r.get("project")]
 
 
+def read_planned(path):
+    """Rows of docs/planned.tsv: systems planned and not yet measured (system, version, benches, adapter, status, link)."""
+    if not path.exists():
+        return []
+    with open(path, newline="", encoding="utf-8") as f:
+        lines = [l for l in f if not l.startswith("#")]
+    return [{k: (v or "").strip() for k, v in r.items()} for r in csv.DictReader(lines, delimiter="\t", quoting=csv.QUOTE_NONE)
+            if r.get("system")]
+
+
 def url_text(u):
     """A link's visible text: the address without its scheme and trailing slash."""
     return re.sub(r"^https?://", "", u).rstrip("/")
@@ -732,6 +742,7 @@ class Site:
         self.history = read_history(self.root / "results" / "history.tsv")
         self.disclosures = read_disclosures(self.root / "docs" / "disclosures.tsv")
         self.system_links = read_system_links(self.root / "docs" / "systems.tsv")
+        self.planned = read_planned(self.root / "docs" / "planned.tsv")
         self.results_commit = self.git_results_commit()
 
     def git_results_commit(self):
@@ -1418,7 +1429,7 @@ class Site:
                 v = sum(operation_metrics(rows)[1] for _, rows in cols)
                 cells.append(f"{v}/{n}" if cols else "not run")
             out += f"| [{esc(system)}]({system_slug(system)}/) | " + " | ".join(cells) + " |\n"
-        return out
+        return out + "\n" + self.planned_section("../../")
 
     def bench_page(self, key, weight):
         systems = self.results[key]
@@ -1679,6 +1690,22 @@ class Site:
                 f"site's generator [`tools/site/sitegen.py`]({BLOB}/tools/site/sitegen.py).\n")
         return out
 
+    def planned_section(self, up, level="##"):
+        """The systems planned and not yet measured (docs/planned.tsv), without any number: none is published yet. A system
+        of the file that has results is not listed (the file is to be cleaned when its results are published)."""
+        measured = set(self.system_names())
+        rows = [r for r in self.planned if r["system"] not in measured]
+        if not rows:
+            return ""
+        out = (f"{level} Planned, not yet measured\n\nSystems with an adapter written or to be written, and no published "
+               f"result yet: no number is shown for them until a measured run is published ([`docs/planned.tsv`]({BLOB}/docs/planned.tsv)).\n\n"
+               "| system | version | benches | adapter | status |\n|---|---|---|---|---|\n")
+        for r in rows:
+            adapter = f"[`{esc(r['adapter'])}`]({BLOB}/{r['adapter']})" if r["adapter"].startswith("lib/") else esc(r["adapter"])
+            status = esc(r["status"]) + (f" ([discussion]({r['link']}))" if r.get("link") else "")
+            out += f"| {esc(r['system'])} | {esc(r['version'])} | {esc(r['benches'])} | {adapter} | {status} |\n"
+        return out + "\n"
+
     def systems_page(self):
         out = front("Systems", 3, aliases=["/systems/"])
         out += ("The systems, as pinned by the `Project.toml` and `Manifest.toml` of each environment under "
@@ -1687,6 +1714,7 @@ class Site:
         for k, (v, d) in sorted(self.versions().items(), key=lambda kv: kv[0].lower()):
             out += f"| {esc(k)} | `{esc(v[:90])}` | {esc(d[:10])} |\n"
         out += "\nThe results of each system on every bench are on its own page: [By system](../../results/systems/).\n"
+        out += "\n" + self.planned_section("../../")
         out += "\nThe relation of every contributor to each system is stated on the [Disclosures](../../disclosures/) page.\n"
         out += ("\n## Adapters\n\n`lib/adapters/<system>.jl` give the systems the same small interface "
                 "(`OPS`, `EVAL`, `NTERMS`, `NFACTORS`, `UNSOLVED`, `VERSIONS`). Bench E has one task file per system, "
