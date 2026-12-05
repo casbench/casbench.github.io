@@ -283,7 +283,10 @@ NFACTORS(ex) = 1
 # an unevaluated integral is printed integrate(...) by Sage's own front end and integral(...) when it comes back
 # from FriCAS (algorithm='fricas'), as the direct FriCAS adapter recognises; before 2026-11-25 the second form
 # was missed and such answers were checked, then recorded as unverified instead of unsolved
-UNSOLVED(op, out) = out isa SageAnswer && occursin(r"integrate\(|\bintegral\(|sage_error: .*(not implemented|NotImplemented|cannot|unable)", out.text)
+# the first answer reaches the worker as text (notify_answer), the final one as an answer object: both are judged, so
+# that the provisional record of an interrupted case is unsolved too (2026-12-05: with the object only, 46 bench H
+# cases of Compute Engine stayed "unverified" after 51bb8e1)
+UNSOLVED(op, out) = (out isa SageAnswer || out isa AbstractString) && occursin(r"integrate\(|\bintegral\(|sage_error: .*(not implemented|NotImplemented|cannot|unable)", string(out))
 CLEARCACHE() = nothing
 function VERSIONS()
     v = try

@@ -120,7 +120,10 @@ const OPS = Dict{Symbol,Any}(:integrate_text => INTEGRATE_TEXT)
 EVAL(ex, vals) = ex isa MaximaAnswer ? get(ex.values, ComplexF64(vals[:x]), nothing) : (ex isa Number ? ex : nothing)
 NTERMS(ex) = 1
 NFACTORS(ex) = 1
-UNSOLVED(op, out) = out isa MaximaAnswer && occursin(r"integrate\(|'integrate|maxima_error", out.text)
+# the first answer reaches the worker as text (notify_answer), the final one as an answer object: both are judged, so
+# that the provisional record of an interrupted case is unsolved too (2026-12-05: with the object only, 46 bench H
+# cases of Compute Engine stayed "unverified" after 51bb8e1)
+UNSOLVED(op, out) = (out isa MaximaAnswer || out isa AbstractString) && occursin(r"integrate\(|'integrate|maxima_error", string(out))
 CLEARCACHE() = nothing
 function VERSIONS()
     v = try

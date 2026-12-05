@@ -175,7 +175,10 @@ NTERMS(ex) = ex isa CEAnswer ? count("+", ex.text) + 1 : 1     # terms of a LaTe
 NFACTORS(ex) = 1
 # an integral left unevaluated, whole (\int ... \mathrm{d}x) or as a residual \mathrm{Integral}(f, x) of a partial
 # answer (bench H cases 304 and 305, found 2026-12-04), or an error of the engine
-UNSOLVED(op, out) = out isa CEAnswer && occursin(r"\\int|\\mathrm\{d\}|\\operatorname\{D\}|\\mathrm\{Integral\}|ce_error", out.text)
+# the first answer reaches the worker as text (notify_answer), the final one as an answer object: both are judged, so
+# that the provisional record of an interrupted case is unsolved too (2026-12-05: with the object only, 46 bench H
+# cases of Compute Engine stayed "unverified" after 51bb8e1)
+UNSOLVED(op, out) = (out isa CEAnswer || out isa AbstractString) && occursin(r"\\int|\\mathrm\{d\}|\\operatorname\{D\}|\\mathrm\{Integral\}|ce_error", string(out))
 CLEARCACHE() = nothing
 function VERSIONS()
     v = try
