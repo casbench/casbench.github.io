@@ -89,7 +89,9 @@ cases = [
 isfile(OUT) && error("refusing to replace existing results $OUT; choose a new BENCH_HOST")
 
 write_machine_info(joinpath(dirname(abspath(OUT)), "machine.txt"),
-                   ["bench" => "A_ffi", "Giac.jl" => string(pkgversion(Giac)),
+                   # the system named, as every other bench's block does (before 2026-12-05 it was not, and the block
+                   # could not be matched to the results of Giac.jl)
+                   ["bench" => "A_ffi", "system" => "Giac.jl", "Giac.jl" => string(pkgversion(Giac)),
                     "GIAC_jll" => string(pkgversion(Giac.GIAC_jll)),
                     "libgiac_julia_jll" => string(pkgversion(Giac.libgiac_julia_jll)),
                     "giac_version" => string(giac_eval("version()"))])

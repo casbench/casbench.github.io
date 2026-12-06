@@ -197,7 +197,10 @@ function VERSIONS()
     catch
         "unknown"
     end
-    ["FriCAS" => first(replace(v, "\n" => " "), 80)]
+    # the version line, not the first line of the output: FriCAS may print "Checking for foreign routines ..." first
+    # (before 2026-12-05 the recorded version was that line, cut before the number)
+    line = something(findfirst(l -> occursin(r"FriCAS\s+\d", l) || occursin(r"[Vv]ersion", l), split(v, '\n')), 0)
+    ["FriCAS" => line == 0 ? first(replace(v, "\n" => " "), 80) : strip(split(v, '\n')[line])]
 end
 
 function VERIFY_INTEGRAL_COMMAND(answer::String, integrand::String, var::String)

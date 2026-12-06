@@ -125,6 +125,10 @@
           {
             echo "# environment capture $(date -u +%Y-%m-%dT%H:%M:%SZ)"
             echo "flake_rev ${self.rev or "dirty"}"
+            # the run and the commit of this capture (flake_rev is "dirty" whenever a tracked file differs, results/
+            # history.tsv included): one capture per run, matched to its machine blocks by run_id
+            echo "run_id ''${BENCH_RUN_ID:-unset}"
+            echo "harness_commit $(git rev-parse HEAD 2>/dev/null || echo unknown)"
             echo "nixpkgs_rev ${nixpkgs.rev}"
             sha256sum envs/sage/pixi.lock
             julia --startup-file=no -e 'using InteractiveUtils; versioninfo()'

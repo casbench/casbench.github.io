@@ -175,6 +175,9 @@ function supervise(envdir, worker, bench, system, out, timeout, extra)
         isfile(progress) && rm(progress)
         cmd = addenv(`setsid $(Base.julia_cmd()) --startup-file=no --project=$envdir $worker $bench $system $out $start $progress $extra`,
                      "BENCH_CASE_TIMEOUT" => subprocess_limit(maximum(values(budgets); init = timeout)),
+                     # the case budget of this run, recorded in the machine block by the worker (before 2026-12-05 the
+                     # limit a run used was nowhere in its records)
+                     "BENCH_CASE_BUDGET" => string(timeout) * (isempty(budgets) ? "" : " (per-case budgets up to $(maximum(values(budgets))))"),
                      "BENCH_VERIFICATION_SUPERVISED" => "1")
         proc = run(pipeline(cmd; stdout = logfile, stderr = logfile, append = true); wait = false)
         # the group, and every descendant (Sage's interfaces start FriCAS and giac in sessions of their own,

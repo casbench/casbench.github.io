@@ -49,7 +49,8 @@ else
     error("unknown system $SYSTEM_KEY")
 end
 
-START == 1 && write_machine_info(joinpath(dirname(abspath(OUT)), "machine.txt"), [("bench", BENCH), ("system", SYSTEM), VERSIONS()...])
+START == 1 && write_machine_info(joinpath(dirname(abspath(OUT)), "machine.txt"),
+                                 [("bench", BENCH), ("system", SYSTEM), ("case_budget_s", get(ENV, "BENCH_CASE_BUDGET", "")), VERSIONS()...])
 const T_LOAD = time() - T_LOAD0
 START == 1 && append_record(OUT, Record(BENCH, SYSTEM, 0, "_load", "using", "verified", T_LOAD, NaN, "", "package load time"))
 

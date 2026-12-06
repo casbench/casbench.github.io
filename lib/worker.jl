@@ -33,7 +33,8 @@ include(joinpath(@__DIR__, "..", BENCH, "problems.jl"))
 if START == 1 || (BENCH == "G_groebner" && get(ENV, "BENCH_G_HARD", "0") == "1" && START == 33) ||
    START == parse(Int, get(ENV, "BENCH_START_INDEX", "1"))
     # the machine block goes next to the results file: results/<host>/machine.txt
-    write_machine_info(joinpath(dirname(abspath(OUT)), "machine.txt"), [("bench", BENCH), ("system", SYSTEM), VERSIONS()...])
+    write_machine_info(joinpath(dirname(abspath(OUT)), "machine.txt"),
+                       [("bench", BENCH), ("system", SYSTEM), ("case_budget_s", get(ENV, "BENCH_CASE_BUDGET", "")), VERSIONS()...])
 end
 const T_LOAD = time() - T_LOAD0
 START == 1 && append_record(OUT, Record(BENCH, SYSTEM, 0, "_load", "using", "verified", T_LOAD, NaN, "", "package load time"))
