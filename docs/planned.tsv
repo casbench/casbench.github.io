@@ -2,5 +2,4 @@
 # removed from this file. Columns: system, version, benches, adapter, status, link.
 system	version	benches	adapter	status	link
 RSSN	rssn 0.3.0 (Julia bindings and library of the release v0.3.0)	B, D, F, H, I	lib/adapters/rssn.jl	adapter written and tested on a test machine (4cf9234); measured after the F/H campaign started on 2026-12-05	https://github.com/casbench/casbench.github.io/issues/6
-SymJ.jl (SymJIntegrate)	SymJIntegrate.jl with SymJOSR.jl (not registered: pinned commits)	F, H	to be written	RischIntegrate and rules-based integration (SymJOSR, built on OpenSymbolicRules); on bench H it is not independent, since it applies the rules H tests	https://github.com/casbench/casbench.github.io/issues/5
 giac-wasm	not published yet	the benches where Giac.jl runs	to be written	the Giac engine compiled to WebAssembly, measured once it is published (see Methodology, Planned)	

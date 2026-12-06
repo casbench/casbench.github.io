@@ -5,7 +5,11 @@ PolyLog = "85e3b03c-9856-11eb-0374-4dc1f8670e7f"
 RischIntegrate = "c180fd1b-065d-41df-ac4d-d8d9562c1957"
 SpecialFunctions = "276daf66-3868-5448-9aa4-cd146d93841b"
 SymJ = "73a6d648-42a5-483e-b8b5-fc71c1696ef5"
+SymJIntegrate = "b698b0aa-5bc2-47ad-9e7d-6693c2c22ae1"
+SymJOSR = "e79e1aeb-f1e6-4c79-b7b9-f0872eb2a392"
 TermInterface = "8ea1fca8-c5ef-4a55-8b96-4e9afe9c9a3c"
 
 [sources]
-SymJ = {rev = "7afaa0a8cf6fff959472eb92b30b6f81ab57f1d2", url = "https://github.com/jverzani/SymJ.jl.git"}
+SymJ = {rev = "5267392cef311dee13d4846baaa96764c7873e62", url = "https://github.com/jverzani/SymJ.jl.git"}
+SymJIntegrate = {rev = "f2e531547a0df6a030a5be1d933d8e15feaad9f1", url = "https://github.com/jverzani/SymJIntegrate.jl.git"}
+SymJOSR = {rev = "e9eaeae0e12a198af72214e9abb71876b2c29ebb", url = "https://github.com/jverzani/SymJOSR.jl.git"}

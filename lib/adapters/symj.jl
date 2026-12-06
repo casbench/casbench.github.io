@@ -1,10 +1,16 @@
 # SymJ.jl adapter (pure Julia CAS by J. Verzani, announced October 2026), with
-# GruntzLimit.jl for limits and RischIntegrate.jl for integrals, as in SymJ's
-# own CAS comparison. Operations whose name is not defined in SymJ are marked
+# GruntzLimit.jl for limits and SymJIntegrate.jl for integrals (since 2026-12-05, at the author's request, issue 5:
+# RischIntegrate.jl and SymJOSR.jl, the rules of RUBI from OpenSymbolicRules; before, RischIntegrate.jl alone). Operations whose name is not defined in SymJ are marked
 # unavailable at load time, so the coverage table reflects the version pinned
 # in the manifest rather than this adapter's guesses.
+# SymJOSR reads its rules from the OpenSymbolicRules checkout this repository pins (osr/Integration), never from the
+# network: a run is reproducible and downloads nothing; its version is recorded with the others (VERSIONS)
+let osr = normpath(joinpath(@__DIR__, "..", "..", "osr", "Integration"))
+    isdir(osr) || error("SymJ.jl adapter: the pinned OpenSymbolicRules checkout $osr is missing (git submodule update)")
+    ENV["SYMJOSR_INTEGRATION_DIR"] = osr
+end
 using SymJ
-import GruntzLimit, RischIntegrate, TermInterface
+import GruntzLimit, RischIntegrate, TermInterface, SymJIntegrate, SymJOSR
 import SpecialFunctions, PolyLog, HypergeometricFunctions
 
 const SYSTEM = "SymJ.jl"
@@ -51,13 +57,23 @@ module IntegrandScope
         isdefined(Main, name) && @eval const $name = getfield(Main, $(QuoteNode(name)))
     end
 end
-# bench F: the translated text evaluated as Julia with the symbols bound to the Sym variables, then RischIntegrate
+# the signs of the parameters of an integrand, as Maxima and Sage are told them (assume(a > 0)): SymJIntegrate decides
+# the signs of parameter expressions from them instead of answering by cases
+function sign_assumptions(integrand, params)
+    params === nothing && return nothing
+    used = [k for (k, v) in params if k !== :x && v != 0 && occursin(Regex("\\b$k\\b"), integrand) && haskey(VAR, k)]
+    # SymJ's symbolic inequalities are Gt and Lt (its > compares numbers)
+    isempty(used) ? nothing : Tuple(params[k] > 0 ? SymJ.Gt(VAR[k], 0) : SymJ.Lt(VAR[k], 0) for k in sort!(used; by = string))
+end
+# bench F: the translated text evaluated as Julia with the symbols bound to the Sym variables, then SymJIntegrate
 function INTEGRATE_TEXT(integrand::String, var::String, params = nothing)
     ex = Mapleish.julia_expr(integrand)
-    log_input!("integrate(" * string(ex) * ", " * var * ")   # RischIntegrate")
+    assume = sign_assumptions(integrand, params)
+    log_input!("integrate(" * string(ex) * ", " * var * (assume === nothing ? "" : "; assume = $assume") * ")   # SymJIntegrate")
     bindings = Expr(:block, (Expr(:(=), vv, obj) for (vv, obj) in VAR if vv != :pi)...)
     f = Core.eval(IntegrandScope, Expr(:let, bindings, ex))
-    RischIntegrate.integrate(sym(f), VAR[Symbol(var)])
+    assume === nothing ? SymJIntegrate.integrate(sym(f), VAR[Symbol(var)]) :
+                         SymJIntegrate.integrate(sym(f), VAR[Symbol(var)]; assume)
 end
 
 
@@ -92,7 +108,7 @@ const OPS = Dict{Symbol,Any}(
     :subs_text => SUBS_TEXT, :eval_text => EVAL_TEXT, :codegen_text => CODEGEN_TEXT,
     :expand => f -> expand(f),
     :factor => FACTOR,
-    :integrate => (f, x) -> RischIntegrate.integrate(f, x),
+    :integrate => (f, x) -> SymJIntegrate.integrate(f, x),
     :simplify => f -> simplify(f),
     :solve => SOLVE,
     :diophantine => missing,
@@ -118,9 +134,27 @@ const OPS = Dict{Symbol,Any}(
 
 UNSOLVED(op, out) = out === nothing || (out isa AbstractVector && isempty(out)) || occursin(r"\bSum\(|\bProduct\(|\bIntegral\(", string(out))
 
+# a condition of a SymJ.Cases (a Relation: op, lhs, rhs) at the point: lhs - rhs evaluated, then compared with 0
+function relation_holds(c, vals)
+    c === true && return true
+    c isa SymJ.Relation || return false
+    d = try N(subs(sym(c.lhs) - sym(c.rhs), (VAR[vv] => p for (vv, p) in vals if haskey(VAR, vv))...)) catch; nothing end
+    d isa Number || return false
+    x = real(d)
+    op = Symbol(c.op)
+    op in (:lt,) ? x < 0 : op in (:le,) ? x <= 0 : op in (:gt,) ? x > 0 : op in (:ge,) ? x >= 0 :
+        op in (:eq,) ? iszero(x) : op in (:ne,) ? !iszero(x) : false
+end
+
 function EVAL(ex, vals)
     ex isa Number && !(ex isa Sym) && return ex
     ex isa RischIntegrate.IntegralWithRootSums && return ex(vals[Symbol(string(ex.var))])
+    if ex isa SymJ.Cases          # an answer by cases on the signs of parameter expressions: the case that holds there
+        for (cond, val) in ex.cases
+            all(c -> relation_holds(c, vals), cond isa AbstractVector ? cond : [cond]) && return EVAL(val, vals)
+        end
+        return nothing
+    end
     uu = N(subs(sym(ex), (VAR[vv] => p for (vv, p) in vals if haskey(VAR, vv))...))
     uu isa Number ? uu : nothing
 end
@@ -132,11 +166,14 @@ IS_EXACT(ex) = occursin("π", string(ex)) && !occursin(r"\d\.\d", string(ex))
 CLEARCACHE() = nothing
 # warm-up (see symbolics.jl): the compilation of the integration path is paid here, not by the first case
 try
-    RischIntegrate.integrate(sym(VAR[:x]^2 + 1), VAR[:x]); expand((VAR[:x] + VAR[:y])^3)
+    SymJIntegrate.integrate(sym(VAR[:x]^2 + 1), VAR[:x]); SymJIntegrate.integrate(sym(VAR[:x] * sin(VAR[:x])), VAR[:x])
+    expand((VAR[:x] + VAR[:y])^3)
 catch
 end
 VERSIONS() = ["SymJ" => string(pkgversion(SymJ)), "GruntzLimit" => string(pkgversion(GruntzLimit)),
-              "RischIntegrate" => string(pkgversion(RischIntegrate))]
+              "RischIntegrate" => string(pkgversion(RischIntegrate)), "SymJIntegrate" => string(pkgversion(SymJIntegrate)),
+              "SymJOSR" => string(pkgversion(SymJOSR)),
+              "SymJOSR rules" => (try string(SymJOSR.rules_version()) catch; "unknown" end)]
 
 function VERIFY_INTEGRAL_COMMAND(answer::String, integrand::String, var::String)
     "simplify(diff(exact_sym_from_text(" * repr(answer) * "),VAR[:" * var * "])-exact_sym_from_text(" * repr(integrand) * "))"

@@ -90,7 +90,9 @@ times (`figures/E_times.tex`, pgfplots). Until 2026-11-28 bench E was a
 different suite; its results are no longer published.
 
 **F, integration sample** (`F_integration/`; Giac.jl, Symbolics.jl and
-SymJ.jl through RischIntegrate.jl, SymPy; Maxima and FriCAS as subprocesses;
+SymJ.jl through SymJIntegrate.jl (since 2026-12-05, at its author's request: RischIntegrate.jl with SymJOSR.jl, the
+RUBI rules of OpenSymbolicRules, read from the checkout `osr/Integration` this repository pins; before, RischIntegrate.jl
+alone), SymPy; Maxima and FriCAS as subprocesses;
 SageMath driving Giac, Maxima, FriCAS and SymPy, the configuration of the
 12000.org tests for the first three). A fixed sample of Nasser M.
 Abbasi's independent integration tests (12000.org, Summer 2024 edition,
@@ -235,7 +237,8 @@ no substitution, code generation, trigonometric simplifier of its own or assumpt
 pages show the individual
 inputs, outputs and checks, including links to the measured data.
 
-**H, OSR rules** (`H_osr/`; the systems of bench F). The integration rules
+**H, OSR rules** (`H_osr/`; the systems of bench F; SymJ.jl integrates with SymJOSR, built on these same rules, so
+its column of bench H is not an independent test of them). The integration rules
 of [OpenSymbolicRules](https://opensymbolicrules.github.io/) v1
 (`osr/Integration/v1/integration.osr.json`, OpenMath 2.0 JSON, pinned as a
 git submodule), converted once by `H_osr/convert.py` into `H_osr/rules.tsv`:
