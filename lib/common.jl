@@ -14,7 +14,7 @@ export Record, HEADER, append_record, read_records, write_machine_info, INPUT_LO
        SECOND_PARAMS, point_key, point_value, integration_points,
        time_call, truncate_str, clean, numeq, POINTS, POINTS_POS,
        run_id, host_slug, results_dir, git_info, loadavg, calibrate, with_verification,
-       ANSWER_CALLBACK, TIME_CALL_START, notify_answer
+       ANSWER_CALLBACK, TIME_CALL_START, notify_answer, declined_error
 
 const ROOT = normpath(joinpath(@__DIR__, ".."))
 
@@ -360,5 +360,12 @@ function write_machine_info(path::AbstractString, versions::AbstractVector; cali
         println(io)
     end
 end
+
+# the message of an exception by which a system declines a problem: it has not solved it, and it has not crashed
+# (status unsolved, not error). Besides the refusals of the integrators and solvers, SymJIntegrate's two: no answer
+# within its own time limit for a method (shorter than the case budget, so not a timeout of the harness), and no
+# method finding an antiderivative (issue 8)
+const DECLINED_ERROR = r"NotImplemented|NotElementary|[Nn]ot implemented|cannot be solved|Cannot solve|Unable to solve|unsupported operation|no elementary antiderivative|no roots in radicals|no method for|no answer within the time limit|no antiderivative found|an antiderivative for all of them was not found"
+declined_error(msg::AbstractString) = occursin(DECLINED_ERROR, msg)
 
 end # module
