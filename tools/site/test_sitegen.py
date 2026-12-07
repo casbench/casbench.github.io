@@ -90,6 +90,22 @@ class SiteGenTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             check_assets.check_stylesheets(root, "https://example.org/preview/")
 
+    def test_built_mermaid_diagrams_and_script(self):
+        root = pathlib.Path(_mkdtemp())
+        (root / "methodology").mkdir()
+        (root / "js").mkdir()
+        (root / "js" / "mermaid.min.js").write_text("", encoding="utf-8")
+        page = root / "methodology" / "index.html"
+        diagrams = '<pre class="mermaid hx:mt-6">graph LR</pre>' * 4
+        page.write_text(diagrams + '<script src="/preview/js/mermaid.min.js"></script>', encoding="utf-8")
+        self.assertEqual(check_assets.check_mermaid(root, "https://example.org/preview/"), 4)
+        page.write_text(diagrams.replace("mermaid", "language-mermaid") + '<script src="/preview/js/mermaid.min.js"></script>', encoding="utf-8")
+        with self.assertRaises(ValueError):
+            check_assets.check_mermaid(root, "https://example.org/preview/")
+        page.write_text(diagrams + '<script src="/wrong/mermaid.min.js"></script>', encoding="utf-8")
+        with self.assertRaises(ValueError):
+            check_assets.check_mermaid(root, "https://example.org/preview/")
+
     def test_external_review_is_distinct_from_contributor_declarations(self):
         root = self.make_root()
         (root / "docs" / "reviewers.md").write_text(
