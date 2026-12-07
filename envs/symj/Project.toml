@@ -11,5 +11,5 @@ TermInterface = "8ea1fca8-c5ef-4a55-8b96-4e9afe9c9a3c"
 
 [sources]
 SymJ = {rev = "5267392cef311dee13d4846baaa96764c7873e62", url = "https://github.com/jverzani/SymJ.jl.git"}
-SymJIntegrate = {rev = "f2e531547a0df6a030a5be1d933d8e15feaad9f1", url = "https://github.com/jverzani/SymJIntegrate.jl.git"}
+SymJIntegrate = {rev = "b1a7a8c5b5019e255ddcee2aec73d178b00da9ea", url = "https://github.com/jverzani/SymJIntegrate.jl.git"}
 SymJOSR = {rev = "e9eaeae0e12a198af72214e9abb71876b2c29ebb", url = "https://github.com/jverzani/SymJOSR.jl.git"}
