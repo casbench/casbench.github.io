@@ -2,7 +2,7 @@
 
 julia_version = "1.13.4"
 manifest_format = "2.1"
-project_hash = "f6565b5f63c072e459769642ad13bd182d9275f7"
+project_hash = "6548da65d9ce5b5693f3531cf547a045e3f9b7e5"
 
 [[deps.ArgTools]]
 uuid = "0dad84c5-d112-42e6-8d28-ef12dabb789f"
@@ -359,8 +359,8 @@ version = "0.1.0"
 
 [[deps.SymJIntegrate]]
 deps = ["PrecompileTools", "RischIntegrate", "SymJ", "SymJOSR"]
-git-tree-sha1 = "8de3c007a253001ad9a2dd78471c5c5faa5633e5"
-repo-rev = "f2e531547a0df6a030a5be1d933d8e15feaad9f1"
+git-tree-sha1 = "bbd3c59a0000702cded82f9b4afa548d081c0a4d"
+repo-rev = "b1a7a8c5b5019e255ddcee2aec73d178b00da9ea"
 repo-url = "https://github.com/jverzani/SymJIntegrate.jl.git"
 uuid = "b698b0aa-5bc2-47ad-9e7d-6693c2c22ae1"
 version = "0.1.0-DEV"
