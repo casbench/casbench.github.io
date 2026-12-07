@@ -156,7 +156,7 @@ for i in START:STOP
             msg = "hard tier; per-case budget $(prob.budget) s; " * msg
         end
         # a system that says it cannot do the problem has not solved it; a crash is an error
-        declined = occursin(r"NotImplemented|NotElementary|[Nn]ot implemented|cannot be solved|Cannot solve|Unable to solve|unsupported operation|no elementary antiderivative|no roots in radicals|no method for", msg)
+        declined = declined_error(msg)
         Record(BENCH, SYSTEM, i, prob.name, op_label, declined ? "unsolved" : "error", NaN, NaN, "", msg,
                isempty(INPUT_LOG) ? "" : join(unique(INPUT_LOG), " ⏎ "), NaN, "", load, run_id())
     end

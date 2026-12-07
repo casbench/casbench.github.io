@@ -23,4 +23,10 @@ end
 system == "symj" && @testset "SymJ's own functions reach symj" begin
     out = try INTEGRATE_TEXT("LambertW(x)", "x") catch err; err end
     @test !(out isa UndefVarError)
+    # the Fresnel integrals (SymJ's fresnelc, fresnels) and the polylogarithm (PolyLog.jl's li, which SymJ extends):
+    # bench F cases 613 to 615 and 631 to 633 were an UndefVarError of the adapter (issue 8)
+    for integrand in ("FresnelC(x)", "x*FresnelS(x)", "polylog(2,x)/x", "x*polylog(3,x)")
+        out = try INTEGRATE_TEXT(integrand, "x") catch err; err end
+        @test !(out isa UndefVarError)
+    end
 end

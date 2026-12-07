@@ -36,3 +36,19 @@ end
     @test occursin("unsolved = declined_answer(answer)", worker)
     @test occursin("status = if declined_answer(out)", worker)
 end
+
+# A system that declines by an exception has not solved the problem; it has not crashed either (issue 8: SymJIntegrate's
+# own time limit for a method, shorter than the case budget, and no method finding an antiderivative were errors)
+@testset "declining exceptions are unsolved" begin
+    for msg in ("TimedOut: no answer within the time limit of 10.0 s",
+                "ArgumentError: integrate: no antiderivative found for sin(x)^x in x",
+                "ArgumentError: integrate: the pieces of piecewise(...) change at infinitely many points, and an antiderivative for all of them was not found",
+                "NotElementary: no elementary antiderivative", "RischNotImplemented: radical of a non-rational expression")
+        @test declined_error(msg)
+    end
+    for msg in ("MethodError: no method matching Sym(::Expr)", "DomainError with -1.0:", "BoundsError: attempt to access")
+        @test !declined_error(msg)
+    end
+    worker = read(joinpath(@__DIR__, "..", "lib", "worker.jl"), String)
+    @test occursin("declined = declined_error(msg)", worker)
+end

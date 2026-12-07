@@ -21,3 +21,12 @@ Sébastien Celles	0000-0001-9987-4338	an AI assistant	AI assistance	used to writ
 Arno Gourdol		Compute Engine	compared system	author and maintainer	the CortexJS Compute Engine (@cortex-js/compute-engine), including its opt-in Rubi integration rules
 Arno Gourdol		an AI assistant	AI assistance	used to read the Compute Engine adapter, find why e and i were read as constants, write the adapter change and its test, and rerun benches F and H outside the harness to measure the change	reviewed by the contributor before submission; the rerun numbers in the pull request come from a script outside the harness and are not results; the results come from the harness on the measuring machine
 Sébastien Celles	0000-0001-9987-4338	OpenSymbolicRules	compared system	author	part of SymJ.jl as measured: it integrates through SymJOSR (by the SymJ.jl author), which applies the OpenSymbolicRules integration rules
+John Verzani		SymJ.jl	compared system	author and maintainer	the system measured as SymJ.jl
+John Verzani		SymJIntegrate.jl	compared system	author and maintainer	SymJ.jl's integration in benches F and H
+John Verzani		RischIntegrate.jl	compared system	author and maintainer	part of SymJ.jl as measured (through SymJIntegrate); also used by the Symbolics.jl adapter
+John Verzani		SymJOSR.jl	compared system	author and maintainer	part of SymJ.jl as measured: applies the OpenSymbolicRules integration rules, so bench H is not independent of it
+John Verzani		GruntzLimit.jl	compared system	author and maintainer	the limits of SymJ.jl; also used by the Symbolics.jl adapter
+John Verzani		SymPyPythonCall.jl	compared system	author and maintainer	the Julia package through which SymPy is measured, not SymPy itself
+John Verzani		SymEngine.jl	compared system	contributor	the Julia wrapper, not the SymEngine library
+John Verzani		OpenSymbolicRules	source of bench H	other	reported rule coverage gaps (OpenSymbolicRules/Integration issue 10, 2026-12); no other relation
+John Verzani		an AI assistant	AI assistance	used to classify the errors of a private bench F and H run of SymJ.jl, to write the change of issue 8 (the worker's declined exceptions, the SymJ.jl adapter's Fresnel and polylog names) and its tests, and to run those tests	reviewed by the contributor before submission; the tests were run locally against envs/symj, not on the measuring machine

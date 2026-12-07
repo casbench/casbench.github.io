@@ -51,10 +51,17 @@ module IntegrandScope
     for name in (:sinhint, :coshint)
         isdefined(Main.RischIntegrate, name) && @eval const $name = getfield(Main.RischIntegrate, $(QuoteNode(name)))
     end
-    isdefined(Main, :PolyLog) && (polylog(s, z) = Main.PolyLog.polylog(s, z))
+    # (PolyLog.jl's polylogarithm is li, which SymJ extends to symbolic arguments; it has no polylog: bench F cases
+    # 631 to 633 were an UndefVarError of the adapter, issue 8)
+    isdefined(Main, :PolyLog) && (polylog(s, z) = Main.PolyLog.li(s, z))
     # SymJ's own functions, which Main sees through `using SymJ` (LambertW, bench F cases 634 to 636)
     for name in (:lambertw,)
         isdefined(Main, name) && @eval const $name = getfield(Main, $(QuoteNode(name)))
+    end
+    # the Fresnel integrals keep their Maple names in the translation; SymJ's are fresnelc and fresnels (bench F
+    # cases 613 to 615 were an UndefVarError of the adapter, issue 8)
+    for (name, symj) in ((:FresnelC, :fresnelc), (:FresnelS, :fresnels))
+        isdefined(Main.SymJ, symj) && @eval const $name = getfield(Main.SymJ, $(QuoteNode(symj)))
     end
 end
 # the signs of the parameters of an integrand, as Maxima and Sage are told them (assume(a > 0)): SymJIntegrate decides
