@@ -1,0 +1,2 @@
+{{- /* Keep ordinary code fences deterministic without invoking Chroma. */ -}}
+<pre><code{{ with .Type }} class="language-{{ . }}"{{ end }}>{{ .Inner }}</code></pre>

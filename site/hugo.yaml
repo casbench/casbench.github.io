@@ -23,10 +23,9 @@ markup:
           inline: [['\\(', '\\)']]
   highlight:
     noClasses: false
-    # no syntax highlighting of fenced blocks (inputs and answers are plain text): Chroma marked a `[` of a long
-    # answer as an error token in one build and not in the other (results/g_groebner/index.xml, 2026-12-06), which
-    # failed the determinism check of the site workflow now and then
-    codeFences: false
+    # Render hooks must stay enabled for Mermaid. The project's generic hook
+    # renders other fences as plain text, avoiding nondeterministic Chroma output.
+    codeFences: true
 menu:
   main:            # site-kit SPEC 0.4, section 2: the registry, then History, Methodology, Disclosures, Docs, GitHub, Search
     - name: Results
