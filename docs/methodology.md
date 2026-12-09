@@ -32,7 +32,10 @@ time, warm time, textual result, note, input, wall time, repeated times, load
 average, run id), one directory per host (`BENCH_HOST`, else the hostname);
 `results/REFERENCE` names the host whose numbers are published, and
 `make_tables.jl` turns that host's files into `tables/*.tex`,
-`figures/E_times.tex` and `results/summary.md`. A run on another machine
+`figures/E_times.tex`, the per-system history charts
+`figures/<bench>_<system>_history.tex` (stacked answer-status counts through
+time, from `results/history.tsv`; a system with a single run has no chart) and
+`results/summary.md`. A run on another machine
 lands in its own directory and the site compares the hosts.
 
 The optional `A-interfaces` pass extends bench A without replacing its historic
