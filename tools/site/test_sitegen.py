@@ -688,7 +688,8 @@ class SiteGenTests(unittest.TestCase):
         self.assertIn("#### [SymPy](../results/systems/sympy/)", history)   # a series with one run has its chart too
         self.assertIn("| 2026-11-18 08:28 | 2 | 1 | 3 |", history)
         self.assertIn("| 2026-11-25 05:16 | 3 | 0 | 3 |", history)
-        self.assertIn('aria-label="Answer statuses by run', history)
+        self.assertIn('aria-label="Answer statuses over time, percent of cases, one column per run', history)
+        self.assertIn('<polygon points="', history)   # the through-time charts are 100% stacked areas
         system = (out / "content" / "results" / "systems" / "giac-jl" / "_index.md").read_text(encoding="utf-8")
         self.assertIn("## Answer statuses over time", system)
         self.assertIn("### D. Functional coverage", system)

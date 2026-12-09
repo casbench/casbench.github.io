@@ -553,13 +553,48 @@ HISTORY_STATUSES = ("verified", "wrong", "unverified", "unsolved", "unavailable"
 
 
 def status_history_chart(rows, label="run"):
-    """Statuses of one series of results/history.tsv (a system on a host, for a bench), one bar per run date, oldest
-    first: the "Answer statuses by system" chart of a bench page, through time. History rows count every verified kind
-    (exact, numeric, symbolic) as verified."""
-    counts = {}
-    for r in sorted(rows, key=lambda r: r["date"]):
-        counts[r["date"][:16].replace("T", " ")] = Counter({k: r[k] for k in HISTORY_STATUSES if r.get(k)})
-    return status_count_chart(counts, label)
+    """Statuses of one series of results/history.tsv (a system on a host, for a bench) through time, oldest first:
+    a stacked area chart at a fixed 100% height (one column per run date, x axis = run date, y axis = percent of
+    cases), with the counts table below. History rows count every verified kind (exact, numeric, symbolic) as
+    verified."""
+    rows = sorted(rows, key=lambda r: r["date"])
+    n = len(rows)
+    dates = [r["date"][:10] for r in rows]
+    statuses = [s for s in HISTORY_STATUSES if any(r.get(s) for r in rows)]
+    width, left, top, plot_w, plot_h = 900, 46, 26, 820, 170
+    step = plot_w / (n - 1) if n > 1 else 0
+    xs = [left + i * step for i in range(n)] if n > 1 else [left + plot_w / 2]
+    height = top + plot_h + 30
+    y = lambda pct: top + plot_h * (1 - pct / 100)
+    out = ['<div class="operation-chart-scroll"><svg class="operation-chart status-chart" '
+           f'viewBox="0 0 {width} {height}" role="img" aria-label="Answer statuses over time, percent of cases, one column per {label}">']
+    for pct in (0, 50, 100):
+        out.append(f'<line x1="{left}" y1="{y(pct):.1f}" x2="{left + plot_w}" y2="{y(pct):.1f}" stroke="currentColor" opacity=".25"/>')
+        out.append(f'<text x="{left - 6}" y="{y(pct) + 4:.1f}" text-anchor="end" font-size="11">{pct}%</text>')
+    cum = [0.0] * n
+    for status in statuses:
+        color = STATUS_COLORS.get(status, "#515a66")
+        heights = [100 * (r.get(status) or 0) / max(1, int(r.get("n") or 0)) for r in rows]
+        pts = (" ".join(f"{x:.1f},{y(cum[i] + heights[i]):.1f}" for i, x in enumerate(xs)) + " " +
+               " ".join(f"{x:.1f},{y(cum[i]):.1f}" for i, x in reversed(list(enumerate(xs)))))
+        out.append(f'<polygon points="{pts}" fill="{color}" stroke="{color}"><title>{esc(status)}</title></polygon>')
+        for i, x in enumerate(xs):
+            if heights[i] >= 7:
+                out.append(f'<text x="{x:.1f}" y="{y(cum[i] + heights[i] / 2) + 4:.1f}" text-anchor="middle" font-size="11" '
+                           f'style="fill:white">{heights[i]:.0f}</text>')
+        cum = [cum[i] + heights[i] for i in range(n)]
+    for i, x in enumerate(xs):
+        rot = f' transform="rotate(-40 {x:.1f} {top + plot_h + 12})"' if n > 7 else ""
+        out.append(f'<text x="{x:.1f}" y="{top + plot_h + 14}" text-anchor="end" font-size="10"{rot}>{esc(dates[i])}</text>')
+    out.append('</svg></div>')
+    out.append('<div class="status-chart-legend">' + ''.join(
+        f'<span><i style="background:{STATUS_COLORS.get(status, "#515a66")}" aria-hidden="true"></i>{esc(status)}</span>'
+        for status in statuses) + '</div>\n')
+    out.append(f'\n| {label} | ' + ' | '.join(esc(s) for s in statuses) + ' | total |\n')
+    out.append('|---|' + '---:|' * (len(statuses) + 1) + '\n')
+    for r in rows:
+        out.append(f'| {esc(r["date"][:16].replace("T", " "))} | ' + ' | '.join(str(r.get(s) or 0) for s in statuses) + f' | {r.get("n")} |\n')
+    return ''.join(out) + '\n'
 
 
 def status_count_chart(counts, label="system", links=None):
@@ -1472,6 +1507,19 @@ class Site:
         out += " ".join(f'<span id="{system_anchor(s)}"></span>' for s in names) + "\n\n"
         out += status_chart({name: systems[name] for name in names},
                             links={n: u for n in names for u in [self.system_url(n, self.up)] if u})
+        timeline = [(s, [r for r in self.history if r["bench"] == key and r["host"] == self.reference
+                         and self.history_system(r["system"]) == s]) for s in names]
+        timeline = [(s, rs) for s, rs in timeline if len(rs) >= 2]
+        if timeline:
+            out += ("\n## Answer statuses over time\n\nStacked shares of answer statuses at a fixed 100% height, one "
+                    "column per run, oldest first, from the [History](../../history/) (every verified kind counts as "
+                    "verified). A system with a single run has no chart.\n\n")
+            for j, (s, rs) in enumerate(timeline):
+                if len(timeline) > 4:
+                    out += f'<details{" open" if j == 0 else ""}><summary>{esc(s)}</summary>\n\n'
+                    out += status_history_chart(rs) + "\n</details>\n\n"
+                else:
+                    out += f"### {esc(s)}\n\n" + status_history_chart(rs) + "\n"
         groups = {system: self.operation_groups(key, systems[system]) for system in names}
         operations = sorted({op for system in names for op in groups[system]})
         out += ("## Time by system\n\nEach bar is the median verified time for one operation; the whisker spans "
