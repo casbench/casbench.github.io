@@ -61,7 +61,8 @@ envs = Dict("giac" => joinpath(ROOT, "envs", "giac"),
             "grobx" => joinpath(ROOT, "envs", "subprocess"),
             "symengine" => joinpath(ROOT, "envs", "symengine"),
             "computeengine" => joinpath(ROOT, "envs", "subprocess"),
-            "rssn" => joinpath(ROOT, "envs", "rssn"))
+            "rssn" => joinpath(ROOT, "envs", "rssn"),
+            "mathilda" => joinpath(ROOT, "envs", "subprocess"))
 
 benches = isempty(ARGS) ? ["A", "A-interfaces", "B", "C", "D", "E", "F", "G", "H", "I", "J"] : ARGS
 tB = get(ENV, "BENCH_TIMEOUT_B", "120")

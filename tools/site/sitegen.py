@@ -98,7 +98,7 @@ SYSTEM_LABELS = {"giac": "Giac.jl", "symbolics": "Symbolics.jl", "sympy": "SymPy
                  "msolve": "msolve (AlgebraicSolving.jl)", "maxima": "Maxima", "fricas": "FriCAS",
                  "sage_giac": "Sage/Giac", "sage_maxima": "Sage/Maxima", "sage_fricas": "Sage/FriCAS", "sage_sympy": "Sage/SymPy",
                  "sage_singular": "Sage/Singular", "macaulay2": "Macaulay2", "grobx": "GrobX", "symengine": "SymEngine.jl", "computeengine": "Compute Engine",
-                 "rssn": "RSSN"}
+                 "rssn": "RSSN", "mathilda": "mathilda"}
 
 
 def package(label):
@@ -272,7 +272,7 @@ TIMEOUTS = {"A_interfaces": ("BENCH_TIMEOUT_A_INTERFACES", 120), "B_cas": ("BENC
             "F_integration": ("BENCH_TIMEOUT_F", 30), "G_groebner": ("BENCH_TIMEOUT_G", 300), "H_osr": ("BENCH_TIMEOUT_H", 30),
             "I_scale": ("BENCH_TIMEOUT_I", 300), "J_rur": ("BENCH_TIMEOUT_G", 300)}
 SUBPROCESS_SYSTEMS = {"maxima", "fricas", "sage_giac", "sage_maxima", "sage_fricas", "sage_sympy", "sage_singular",
-                      "macaulay2", "grobx", "computeengine"}
+                      "macaulay2", "grobx", "computeengine", "mathilda"}
 SYSTEM_KEYS = {v: k for k, v in SYSTEM_LABELS.items()}
 
 

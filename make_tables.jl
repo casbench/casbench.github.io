@@ -115,8 +115,8 @@ function per_system_table(bench, systems, texname, mdtitle; with_times = true)
     println(md)
 end
 
-per_system_table("B_cas", ["giac", "symbolics", "sympy", "symj", "symengine", "rssn"], "B_cas", "B: CAS operations")
-per_system_table("D_coverage", ["giac", "symbolics", "sympy", "symj", "symengine", "rssn"], "D_coverage", "D: functional coverage"; with_times = false)
+per_system_table("B_cas", ["giac", "symbolics", "sympy", "symj", "symengine", "rssn", "mathilda"], "B_cas", "B: CAS operations")
+per_system_table("D_coverage", ["giac", "symbolics", "sympy", "symj", "symengine", "rssn", "mathilda"], "D_coverage", "D: functional coverage"; with_times = false)
 
 # ---------------------------------------------------------------- C: integer factorisation
 let systems = ["giac", "primes", "pari"]

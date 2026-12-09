@@ -37,3 +37,4 @@ LibPARI.jl factors	LibPARI.jl	the Julia package	https://github.com/s-celles/LibP
 LibPARI.jl factors	PARI/GP	the library	https://pari.math.u-bordeaux.fr/	https://pari.math.u-bordeaux.fr/git/pari.git
 RSSN	rssn	the Rust library	https://github.com/Apich-Organization/rssn	https://github.com/Apich-Organization/rssn
 RSSN	RSSN (Julia bindings)	the Julia package (bindings/julia, release v0.3.0)	https://github.com/Apich-Organization/rssn/tree/main/bindings/julia	https://github.com/Apich-Organization/rssn/tree/main/bindings/julia
+mathilda	mathilda	the C99 kernel (release v0.7029)	https://stblake.github.io/mathilda/	https://github.com/stblake/mathilda

@@ -233,7 +233,10 @@ D, F, H and I: requests are terms of its own syntax reduced by `compute`, its sh
 checked against its SHA-256. An RSSN answer is evaluated by RSSN at a real point and, at the complex point of F and
 H (RSSN's numeric evaluation is real), by the Maple-like evaluator in plain Julia, which lacks the complex forms of
 some special functions (Si, Ei, Fresnel): such answers stay *unverified* when a complex point is asserted. It has
-no substitution, code generation, trigonometric simplifier of its own or assumptions in this adapter. The case
+no substitution, code generation, trigonometric simplifier of its own or assumptions in this adapter. mathilda (a Mathematica-like kernel in C99, release v0.7029, `lib/adapters/mathilda.jl`; suggested in issue 16) joins
+benches B, D, F, H and I: one process per call (`Mathilda -file`), the Maple-like text printed in Mathematica syntax
+(the upper-case parameters renamed, since C, D, E, I and N are built-in symbols), the answer and its values at the
+check points computed by mathilda itself. It has no code generation in this adapter (bench I). The case
 pages show the individual
 inputs, outputs and checks, including links to the measured data.
 

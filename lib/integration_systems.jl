@@ -1,5 +1,5 @@
 # Selection only changes the systems run, never the integration problems.
-const INTEGRATION_SYSTEMS = ("giac", "symbolics", "sympy", "symj", "maxima", "fricas", "sage_giac", "sage_maxima", "sage_fricas", "sage_sympy", "computeengine", "rssn")
+const INTEGRATION_SYSTEMS = ("giac", "symbolics", "sympy", "symj", "maxima", "fricas", "sage_giac", "sage_maxima", "sage_fricas", "sage_sympy", "computeengine", "rssn", "mathilda")
 function selected_integration_systems(raw::AbstractString)
     isempty(strip(raw)) && return collect(INTEGRATION_SYSTEMS)
     names = strip.(split(raw, ','))
@@ -9,7 +9,7 @@ function selected_integration_systems(raw::AbstractString)
 end
 
 # Selection only changes the systems run, never the throughput workloads.
-const SCALE_SYSTEMS = ("giac", "symbolics", "symengine", "symj", "sympy", "computeengine", "rssn")
+const SCALE_SYSTEMS = ("giac", "symbolics", "symengine", "symj", "sympy", "computeengine", "rssn", "mathilda")
 function selected_scale_systems(raw::AbstractString)
     isempty(strip(raw)) && return collect(SCALE_SYSTEMS)
     names = strip.(split(raw, ','))
@@ -19,7 +19,7 @@ function selected_scale_systems(raw::AbstractString)
 end
 
 # benches B and D: the systems with a native expression type in Julia (RSSN through its bindings since 2026-12-05)
-const BD_SYSTEMS = ("giac", "symbolics", "sympy", "symj", "symengine", "rssn")
+const BD_SYSTEMS = ("giac", "symbolics", "sympy", "symj", "symengine", "rssn", "mathilda")
 function selected_bd_systems(raw::AbstractString)
     isempty(strip(raw)) && return collect(BD_SYSTEMS)
     names = strip.(split(raw, ','))

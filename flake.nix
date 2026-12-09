@@ -39,6 +39,27 @@
           cp -r . $out
         '';
       };
+      # mathilda (https://github.com/stblake/mathilda, Apache-2.0), a Mathematica-like kernel in C99: the self-contained
+      # Linux build of a weekly release, pinned by its hash (issue 16). It bundles its libraries (GMP, MPFR, FLINT,
+      # ECM, LAPACK, SuiteSparse...); autoPatchelf only points it at the Nix loader and libc.
+      mathildaVersion = "0.7029";
+      mathilda = pkgs.stdenv.mkDerivation {
+        pname = "mathilda";
+        version = mathildaVersion;
+        src = pkgs.fetchurl {
+          url = "https://github.com/stblake/mathilda/releases/download/v${mathildaVersion}/mathilda-linux-x86_64.tar.gz";
+          hash = "sha256-U3GkXHHXqwxpH/9jPiICByTvac/jDgzYUtplHf3m8G4=";
+        };
+        nativeBuildInputs = [ pkgs.autoPatchelfHook ];
+        buildInputs = [ pkgs.stdenv.cc.cc.lib ];
+        autoPatchelfIgnoreMissingDeps = true;
+        dontStrip = true;
+        installPhase = ''
+          mkdir -p $out
+          cp -r . $out
+          addAutoPatchelfSearchPath $out/lib
+        '';
+      };
       # Published Linux x86-64 Python wheel, GPL-3.0-only. The hash fixes both
       # the engine and its Python interface for the benchmark environment.
       grobx = pkgs.python3Packages.buildPythonPackage {
@@ -92,7 +113,7 @@
         fi
         exec ${sageFhs}/bin/casbench-pixi run --locked --manifest-path "$d/envs/sage/pixi.toml" maxima "$@"
       '';
-      runtimeInputs = [ julia python pkgs.git pkgs.util-linux pkgs.coreutils maxima pkgs.fricas sage pkgs.giac pkgs.macaulay2 pkgs.nodejs_26 ];
+      runtimeInputs = [ julia python pkgs.git pkgs.util-linux pkgs.coreutils maxima pkgs.fricas sage pkgs.giac pkgs.macaulay2 pkgs.nodejs_26 mathilda ];
       envHook = ''
         export JULIA_PYTHONCALL_EXE=${python}/bin/python3
         export JULIA_CONDAPKG_BACKEND=Null
