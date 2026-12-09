@@ -2,17 +2,17 @@
 % host host-2, bench H_osr, system giac (Giac.jl), 3 runs
 \begin{tikzpicture}
 \begin{axis}[width=0.62\textwidth, height=5.2cm,
-  xlabel={run date}, ylabel={cases}, ymin=0, ymax=641,
+  xlabel={run date}, ylabel={\% of cases}, ymin=0, ymax=100, ytick={0,25,50,75,100},
   xtick={0,3.236,13.43},
   xticklabels={11-24,11-27,12-07}, x tick label style={rotate=45, anchor=east},
   tick label style={font=\scriptsize}, xlabel style={font=\scriptsize}, ylabel style={font=\scriptsize},
   grid=major, grid style={gray!30}, stack plots=y, area legend,
   legend style={font=\scriptsize, at={(0.5,1.02)}, anchor=south, legend columns=4}]
-\addplot+[fill=green!35, draw=green!55!black] coordinates {(0,65) (3.236,59) (13.43,59)};
+\addplot+[fill=green!35, draw=green!55!black] coordinates {(0,10.14) (3.236,9.204) (13.43,9.204)};
 \addlegendentry{verified}
-\addplot+[fill=red!35, draw=red!60!black] coordinates {(0,18) (3.236,23) (13.43,23)};
+\addplot+[fill=red!35, draw=red!60!black] coordinates {(0,2.808) (3.236,3.588) (13.43,3.588)};
 \addlegendentry{wrong, unverified}
-\addplot+[fill=orange!45, draw=orange!80!black] coordinates {(0,558) (3.236,559) (13.43,559)};
+\addplot+[fill=orange!45, draw=orange!80!black] coordinates {(0,87.05) (3.236,87.21) (13.43,87.21)};
 \addlegendentry{unsolved, timeout, error}
 \addplot+[fill=gray!30, draw=gray!60!black] coordinates {(0,0) (3.236,0) (13.43,0)};
 \addlegendentry{unavailable}

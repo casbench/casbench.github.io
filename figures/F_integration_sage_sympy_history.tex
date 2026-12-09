@@ -2,17 +2,17 @@
 % host host-2, bench F_integration, system sage_sympy (Sage/SymPy), 4 runs
 \begin{tikzpicture}
 \begin{axis}[width=0.62\textwidth, height=5.2cm,
-  xlabel={run date}, ylabel={cases}, ymin=0, ymax=639,
+  xlabel={run date}, ylabel={\% of cases}, ymin=0, ymax=100, ytick={0,25,50,75,100},
   xtick={0,0.9191,1.914,12.02},
   xticklabels={11-25,11-26,11-27,12-07}, x tick label style={rotate=45, anchor=east},
   tick label style={font=\scriptsize}, xlabel style={font=\scriptsize}, ylabel style={font=\scriptsize},
   grid=major, grid style={gray!30}, stack plots=y, area legend,
   legend style={font=\scriptsize, at={(0.5,1.02)}, anchor=south, legend columns=4}]
-\addplot+[fill=green!35, draw=green!55!black] coordinates {(0,111) (0.9191,111) (1.914,111) (12.02,110)};
+\addplot+[fill=green!35, draw=green!55!black] coordinates {(0,17.37) (0.9191,17.37) (1.914,17.37) (12.02,17.21)};
 \addlegendentry{verified}
-\addplot+[fill=red!35, draw=red!60!black] coordinates {(0,20) (0.9191,21) (1.914,21) (12.02,22)};
+\addplot+[fill=red!35, draw=red!60!black] coordinates {(0,3.13) (0.9191,3.286) (1.914,3.286) (12.02,3.443)};
 \addlegendentry{wrong, unverified}
-\addplot+[fill=orange!45, draw=orange!80!black] coordinates {(0,508) (0.9191,507) (1.914,507) (12.02,507)};
+\addplot+[fill=orange!45, draw=orange!80!black] coordinates {(0,79.5) (0.9191,79.34) (1.914,79.34) (12.02,79.34)};
 \addlegendentry{unsolved, timeout, error}
 \addplot+[fill=gray!30, draw=gray!60!black] coordinates {(0,0) (0.9191,0) (1.914,0) (12.02,0)};
 \addlegendentry{unavailable}

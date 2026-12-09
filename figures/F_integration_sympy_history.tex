@@ -2,17 +2,17 @@
 % host host-2, bench F_integration, system sympy (SymPy), 3 runs
 \begin{tikzpicture}
 \begin{axis}[width=0.62\textwidth, height=5.2cm,
-  xlabel={run date}, ylabel={cases}, ymin=0, ymax=639,
+  xlabel={run date}, ylabel={\% of cases}, ymin=0, ymax=100, ytick={0,25,50,75,100},
   xtick={0,3.204,13.25},
   xticklabels={11-23,11-27,12-07}, x tick label style={rotate=45, anchor=east},
   tick label style={font=\scriptsize}, xlabel style={font=\scriptsize}, ylabel style={font=\scriptsize},
   grid=major, grid style={gray!30}, stack plots=y, area legend,
   legend style={font=\scriptsize, at={(0.5,1.02)}, anchor=south, legend columns=4}]
-\addplot+[fill=green!35, draw=green!55!black] coordinates {(0,110) (3.204,111) (13.25,111)};
+\addplot+[fill=green!35, draw=green!55!black] coordinates {(0,17.21) (3.204,17.37) (13.25,17.37)};
 \addlegendentry{verified}
-\addplot+[fill=red!35, draw=red!60!black] coordinates {(0,29) (3.204,28) (13.25,29)};
+\addplot+[fill=red!35, draw=red!60!black] coordinates {(0,4.538) (3.204,4.382) (13.25,4.538)};
 \addlegendentry{wrong, unverified}
-\addplot+[fill=orange!45, draw=orange!80!black] coordinates {(0,500) (3.204,500) (13.25,499)};
+\addplot+[fill=orange!45, draw=orange!80!black] coordinates {(0,78.25) (3.204,78.25) (13.25,78.09)};
 \addlegendentry{unsolved, timeout, error}
 \addplot+[fill=gray!30, draw=gray!60!black] coordinates {(0,0) (3.204,0) (13.25,0)};
 \addlegendentry{unavailable}

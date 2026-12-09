@@ -2,17 +2,17 @@
 % host host-2, bench F_integration, system maxima (Maxima), 4 runs
 \begin{tikzpicture}
 \begin{axis}[width=0.62\textwidth, height=5.2cm,
-  xlabel={run date}, ylabel={cases}, ymin=0, ymax=639,
+  xlabel={run date}, ylabel={\% of cases}, ymin=0, ymax=100, ytick={0,25,50,75,100},
   xtick={0,2.636,3.208,13.28},
   xticklabels={11-24,11-26,11-27,12-07}, x tick label style={rotate=45, anchor=east},
   tick label style={font=\scriptsize}, xlabel style={font=\scriptsize}, ylabel style={font=\scriptsize},
   grid=major, grid style={gray!30}, stack plots=y, area legend,
   legend style={font=\scriptsize, at={(0.5,1.02)}, anchor=south, legend columns=4}]
-\addplot+[fill=green!35, draw=green!55!black] coordinates {(0,192) (2.636,192) (3.208,191) (13.28,200)};
+\addplot+[fill=green!35, draw=green!55!black] coordinates {(0,30.05) (2.636,30.05) (3.208,29.89) (13.28,31.3)};
 \addlegendentry{verified}
-\addplot+[fill=red!35, draw=red!60!black] coordinates {(0,104) (2.636,102) (3.208,103) (13.28,95)};
+\addplot+[fill=red!35, draw=red!60!black] coordinates {(0,16.28) (2.636,15.96) (3.208,16.12) (13.28,14.87)};
 \addlegendentry{wrong, unverified}
-\addplot+[fill=orange!45, draw=orange!80!black] coordinates {(0,343) (2.636,345) (3.208,345) (13.28,344)};
+\addplot+[fill=orange!45, draw=orange!80!black] coordinates {(0,53.68) (2.636,53.99) (3.208,53.99) (13.28,53.83)};
 \addlegendentry{unsolved, timeout, error}
 \addplot+[fill=gray!30, draw=gray!60!black] coordinates {(0,0) (2.636,0) (3.208,0) (13.28,0)};
 \addlegendentry{unavailable}

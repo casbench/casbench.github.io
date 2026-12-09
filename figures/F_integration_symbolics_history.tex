@@ -2,17 +2,17 @@
 % host host-2, bench F_integration, system symbolics (Symbolics.jl), 4 runs
 \begin{tikzpicture}
 \begin{axis}[width=0.62\textwidth, height=5.2cm,
-  xlabel={run date}, ylabel={cases}, ymin=0, ymax=639,
+  xlabel={run date}, ylabel={\% of cases}, ymin=0, ymax=100, ytick={0,25,50,75,100},
   xtick={0,3.202,4.742,13.24},
   xticklabels={11-23,11-26,11-28,12-07}, x tick label style={rotate=45, anchor=east},
   tick label style={font=\scriptsize}, xlabel style={font=\scriptsize}, ylabel style={font=\scriptsize},
   grid=major, grid style={gray!30}, stack plots=y, area legend,
   legend style={font=\scriptsize, at={(0.5,1.02)}, anchor=south, legend columns=4}]
-\addplot+[fill=green!35, draw=green!55!black] coordinates {(0,265) (3.202,264) (4.742,264) (13.24,268)};
+\addplot+[fill=green!35, draw=green!55!black] coordinates {(0,41.47) (3.202,41.31) (4.742,41.31) (13.24,41.94)};
 \addlegendentry{verified}
-\addplot+[fill=red!35, draw=red!60!black] coordinates {(0,67) (3.202,68) (4.742,68) (13.24,61)};
+\addplot+[fill=red!35, draw=red!60!black] coordinates {(0,10.49) (3.202,10.64) (4.742,10.64) (13.24,9.546)};
 \addlegendentry{wrong, unverified}
-\addplot+[fill=orange!45, draw=orange!80!black] coordinates {(0,307) (3.202,307) (4.742,307) (13.24,310)};
+\addplot+[fill=orange!45, draw=orange!80!black] coordinates {(0,48.04) (3.202,48.04) (4.742,48.04) (13.24,48.51)};
 \addlegendentry{unsolved, timeout, error}
 \addplot+[fill=gray!30, draw=gray!60!black] coordinates {(0,0) (3.202,0) (4.742,0) (13.24,0)};
 \addlegendentry{unavailable}

@@ -2,17 +2,17 @@
 % host host-2, bench H_osr, system fricas (FriCAS), 4 runs
 \begin{tikzpicture}
 \begin{axis}[width=0.62\textwidth, height=5.2cm,
-  xlabel={run date}, ylabel={cases}, ymin=0, ymax=641,
+  xlabel={run date}, ylabel={\% of cases}, ymin=0, ymax=100, ytick={0,25,50,75,100},
   xtick={0,2.055,3.229,13.51},
   xticklabels={11-24,11-26,11-27,12-08}, x tick label style={rotate=45, anchor=east},
   tick label style={font=\scriptsize}, xlabel style={font=\scriptsize}, ylabel style={font=\scriptsize},
   grid=major, grid style={gray!30}, stack plots=y, area legend,
   legend style={font=\scriptsize, at={(0.5,1.02)}, anchor=south, legend columns=4}]
-\addplot+[fill=green!35, draw=green!55!black] coordinates {(0,32) (2.055,60) (3.229,60) (13.51,60)};
+\addplot+[fill=green!35, draw=green!55!black] coordinates {(0,4.992) (2.055,9.36) (3.229,9.36) (13.51,9.36)};
 \addlegendentry{verified}
-\addplot+[fill=red!35, draw=red!60!black] coordinates {(0,87) (2.055,59) (3.229,59) (13.51,59)};
+\addplot+[fill=red!35, draw=red!60!black] coordinates {(0,13.57) (2.055,9.204) (3.229,9.204) (13.51,9.204)};
 \addlegendentry{wrong, unverified}
-\addplot+[fill=orange!45, draw=orange!80!black] coordinates {(0,522) (2.055,522) (3.229,522) (13.51,522)};
+\addplot+[fill=orange!45, draw=orange!80!black] coordinates {(0,81.44) (2.055,81.44) (3.229,81.44) (13.51,81.44)};
 \addlegendentry{unsolved, timeout, error}
 \addplot+[fill=gray!30, draw=gray!60!black] coordinates {(0,0) (2.055,0) (3.229,0) (13.51,0)};
 \addlegendentry{unavailable}

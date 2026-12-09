@@ -2,19 +2,19 @@
 % host host-2, bench I_scale, system computeengine (Compute Engine), 3 runs
 \begin{tikzpicture}
 \begin{axis}[width=0.62\textwidth, height=5.2cm,
-  xlabel={run date}, ylabel={cases}, ymin=0, ymax=14,
+  xlabel={run date}, ylabel={\% of cases}, ymin=0, ymax=100, ytick={0,25,50,75,100},
   xtick={0,5.671,10.25},
   xticklabels={11-28,12-04,12-08}, x tick label style={rotate=45, anchor=east},
   tick label style={font=\scriptsize}, xlabel style={font=\scriptsize}, ylabel style={font=\scriptsize},
   grid=major, grid style={gray!30}, stack plots=y, area legend,
   legend style={font=\scriptsize, at={(0.5,1.02)}, anchor=south, legend columns=4}]
-\addplot+[fill=green!35, draw=green!55!black] coordinates {(0,12) (5.671,11) (10.25,11)};
+\addplot+[fill=green!35, draw=green!55!black] coordinates {(0,85.71) (5.671,78.57) (10.25,78.57)};
 \addlegendentry{verified}
-\addplot+[fill=red!35, draw=red!60!black] coordinates {(0,0) (5.671,1) (10.25,1)};
+\addplot+[fill=red!35, draw=red!60!black] coordinates {(0,0) (5.671,7.143) (10.25,7.143)};
 \addlegendentry{wrong, unverified}
-\addplot+[fill=orange!45, draw=orange!80!black] coordinates {(0,1) (5.671,1) (10.25,1)};
+\addplot+[fill=orange!45, draw=orange!80!black] coordinates {(0,7.143) (5.671,7.143) (10.25,7.143)};
 \addlegendentry{unsolved, timeout, error}
-\addplot+[fill=gray!30, draw=gray!60!black] coordinates {(0,1) (5.671,1) (10.25,1)};
+\addplot+[fill=gray!30, draw=gray!60!black] coordinates {(0,7.143) (5.671,7.143) (10.25,7.143)};
 \addlegendentry{unavailable}
 \end{axis}
 \end{tikzpicture}

@@ -2,17 +2,17 @@
 % host host-2, bench H_osr, system symbolics (Symbolics.jl), 3 runs
 \begin{tikzpicture}
 \begin{axis}[width=0.62\textwidth, height=5.2cm,
-  xlabel={run date}, ylabel={cases}, ymin=0, ymax=641,
+  xlabel={run date}, ylabel={\% of cases}, ymin=0, ymax=100, ytick={0,25,50,75,100},
   xtick={0,3.236,13.43},
   xticklabels={11-24,11-27,12-07}, x tick label style={rotate=45, anchor=east},
   tick label style={font=\scriptsize}, xlabel style={font=\scriptsize}, ylabel style={font=\scriptsize},
   grid=major, grid style={gray!30}, stack plots=y, area legend,
   legend style={font=\scriptsize, at={(0.5,1.02)}, anchor=south, legend columns=4}]
-\addplot+[fill=green!35, draw=green!55!black] coordinates {(0,79) (3.236,79) (13.43,83)};
+\addplot+[fill=green!35, draw=green!55!black] coordinates {(0,12.32) (3.236,12.32) (13.43,12.95)};
 \addlegendentry{verified}
-\addplot+[fill=red!35, draw=red!60!black] coordinates {(0,19) (3.236,19) (13.43,17)};
+\addplot+[fill=red!35, draw=red!60!black] coordinates {(0,2.964) (3.236,2.964) (13.43,2.652)};
 \addlegendentry{wrong, unverified}
-\addplot+[fill=orange!45, draw=orange!80!black] coordinates {(0,543) (3.236,543) (13.43,541)};
+\addplot+[fill=orange!45, draw=orange!80!black] coordinates {(0,84.71) (3.236,84.71) (13.43,84.4)};
 \addlegendentry{unsolved, timeout, error}
 \addplot+[fill=gray!30, draw=gray!60!black] coordinates {(0,0) (3.236,0) (13.43,0)};
 \addlegendentry{unavailable}
