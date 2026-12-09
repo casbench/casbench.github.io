@@ -1246,7 +1246,12 @@ class Site:
                 "An unsolved or wrong case may hide a benchmark error.\n\n")
         keys = [key for key in BENCHES if key != "J_rur" or key in self.results or
                 (self.root / "J_rur" / "problems.jl").exists()]
-        out += "| system | " + " | ".join("A interfaces" if k == "A_interfaces" else k.split("_", 1)[0] for k in keys) + " | F self-check | H self-check |\n"
+        def bench_head(k, label):
+            title = BENCHES.get(k, (k, ""))[0]
+            return f'[{esc(label)}](../{k.lower()}/ "{esc(title)}")'
+        heads = [bench_head(k, "A interfaces" if k == "A_interfaces" else k.split("_", 1)[0]) for k in keys]
+        heads += [bench_head("F_integration", "F self-check"), bench_head("H_osr", "H self-check")]
+        out += "| system | " + " | ".join(heads) + " |\n"
         out += "|---|" + "---|" * (len(keys) + 2) + "\n"
         aliases = {"Giac.jl ifactor": "Giac.jl"}
         all_systems = {aliases.get(s, s) for ss in self.results.values() for s in ss}
@@ -1273,7 +1278,8 @@ class Site:
                             label += f"; {op} {op_k}/{op_n}: median omitted"
                 else:
                     label += "; operation details"
-                cells.append(f"[{esc(label)}](../{key.lower()}/)")
+                skey = system if system in systems else next((s for s in systems if aliases.get(s) == system), system)
+                cells.append(f"[{esc(label)}](../{key.lower()}/#{system_anchor(skey)})")
             for key in ("F_integration", "H_osr"):
                 rows = self.results.get(key, {}).get(system)
                 value = self_verification_summary(rows) if rows else "not run"
@@ -1420,14 +1426,18 @@ class Site:
                 f"attempted on the reference host `{esc(self.reference)}` (\"not run\" when the system has no column for "
                 "that bench there).\n\n")
         keys = [k for k in BENCHES if k in self.results]
-        out += "| system | " + " | ".join(esc(k.split("_", 1)[0]) for k in keys) + " |\n|---|" + "---|" * len(keys) + "\n"
+        heads = [f'[{esc(k.split("_", 1)[0])}](../{k.lower()}/ "{esc(BENCHES.get(k, (k, ""))[0])}")' for k in keys]
+        out += "| system | " + " | ".join(heads) + " |\n|---|" + "---|" * len(keys) + "\n"
         for system in self.system_names():
             cells = []
             for k in keys:
                 cols = self.system_columns(self.results, k, system)
+                if not cols:
+                    cells.append("not run")
+                    continue
                 n = sum(operation_metrics(rows)[0] for _, rows in cols)
                 v = sum(operation_metrics(rows)[1] for _, rows in cols)
-                cells.append(f"{v}/{n}" if cols else "not run")
+                cells.append(f"[{v}/{n}](../{k.lower()}/#{system_anchor(cols[0][0])})")
             out += f"| [{esc(system)}]({system_slug(system)}/) | " + " | ".join(cells) + " |\n"
         return out + "\n" + self.planned_section("../../")
 
@@ -1459,6 +1469,7 @@ class Site:
                 "segment labels are case counts. Percentages use all recorded cases, including unavailable operations; "
                 "missing records are not counted. The table gives exact counts, including segments too small to label. "
                 "Historical `verified` statuses can include numeric checks. An unsolved or wrong case may hide a benchmark error.\n\n")
+        out += " ".join(f'<span id="{system_anchor(s)}"></span>' for s in names) + "\n\n"
         out += status_chart({name: systems[name] for name in names},
                             links={n: u for n in names for u in [self.system_url(n, self.up)] if u})
         groups = {system: self.operation_groups(key, systems[system]) for system in names}
