@@ -1519,3 +1519,1701 @@ bench	H_osr
 system	Compute Engine
 compute-engine	0.210.1
 node	v26.14.0
+# 2026-12-06 23:10:44
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.45
+calibration_s	0.3443
+bench	A_ffi
+system	Giac.jl
+Giac.jl	0.14.3
+GIAC_jll	2.0.3+0
+libgiac_julia_jll	0.5.2+0
+giac_version	"giac 2.0.0, (c) B. Parisse and R. De Graeve, Institut Fourier, Universite Grenoble Alpes. Optimization, signalprocessing, graph theory (c) Luka Marohnić"
+
+# 2026-12-06 23:11:10
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.62
+calibration_s	0.3458
+bench	A_interfaces
+system	Giac.jl
+case_budget_s	120.0
+Giac.jl	0.14.3
+GIAC_jll	2.0.3+0
+libgiac_julia_jll	0.5.2+0
+giac_version	"giac 2.0.0, (c) B. Parisse and R. De Graeve, Institut Fourier, Universite Grenoble Alpes. Optimization, signalprocessing, graph theory (c) Luka Marohnić"
+
+# 2026-12-06 23:11:46
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.58
+calibration_s	0.3454
+bench	A_interfaces
+system	Symbolics.jl
+case_budget_s	120.0
+Symbolics	7.50.1
+SymbolicUtils	4.56.4
+Nemo	0.57.2
+Groebner	0.10.12
+GruntzLimit	1.9.1
+RischIntegrate	1.5.1
+Primes	0.5.7
+
+# 2026-12-06 23:12:00
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.45
+calibration_s	0.338
+bench	A_interfaces
+system	SymPy
+case_budget_s	120.0
+SymPy	1.14.0
+SymPyPythonCall	0.5.3
+
+# 2026-12-06 23:12:40
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.75
+calibration_s	0.3412
+bench	A_interfaces
+system	SymJ.jl
+case_budget_s	120.0
+SymJ	0.1.0
+GruntzLimit	1.9.1
+RischIntegrate	1.6.0
+SymJIntegrate	0.1.0-DEV
+SymJOSR	0.1.0
+SymJOSR rules	(dir = "/tmp/casbench-full-20261206/osr/Integration", commit = nothing)
+
+# 2026-12-06 23:12:48
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.69
+calibration_s	0.3575
+bench	A_interfaces
+system	SymEngine.jl
+case_budget_s	120.0
+SymEngine	0.13.2
+symengine_jll	0.12.0+0
+
+# 2026-12-06 23:12:56
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.58
+calibration_s	0.3362
+bench	A_interfaces
+system	Maxima
+case_budget_s	120.0
+Maxima	Maxima 5.50.0
+
+# 2026-12-06 23:13:28
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.66
+calibration_s	0.3546
+bench	A_interfaces
+system	FriCAS
+case_budget_s	120.0
+FriCAS	Checking for foreign routines FRICAS="/nix/store/k0cnnfggqsdc1yk4kz04achdy7jqk99r-fricas-1.4.0/lib/fricas/target/x86_64-
+
+# 2026-12-06 23:13:39
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.72
+calibration_s	0.3429
+bench	B_cas
+system	Giac.jl
+case_budget_s	120.0
+Giac.jl	0.14.3
+GIAC_jll	2.0.3+0
+libgiac_julia_jll	0.5.2+0
+giac_version	"giac 2.0.0, (c) B. Parisse and R. De Graeve, Institut Fourier, Universite Grenoble Alpes. Optimization, signalprocessing, graph theory (c) Luka Marohnić"
+
+# 2026-12-06 23:14:18
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.64
+calibration_s	0.3519
+bench	B_cas
+system	Symbolics.jl
+case_budget_s	120.0
+Symbolics	7.50.1
+SymbolicUtils	4.56.4
+Nemo	0.57.2
+Groebner	0.10.12
+GruntzLimit	1.9.1
+RischIntegrate	1.5.1
+Primes	0.5.7
+
+# 2026-12-06 23:14:58
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	2.47
+calibration_s	0.3407
+bench	B_cas
+system	SymPy
+case_budget_s	120.0
+SymPy	1.14.0
+SymPyPythonCall	0.5.3
+
+# 2026-12-06 23:15:42
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	2.15
+calibration_s	0.3433
+bench	B_cas
+system	SymJ.jl
+case_budget_s	120.0
+SymJ	0.1.0
+GruntzLimit	1.9.1
+RischIntegrate	1.6.0
+SymJIntegrate	0.1.0-DEV
+SymJOSR	0.1.0
+SymJOSR rules	(dir = "/tmp/casbench-full-20261206/osr/Integration", commit = nothing)
+
+# 2026-12-06 23:16:07
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	2.05
+calibration_s	0.335
+bench	B_cas
+system	SymEngine.jl
+case_budget_s	120.0
+SymEngine	0.13.2
+symengine_jll	0.12.0+0
+
+# 2026-12-06 23:16:14
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.97
+calibration_s	0.3438
+bench	B_cas
+system	RSSN
+case_budget_s	120.0
+RSSN	0.3.0
+librssn	0.3.0 (rssn-0.3.0-linux-x86_64-julia.tar.gz, sha256 3f593e6455d35dda26d411ff1bfa9a0f80321888a142440faeebcbdbfe95088e)
+
+# 2026-12-06 23:16:26
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	2.2
+calibration_s	0.3444
+bench	C_ifactor
+system	Giac.jl ifactor
+case_budget_s	600.0
+Giac.jl	0.14.3
+GIAC_jll	2.0.3+0
+giac_version	"giac 2.0.0, (c) B. Parisse and R. De Graeve, Institut Fourier, Universite Grenoble Alpes. Optimization, signalprocessing, graph theory (c) Luka Marohnić"
+
+# 2026-12-06 23:16:40
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	2.15
+calibration_s	0.3386
+bench	C_ifactor
+system	Primes.jl factor
+case_budget_s	600.0
+Primes	0.5.7
+
+# 2026-12-06 23:29:41
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.8
+calibration_s	0.3433
+bench	C_ifactor
+system	LibPARI.jl factors
+case_budget_s	600.0
+LibPARI	0.18.2
+PARI_jll	2.17.3+0
+
+# 2026-12-06 23:29:57
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.62
+calibration_s	0.3394
+bench	D_coverage
+system	Giac.jl
+case_budget_s	120.0
+Giac.jl	0.14.3
+GIAC_jll	2.0.3+0
+libgiac_julia_jll	0.5.2+0
+giac_version	"giac 2.0.0, (c) B. Parisse and R. De Graeve, Institut Fourier, Universite Grenoble Alpes. Optimization, signalprocessing, graph theory (c) Luka Marohnić"
+
+# 2026-12-06 23:30:44
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.53
+calibration_s	0.337
+bench	D_coverage
+system	Symbolics.jl
+case_budget_s	120.0
+Symbolics	7.50.1
+SymbolicUtils	4.56.4
+Nemo	0.57.2
+Groebner	0.10.12
+GruntzLimit	1.9.1
+RischIntegrate	1.5.1
+Primes	0.5.7
+
+# 2026-12-06 23:34:31
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	2.18
+calibration_s	0.3466
+bench	D_coverage
+system	SymPy
+case_budget_s	120.0
+SymPy	1.14.0
+SymPyPythonCall	0.5.3
+
+# 2026-12-06 23:37:21
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.42
+calibration_s	0.3517
+bench	D_coverage
+system	SymJ.jl
+case_budget_s	120.0
+SymJ	0.1.0
+GruntzLimit	1.9.1
+RischIntegrate	1.6.0
+SymJIntegrate	0.1.0-DEV
+SymJOSR	0.1.0
+SymJOSR rules	(dir = "/tmp/casbench-full-20261206/osr/Integration", commit = nothing)
+
+# 2026-12-06 23:37:46
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.33
+calibration_s	0.3415
+bench	D_coverage
+system	SymEngine.jl
+case_budget_s	120.0
+SymEngine	0.13.2
+symengine_jll	0.12.0+0
+
+# 2026-12-06 23:37:52
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.46
+calibration_s	0.3448
+bench	D_coverage
+system	RSSN
+case_budget_s	120.0
+RSSN	0.3.0
+librssn	0.3.0 (rssn-0.3.0-linux-x86_64-julia.tar.gz, sha256 3f593e6455d35dda26d411ff1bfa9a0f80321888a142440faeebcbdbfe95088e)
+
+# 2026-12-06 23:38:09
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.43
+calibration_s	0.34
+bench	E_suite
+system	Giac.jl
+case_budget_s	60.0
+Giac.jl	0.14.3
+GIAC_jll	2.0.3+0
+libgiac_julia_jll	0.5.2+0
+giac_version	"giac 2.0.0, (c) B. Parisse and R. De Graeve, Institut Fourier, Universite Grenoble Alpes. Optimization, signalprocessing, graph theory (c) Luka Marohnić"
+
+# 2026-12-06 23:39:36
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.5
+calibration_s	0.3385
+bench	E_suite
+system	Symbolics.jl
+case_budget_s	60.0
+Symbolics	7.50.1
+SymbolicUtils	4.56.4
+Nemo	0.57.2
+Groebner	0.10.12
+GruntzLimit	1.9.1
+RischIntegrate	1.5.1
+Primes	0.5.7
+
+# 2026-12-06 23:42:36
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.47
+calibration_s	0.3387
+bench	E_suite
+system	SymPy
+case_budget_s	60.0
+SymPy	1.14.0
+SymPyPythonCall	0.5.3
+
+# 2026-12-06 23:44:00
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.68
+calibration_s	0.3408
+bench	E_suite
+system	SymJ.jl
+case_budget_s	60.0
+SymJ	0.1.0
+GruntzLimit	1.9.1
+RischIntegrate	1.6.0
+SymJIntegrate	0.1.0-DEV
+SymJOSR	0.1.0
+SymJOSR rules	(dir = "/tmp/casbench-full-20261206/osr/Integration", commit = nothing)
+
+# 2026-12-06 23:48:30
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.14
+calibration_s	0.3478
+bench	F_integration
+system	Giac.jl
+case_budget_s	30.0
+Giac.jl	0.14.3
+GIAC_jll	2.0.3+0
+libgiac_julia_jll	0.5.2+0
+giac_version	"giac 2.0.0, (c) B. Parisse and R. De Graeve, Institut Fourier, Universite Grenoble Alpes. Optimization, signalprocessing, graph theory (c) Luka Marohnić"
+
+# 2026-12-07 00:31:16
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.61
+calibration_s	0.3417
+bench	F_integration
+system	Symbolics.jl
+case_budget_s	30.0
+Symbolics	7.50.1
+SymbolicUtils	4.56.4
+Nemo	0.57.2
+Groebner	0.10.12
+GruntzLimit	1.9.1
+RischIntegrate	1.5.1
+Primes	0.5.7
+
+# 2026-12-07 04:55:12
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.82
+calibration_s	0.3427
+bench	F_integration
+system	SymPy
+case_budget_s	30.0
+SymPy	1.14.0
+SymPyPythonCall	0.5.3
+
+# 2026-12-07 08:00:52
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.35
+calibration_s	0.3418
+bench	F_integration
+system	SymJ.jl
+case_budget_s	30.0
+SymJ	0.1.0
+GruntzLimit	1.9.1
+RischIntegrate	1.6.0
+SymJIntegrate	0.1.0-DEV
+SymJOSR	0.1.0
+SymJOSR rules	(dir = "/tmp/casbench-full-20261206/osr/Integration", commit = nothing)
+
+# 2026-12-07 11:41:31
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.48
+calibration_s	0.3467
+bench	F_integration
+system	Maxima
+case_budget_s	30.0
+Maxima	5.50.0
+
+# 2026-12-07 12:33:32
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	2.99
+calibration_s	0.3448
+bench	F_integration
+system	FriCAS
+case_budget_s	30.0
+FriCAS	Version: FriCAS 1.4.0 built with sbcl 2.6.9
+
+# 2026-12-07 13:09:10
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.84
+calibration_s	0.3423
+bench	F_integration
+system	Sage/Giac
+case_budget_s	30.0
+SageMath	10.10
+sage_algorithm	giac
+
+# 2026-12-07 13:57:48
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.62
+calibration_s	0.3442
+bench	F_integration
+system	Sage/Maxima
+case_budget_s	30.0
+SageMath	10.10
+sage_algorithm	maxima
+
+# 2026-12-07 14:32:52
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	2.92
+calibration_s	0.3383
+bench	F_integration
+system	Sage/FriCAS
+case_budget_s	30.0
+SageMath	10.10
+sage_algorithm	fricas
+
+# 2026-12-07 15:13:19
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.5
+calibration_s	0.3437
+bench	F_integration
+system	Sage/SymPy
+case_budget_s	30.0
+SageMath	10.10
+sage_algorithm	sympy
+
+# 2026-12-07 17:11:14
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.45
+calibration_s	0.3403
+bench	F_integration
+system	Compute Engine
+case_budget_s	30.0
+compute-engine	0.210.1
+node	v26.14.0
+
+# 2026-12-07 18:27:06
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	2.37
+calibration_s	0.3434
+bench	F_integration
+system	RSSN
+case_budget_s	30.0
+RSSN	0.3.0
+librssn	0.3.0 (rssn-0.3.0-linux-x86_64-julia.tar.gz, sha256 3f593e6455d35dda26d411ff1bfa9a0f80321888a142440faeebcbdbfe95088e)
+
+# 2026-12-07 18:33:00
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	2.21
+calibration_s	0.3359
+bench	G_groebner
+system	Giac.jl
+case_budget_s	300.0
+Giac.jl	0.14.3
+GIAC_jll	2.0.3+0
+libgiac_julia_jll	0.5.2+0
+giac_version	"giac 2.0.0, (c) B. Parisse and R. De Graeve, Institut Fourier, Universite Grenoble Alpes. Optimization, signalprocessing, graph theory (c) Luka Marohnić"
+
+# 2026-12-07 18:34:17
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	2.05
+calibration_s	0.3388
+bench	G_groebner
+system	Groebner.jl
+case_budget_s	300.0
+Groebner	0.10.12
+AbstractAlgebra	0.51.4
+
+# 2026-12-07 18:35:05
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	2.21
+calibration_s	0.3423
+bench	G_groebner
+system	msolve (AlgebraicSolving.jl)
+case_budget_s	300.0
+AlgebraicSolving	0.13.1
+Nemo	0.58.0
+msolve_jll	0.1100.0+0
+
+# 2026-12-07 18:35:54
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.88
+calibration_s	0.34
+bench	G_groebner
+system	SymPy
+case_budget_s	300.0
+SymPy	1.14.0
+SymPyPythonCall	0.5.3
+
+# 2026-12-07 19:30:46
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	2.02
+calibration_s	0.3414
+bench	G_groebner
+system	Sage/Singular
+case_budget_s	300.0
+SageMath	10.10
+sage_algorithm	singular
+
+# 2026-12-07 19:39:32
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	2.56
+calibration_s	0.3482
+bench	G_groebner
+system	Sage/Giac
+case_budget_s	300.0
+SageMath	10.10
+sage_algorithm	giac
+
+# 2026-12-07 19:42:46
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.79
+calibration_s	0.3428
+bench	G_groebner
+system	Macaulay2
+case_budget_s	300.0
+Macaulay2	1.26.11
+
+# 2026-12-07 19:47:29
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	2.25
+calibration_s	0.3456
+bench	G_groebner
+system	GrobX
+case_budget_s	300.0
+GrobX	0.202.1
+GrobX Python	Python 3.14.10
+GrobX Python executable	/nix/store/wcgwpfqspsd2mazzjkrr3ix8qr15bpp7-python3-3.14.10-env/bin/python3
+
+# 2026-12-07 19:47:53
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.96
+calibration_s	0.3534
+bench	H_osr
+system	Giac.jl
+case_budget_s	30.0
+Giac.jl	0.14.3
+GIAC_jll	2.0.3+0
+libgiac_julia_jll	0.5.2+0
+giac_version	"giac 2.0.0, (c) B. Parisse and R. De Graeve, Institut Fourier, Universite Grenoble Alpes. Optimization, signalprocessing, graph theory (c) Luka Marohnić"
+
+# 2026-12-07 20:08:34
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	2.23
+calibration_s	0.342
+bench	H_osr
+system	Symbolics.jl
+case_budget_s	30.0
+Symbolics	7.50.1
+SymbolicUtils	4.56.4
+Nemo	0.57.2
+Groebner	0.10.12
+GruntzLimit	1.9.1
+RischIntegrate	1.5.1
+Primes	0.5.7
+
+# 2026-12-07 23:20:03
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.76
+calibration_s	0.3423
+bench	H_osr
+system	SymPy
+case_budget_s	30.0
+SymPy	1.14.0
+SymPyPythonCall	0.5.3
+
+# 2026-12-08 02:46:34
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	2.26
+calibration_s	0.3427
+bench	H_osr
+system	SymJ.jl
+case_budget_s	30.0
+SymJ	0.1.0
+GruntzLimit	1.9.1
+RischIntegrate	1.6.0
+SymJIntegrate	0.1.0-DEV
+SymJOSR	0.1.0
+SymJOSR rules	(dir = "/tmp/casbench-full-20261206/osr/Integration", commit = nothing)
+
+# 2026-12-08 05:50:42
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.71
+calibration_s	0.3412
+bench	H_osr
+system	Maxima
+case_budget_s	30.0
+Maxima	5.50.0
+
+# 2026-12-08 06:36:53
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.57
+calibration_s	0.3426
+bench	H_osr
+system	FriCAS
+case_budget_s	30.0
+FriCAS	Version: FriCAS 1.4.0 built with sbcl 2.6.9
+
+# 2026-12-08 07:09:52
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	2.02
+calibration_s	0.3364
+bench	H_osr
+system	Sage/Giac
+case_budget_s	30.0
+SageMath	10.10
+sage_algorithm	giac
+
+# 2026-12-08 07:38:14
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.06
+calibration_s	0.3403
+bench	H_osr
+system	Sage/Maxima
+case_budget_s	30.0
+SageMath	10.10
+sage_algorithm	maxima
+
+# 2026-12-08 08:06:49
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.34
+calibration_s	0.3402
+bench	H_osr
+system	Sage/FriCAS
+case_budget_s	30.0
+SageMath	10.10
+sage_algorithm	fricas
+
+# 2026-12-08 08:39:35
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	2.32
+calibration_s	0.3453
+bench	H_osr
+system	Sage/SymPy
+case_budget_s	30.0
+SageMath	10.10
+sage_algorithm	sympy
+
+# 2026-12-08 11:10:42
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.6
+calibration_s	0.3383
+bench	H_osr
+system	Compute Engine
+case_budget_s	30.0
+compute-engine	0.210.1
+node	v26.14.0
+
+# 2026-12-08 14:14:54
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.32
+calibration_s	0.3431
+bench	H_osr
+system	RSSN
+case_budget_s	30.0
+RSSN	0.3.0
+librssn	0.3.0 (rssn-0.3.0-linux-x86_64-julia.tar.gz, sha256 3f593e6455d35dda26d411ff1bfa9a0f80321888a142440faeebcbdbfe95088e)
+
+# 2026-12-08 14:17:52
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.16
+calibration_s	0.3444
+bench	I_scale
+system	Giac.jl
+case_budget_s	300.0
+Giac.jl	0.14.3
+GIAC_jll	2.0.3+0
+libgiac_julia_jll	0.5.2+0
+giac_version	"giac 2.0.0, (c) B. Parisse and R. De Graeve, Institut Fourier, Universite Grenoble Alpes. Optimization, signalprocessing, graph theory (c) Luka Marohnić"
+
+# 2026-12-08 14:18:33
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.18
+calibration_s	0.3427
+bench	I_scale
+system	Symbolics.jl
+case_budget_s	300.0
+Symbolics	7.50.1
+SymbolicUtils	4.56.4
+Nemo	0.57.2
+Groebner	0.10.12
+GruntzLimit	1.9.1
+RischIntegrate	1.5.1
+Primes	0.5.7
+
+# 2026-12-08 14:19:52
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.15
+calibration_s	0.3436
+bench	I_scale
+system	SymEngine.jl
+case_budget_s	300.0
+SymEngine	0.13.2
+symengine_jll	0.12.0+0
+
+# 2026-12-08 14:20:37
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.22
+calibration_s	0.3417
+bench	I_scale
+system	SymJ.jl
+case_budget_s	300.0
+SymJ	0.1.0
+GruntzLimit	1.9.1
+RischIntegrate	1.6.0
+SymJIntegrate	0.1.0-DEV
+SymJOSR	0.1.0
+SymJOSR rules	(dir = "/tmp/casbench-full-20261206/osr/Integration", commit = nothing)
+
+# 2026-12-08 14:22:40
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.38
+calibration_s	0.3414
+bench	I_scale
+system	SymPy
+case_budget_s	300.0
+SymPy	1.14.0
+SymPyPythonCall	0.5.3
+
+# 2026-12-08 14:26:55
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.61
+calibration_s	0.3433
+bench	I_scale
+system	Compute Engine
+case_budget_s	300.0
+compute-engine	0.210.1
+node	v26.14.0
+
+# 2026-12-08 14:27:40
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.49
+calibration_s	0.337
+bench	I_scale
+system	RSSN
+case_budget_s	300.0
+RSSN	0.3.0
+librssn	0.3.0 (rssn-0.3.0-linux-x86_64-julia.tar.gz, sha256 3f593e6455d35dda26d411ff1bfa9a0f80321888a142440faeebcbdbfe95088e)
+
+# 2026-12-08 14:27:55
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.38
+calibration_s	0.3377
+bench	J_rur
+system	msolve (AlgebraicSolving.jl)
+case_budget_s	300.0
+AlgebraicSolving	0.13.1
+Nemo	0.58.0
+msolve_jll	0.1100.0+0
+
+# 2026-12-08 14:28:12
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.37
+calibration_s	0.3429
+bench	J_rur
+system	Giac.jl
+case_budget_s	300.0
+Giac.jl	0.14.3
+GIAC_jll	2.0.3+0
+libgiac_julia_jll	0.5.2+0
+giac_version	"giac 2.0.0, (c) B. Parisse and R. De Graeve, Institut Fourier, Universite Grenoble Alpes. Optimization, signalprocessing, graph theory (c) Luka Marohnić"
+
+# 2026-12-08 14:28:34
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.24
+calibration_s	0.3436
+bench	J_rur
+system	Sage/Singular
+case_budget_s	300.0
+SageMath	10.10
+sage_algorithm	singular
+
+# 2026-12-08 14:40:01
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	0.6
+calibration_s	0.3445
+bench	G_groebner
+system	Giac.jl
+case_budget_s	3600.0 (per-case budgets up to 3600.0)
+Giac.jl	0.14.3
+GIAC_jll	2.0.3+0
+libgiac_julia_jll	0.5.2+0
+giac_version	"giac 2.0.0, (c) B. Parisse and R. De Graeve, Institut Fourier, Universite Grenoble Alpes. Optimization, signalprocessing, graph theory (c) Luka Marohnić"
+
+# 2026-12-08 15:42:24
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.48
+calibration_s	0.3363
+bench	G_groebner
+system	Groebner.jl
+case_budget_s	3600.0 (per-case budgets up to 3600.0)
+Groebner	0.10.12
+AbstractAlgebra	0.51.4
+
+# 2026-12-08 16:43:58
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.19
+calibration_s	0.3392
+bench	G_groebner
+system	msolve (AlgebraicSolving.jl)
+case_budget_s	3600.0 (per-case budgets up to 3600.0)
+AlgebraicSolving	0.13.1
+Nemo	0.58.0
+msolve_jll	0.1100.0+0
+
+# 2026-12-08 17:45:46
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.43
+calibration_s	0.3399
+bench	G_groebner
+system	SymPy
+case_budget_s	3600.0 (per-case budgets up to 3600.0)
+SymPy	1.14.0
+SymPyPythonCall	0.5.3
+
+# 2026-12-08 19:26:15
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.37
+calibration_s	0.3449
+bench	G_groebner
+system	Sage/Singular
+case_budget_s	3600.0 (per-case budgets up to 3600.0)
+SageMath	10.10
+sage_algorithm	singular
+
+# 2026-12-08 21:06:28
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.24
+calibration_s	0.3429
+bench	G_groebner
+system	Sage/Giac
+case_budget_s	3600.0 (per-case budgets up to 3600.0)
+SageMath	10.10
+sage_algorithm	giac
+
+# 2026-12-08 22:22:55
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	2.32
+calibration_s	0.3417
+bench	G_groebner
+system	Macaulay2
+case_budget_s	3600.0 (per-case budgets up to 3600.0)
+Macaulay2	1.26.11
+
+# 2026-12-08 23:11:23
+run_id	20261206_host2_full_faa387a
+harness_commit	faa387a7df6fb7583acc85e33ca9f46f3eb7f8c7
+harness_dirty	false
+giac_jl_commit	4cdc7358878aa080b9034697d89e53d56ccdcf1d
+osr_commit	11324719adbf65a05d1bb45d3cee11c3f81b1406
+host	host-2-full-20261206
+host_slug	host-2-full-20261206
+kernel	Linux x86_64-linux-gnu
+cpu	AMD Ryzen 9 8945HS w/ Radeon 780M Graphics x16
+memory_GiB	30.6
+julia	1.13.4
+julia_threads	1
+load_avg	1.12
+calibration_s	0.344
+bench	G_groebner
+system	GrobX
+case_budget_s	3600.0 (per-case budgets up to 3600.0)
+GrobX	0.202.1
+GrobX Python	Python 3.14.10
+GrobX Python executable	/nix/store/wcgwpfqspsd2mazzjkrr3ix8qr15bpp7-python3-3.14.10-env/bin/python3
+

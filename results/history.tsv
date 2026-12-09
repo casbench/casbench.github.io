@@ -171,3 +171,80 @@ date	host	bench	system	n	verified	wrong	unverified	unsolved	unavailable	error	ti
 2026-12-04 00:34:57	host-2	I_scale	computeengine	14	11	1	0	1	1	0	0	7.28767	NaN	compute-engine 0.210.1; node v26.14.0	run
 2026-12-05 02:38:09	host-2	F_integration	computeengine	639	303	2	68	237	0	25	4	135.969	NaN	compute-engine 0.210.1; node v26.14.0	run
 2026-12-05 03:29:19	host-2	H_osr	computeengine	641	250	1	47	337	0	0	6	50.124	NaN	compute-engine 0.210.1; node v26.14.0	run
+2026-12-06 23:10:44	host-2	A_ffi	giac	23	23	0	0	0	0	0	0	0.000812855	NaN	GIAC_jll 2.0.3+0; libgiac_julia_jll 0.5.2+0; Giac.jl 0.14.3	run
+2026-12-06 23:13:28	host-2	A_interfaces	fricas	16	8	0	0	0	8	0	0	0.148957	NaN	FriCAS Checking for foreign routines FRICAS="/nix/store/k0cnnfggqsdc1yk4kz04achdy7jqk99r-fricas-1.4.0/lib/fricas/target/x86_64-; case_budget_s 120.0	run
+2026-12-06 23:11:10	host-2	A_interfaces	giac	16	8	0	0	0	8	0	0	0.000187907	NaN	GIAC_jll 2.0.3+0; libgiac_julia_jll 0.5.2+0; case_budget_s 120.0; Giac.jl 0.14.3	run
+2026-12-06 23:12:56	host-2	A_interfaces	maxima	16	8	0	0	0	8	0	0	3.83697	NaN	Maxima Maxima 5.50.0; case_budget_s 120.0	run
+2026-12-06 23:11:46	host-2	A_interfaces	symbolics	16	8	0	0	0	8	0	0	0.0060361	NaN	Nemo 0.57.2; Symbolics 7.50.1; GruntzLimit 1.9.1; case_budget_s 120.0; Groebner 0.10.12; SymbolicUtils 4.56.4; RischIntegrate 1.5.1; Primes 0.5.7	run
+2026-12-06 23:12:48	host-2	A_interfaces	symengine	16	8	0	0	0	8	0	0	2.86316e-05	NaN	symengine_jll 0.12.0+0; case_budget_s 120.0; SymEngine 0.13.2	run
+2026-12-06 23:12:40	host-2	A_interfaces	symj	16	8	0	0	0	8	0	0	0.00549091	NaN	SymJOSR 0.1.0; SymJOSR rules (dir = "/tmp/casbench-full-20261206/osr/Integration", commit = nothing); GruntzLimit 1.9.1; case_budget_s 120.0; SymJ 0.1.0; SymJIntegrate 0.1.0-DEV; RischIntegrate 1.6.0	run
+2026-12-06 23:12:00	host-2	A_interfaces	sympy	16	8	0	0	0	8	0	0	0.00396842	NaN	case_budget_s 120.0; SymPyPythonCall 0.5.3; SymPy 1.14.0	run
+2026-12-06 23:13:39	host-2	B_cas	giac	34	33	0	0	1	0	0	0	0.0136368	NaN	GIAC_jll 2.0.3+0; libgiac_julia_jll 0.5.2+0; case_budget_s 120.0; Giac.jl 0.14.3	run
+2026-12-06 23:16:14	host-2	B_cas	rssn	34	34	0	0	0	0	0	0	0.000197454	NaN	librssn 0.3.0 (rssn-0.3.0-linux-x86_64-julia.tar.gz, sha256 3f593e6455d35dda26d411ff1bfa9a0f80321888a142440faeebcbdbfe95088e); case_budget_s 120.0; RSSN 0.3.0	run
+2026-12-06 23:14:18	host-2	B_cas	symbolics	34	34	0	0	0	0	0	0	0.00786104	NaN	Nemo 0.57.2; Symbolics 7.50.1; GruntzLimit 1.9.1; case_budget_s 120.0; Groebner 0.10.12; SymbolicUtils 4.56.4; RischIntegrate 1.5.1; Primes 0.5.7	run
+2026-12-06 23:16:07	host-2	B_cas	symengine	34	6	0	0	0	28	0	0	7.93055e-05	NaN	symengine_jll 0.12.0+0; case_budget_s 120.0; SymEngine 0.13.2	run
+2026-12-06 23:15:42	host-2	B_cas	symj	34	34	0	0	0	0	0	0	0.0157588	NaN	SymJOSR 0.1.0; SymJOSR rules (dir = "/tmp/casbench-full-20261206/osr/Integration", commit = nothing); GruntzLimit 1.9.1; case_budget_s 120.0; SymJ 0.1.0; SymJIntegrate 0.1.0-DEV; RischIntegrate 1.6.0	run
+2026-12-06 23:14:58	host-2	B_cas	sympy	34	34	0	0	0	0	0	0	0.322317	NaN	case_budget_s 120.0; SymPyPythonCall 0.5.3; SymPy 1.14.0	run
+2026-12-06 23:16:26	host-2	C_ifactor	giac	13	13	0	0	0	0	0	0	1.82084	0.000315086	GIAC_jll 2.0.3+0; case_budget_s 600.0; Giac.jl 0.14.3	run
+2026-12-06 23:29:41	host-2	C_ifactor	pari	13	13	0	0	0	0	0	0	1.53495	0.00017605	LibPARI 0.18.2; PARI_jll 2.17.3+0; case_budget_s 600.0	run
+2026-12-06 23:16:40	host-2	C_ifactor	primes	13	10	0	0	0	0	3	0	0.0643029	NaN	case_budget_s 600.0; Primes 0.5.7	run
+2026-12-06 23:29:57	host-2	D_coverage	giac	23	23	0	0	0	0	0	0	1.48086	NaN	GIAC_jll 2.0.3+0; libgiac_julia_jll 0.5.2+0; case_budget_s 120.0; Giac.jl 0.14.3	run
+2026-12-06 23:37:52	host-2	D_coverage	rssn	23	18	0	0	2	3	0	0	7.57267e-05	NaN	librssn 0.3.0 (rssn-0.3.0-linux-x86_64-julia.tar.gz, sha256 3f593e6455d35dda26d411ff1bfa9a0f80321888a142440faeebcbdbfe95088e); case_budget_s 120.0; RSSN 0.3.0	run
+2026-12-06 23:30:44	host-2	D_coverage	symbolics	23	10	0	1	2	9	0	1	0.00878328	NaN	Nemo 0.57.2; Symbolics 7.50.1; GruntzLimit 1.9.1; case_budget_s 120.0; Groebner 0.10.12; SymbolicUtils 4.56.4; RischIntegrate 1.5.1; Primes 0.5.7	run
+2026-12-06 23:37:46	host-2	D_coverage	symengine	23	2	0	0	0	21	0	0	1.75694e-05	NaN	symengine_jll 0.12.0+0; case_budget_s 120.0; SymEngine 0.13.2	run
+2026-12-06 23:37:21	host-2	D_coverage	symj	23	14	0	0	0	9	0	0	0.00597371	NaN	SymJOSR 0.1.0; SymJOSR rules (dir = "/tmp/casbench-full-20261206/osr/Integration", commit = nothing); GruntzLimit 1.9.1; case_budget_s 120.0; SymJ 0.1.0; SymJIntegrate 0.1.0-DEV; RischIntegrate 1.6.0	run
+2026-12-06 23:34:31	host-2	D_coverage	sympy	23	21	0	0	0	1	0	1	0.244803	NaN	case_budget_s 120.0; SymPyPythonCall 0.5.3; SymPy 1.14.0	run
+2026-12-06 23:38:09	host-2	E_suite	giac	103	101	0	0	2	0	0	0	3.45993	NaN	GIAC_jll 2.0.3+0; libgiac_julia_jll 0.5.2+0; case_budget_s 60.0; Giac.jl 0.14.3	run
+2026-12-06 23:39:36	host-2	E_suite	symbolics	103	52	0	9	16	24	2	0	3.06156	NaN	Nemo 0.57.2; Symbolics 7.50.1; GruntzLimit 1.9.1; case_budget_s 60.0; Groebner 0.10.12; SymbolicUtils 4.56.4; RischIntegrate 1.5.1; Primes 0.5.7	run
+2026-12-06 23:44:00	host-2	E_suite	symj	103	81	3	1	0	14	2	2	0.0541133	NaN	SymJOSR 0.1.0; SymJOSR rules (dir = "/tmp/casbench-full-20261206/osr/Integration", commit = nothing); GruntzLimit 1.9.1; case_budget_s 60.0; SymJ 0.1.0; SymJIntegrate 0.1.0-DEV; RischIntegrate 1.6.0	run
+2026-12-06 23:42:36	host-2	E_suite	sympy	103	100	0	0	3	0	0	0	4.12677	NaN	case_budget_s 60.0; SymPyPythonCall 0.5.3; SymPy 1.14.0	run
+2026-12-07 17:11:14	host-2	F_integration	computeengine	639	303	2	68	237	0	25	4	136.682	NaN	compute-engine 0.210.1; node v26.14.0; case_budget_s 30.0	run
+2026-12-07 12:33:32	host-2	F_integration	fricas	639	270	8	186	148	0	8	19	57.5909	NaN	FriCAS Version: FriCAS 1.4.0 built with sbcl 2.6.9; case_budget_s 30.0	run
+2026-12-06 23:48:30	host-2	F_integration	giac	639	204	19	92	282	0	25	17	22.0401	NaN	GIAC_jll 2.0.3+0; libgiac_julia_jll 0.5.2+0; case_budget_s 30.0; Giac.jl 0.14.3	run
+2026-12-07 11:41:31	host-2	F_integration	maxima	639	200	2	93	318	0	6	20	20.9943	NaN	Maxima 5.50.0; case_budget_s 30.0	run
+2026-12-07 18:27:06	host-2	F_integration	rssn	639	97	0	13	521	0	6	2	0.00157577	NaN	librssn 0.3.0 (rssn-0.3.0-linux-x86_64-julia.tar.gz, sha256 3f593e6455d35dda26d411ff1bfa9a0f80321888a142440faeebcbdbfe95088e); case_budget_s 30.0; RSSN 0.3.0	run
+2026-12-07 14:32:52	host-2	F_integration	sage_fricas	639	323	19	100	153	0	24	20	117.158	0.0180295	sage_algorithm fricas; SageMath 10.10; case_budget_s 30.0	run
+2026-12-07 13:09:10	host-2	F_integration	sage_giac	639	199	18	95	271	0	31	25	16.0996	NaN	sage_algorithm giac; SageMath 10.10; case_budget_s 30.0	run
+2026-12-07 13:57:48	host-2	F_integration	sage_maxima	639	219	13	39	306	0	44	18	7.64732	NaN	sage_algorithm maxima; SageMath 10.10; case_budget_s 30.0	run
+2026-12-07 15:13:19	host-2	F_integration	sage_sympy	639	110	4	18	368	0	14	125	158.413	NaN	sage_algorithm sympy; SageMath 10.10; case_budget_s 30.0	run
+2026-12-07 00:31:16	host-2	F_integration	symbolics	639	268	5	56	183	0	103	24	11.8047	NaN	Nemo 0.57.2; Symbolics 7.50.1; GruntzLimit 1.9.1; case_budget_s 30.0; Groebner 0.10.12; SymbolicUtils 4.56.4; RischIntegrate 1.5.1; Primes 0.5.7	run
+2026-12-07 08:00:52	host-2	F_integration	symj	639	309	10	169	77	0	72	2	60.4853	NaN	SymJOSR 0.1.0; SymJOSR rules (dir = "/tmp/casbench-full-20261206/osr/Integration", commit = nothing); GruntzLimit 1.9.1; case_budget_s 30.0; SymJ 0.1.0; SymJIntegrate 0.1.0-DEV; RischIntegrate 1.6.0	run
+2026-12-07 04:55:12	host-2	F_integration	sympy	639	111	6	23	325	0	9	165	50.2745	NaN	case_budget_s 30.0; SymPyPythonCall 0.5.3; SymPy 1.14.0	run
+2026-12-08 14:40:01	host-2	G_groebner	giac	32	32	0	0	0	0	0	0	9.37646	0.0234472	GIAC_jll 2.0.3+0; libgiac_julia_jll 0.5.2+0; case_budget_s 3600.0 (per-case budgets up to 3600.0); Giac.jl 0.14.3	run
+2026-12-08 23:11:23	host-2	G_groebner	grobx	32	32	0	0	0	0	0	0	1.0174	0.00403091	GrobX Python Python 3.14.10; GrobX 0.202.1; case_budget_s 3600.0 (per-case budgets up to 3600.0); GrobX Python executable /nix/store/wcgwpfqspsd2mazzjkrr3ix8qr15bpp7-python3-3.14.10-env/bin/python3	run
+2026-12-08 15:42:24	host-2	G_groebner	groebner	32	32	0	0	0	0	0	0	2.85715	0.00650887	case_budget_s 3600.0 (per-case budgets up to 3600.0); Groebner 0.10.12; AbstractAlgebra 0.51.4	run
+2026-12-08 14:40:01	host-2	G_groebner	hard_giac	5	4	0	0	0	0	0	1	3.85951	NaN	GIAC_jll 2.0.3+0; libgiac_julia_jll 0.5.2+0; case_budget_s 3600.0 (per-case budgets up to 3600.0); Giac.jl 0.14.3	run
+2026-12-08 23:11:23	host-2	G_groebner	hard_grobx	5	4	0	0	0	0	0	1	11.6427	2.27682	GrobX Python Python 3.14.10; GrobX 0.202.1; case_budget_s 3600.0 (per-case budgets up to 3600.0); GrobX Python executable /nix/store/wcgwpfqspsd2mazzjkrr3ix8qr15bpp7-python3-3.14.10-env/bin/python3	run
+2026-12-08 15:42:24	host-2	G_groebner	hard_groebner	5	4	0	0	0	0	0	1	1.60052	NaN	case_budget_s 3600.0 (per-case budgets up to 3600.0); Groebner 0.10.12; AbstractAlgebra 0.51.4	run
+2026-12-08 22:22:55	host-2	G_groebner	hard_macaulay2	5	1	0	0	0	0	1	3	453.566	NaN	case_budget_s 3600.0 (per-case budgets up to 3600.0); Macaulay2 1.26.11	run
+2026-12-08 16:43:58	host-2	G_groebner	hard_msolve	5	4	0	0	0	0	0	1	2.06988	NaN	AlgebraicSolving 0.13.1; msolve_jll 0.1100.0+0; Nemo 0.58.0; case_budget_s 3600.0 (per-case budgets up to 3600.0)	run
+2026-12-08 21:06:28	host-2	G_groebner	hard_sage_giac	5	4	0	0	0	0	0	1	133.671	23.1607	sage_algorithm giac; SageMath 10.10; case_budget_s 3600.0 (per-case budgets up to 3600.0)	run
+2026-12-08 19:26:15	host-2	G_groebner	hard_sage_singular	5	0	0	0	0	0	0	5	0	NaN	sage_algorithm singular; SageMath 10.10; case_budget_s 3600.0 (per-case budgets up to 3600.0)	run
+2026-12-08 17:45:46	host-2	G_groebner	hard_sympy	5	0	0	0	0	0	0	5	0	NaN	case_budget_s 3600.0 (per-case budgets up to 3600.0); SymPyPythonCall 0.5.3; SymPy 1.14.0	run
+2026-12-08 22:22:55	host-2	G_groebner	macaulay2	32	32	0	0	0	0	0	0	326.5	0.0256131	case_budget_s 3600.0 (per-case budgets up to 3600.0); Macaulay2 1.26.11	run
+2026-12-08 16:43:58	host-2	G_groebner	msolve	32	32	0	0	0	0	0	0	3.636	0.00773416	AlgebraicSolving 0.13.1; msolve_jll 0.1100.0+0; Nemo 0.58.0; case_budget_s 3600.0 (per-case budgets up to 3600.0)	run
+2026-12-08 21:06:28	host-2	G_groebner	sage_giac	32	32	0	0	0	0	0	0	8.53843	0.0219521	sage_algorithm giac; SageMath 10.10; case_budget_s 3600.0 (per-case budgets up to 3600.0)	run
+2026-12-08 19:26:15	host-2	G_groebner	sage_singular	32	29	0	0	0	0	2	1	184.805	0.0509479	sage_algorithm singular; SageMath 10.10; case_budget_s 3600.0 (per-case budgets up to 3600.0)	run
+2026-12-08 17:45:46	host-2	G_groebner	sympy	32	24	0	0	0	0	0	8	21.7218	NaN	case_budget_s 3600.0 (per-case budgets up to 3600.0); SymPyPythonCall 0.5.3; SymPy 1.14.0	run
+2026-12-08 11:10:42	host-2	H_osr	computeengine	641	250	1	47	337	0	0	6	51.3809	NaN	compute-engine 0.210.1; node v26.14.0; case_budget_s 30.0	run
+2026-12-08 06:36:53	host-2	H_osr	fricas	641	60	0	59	482	0	0	40	7.69571	NaN	FriCAS Version: FriCAS 1.4.0 built with sbcl 2.6.9; case_budget_s 30.0	run
+2026-12-07 19:47:53	host-2	H_osr	giac	641	59	1	22	535	0	18	6	1.32798	NaN	GIAC_jll 2.0.3+0; libgiac_julia_jll 0.5.2+0; case_budget_s 30.0; Giac.jl 0.14.3	run
+2026-12-08 05:50:42	host-2	H_osr	maxima	641	62	0	53	507	0	0	19	1.72919	NaN	Maxima 5.50.0; case_budget_s 30.0	run
+2026-12-08 14:14:54	host-2	H_osr	rssn	641	28	0	14	597	0	0	2	0.000275286	NaN	librssn 0.3.0 (rssn-0.3.0-linux-x86_64-julia.tar.gz, sha256 3f593e6455d35dda26d411ff1bfa9a0f80321888a142440faeebcbdbfe95088e); case_budget_s 30.0; RSSN 0.3.0	run
+2026-12-08 08:06:49	host-2	H_osr	sage_fricas	641	92	5	21	482	0	1	40	9.2546	NaN	sage_algorithm fricas; SageMath 10.10; case_budget_s 30.0	run
+2026-12-08 07:09:52	host-2	H_osr	sage_giac	641	51	1	33	521	0	21	14	1.02457	NaN	sage_algorithm giac; SageMath 10.10; case_budget_s 30.0	run
+2026-12-08 07:38:14	host-2	H_osr	sage_maxima	641	73	0	10	516	0	25	17	2.31808	NaN	sage_algorithm maxima; SageMath 10.10; case_budget_s 30.0	run
+2026-12-08 08:39:35	host-2	H_osr	sage_sympy	641	48	0	0	394	0	2	197	25.8924	NaN	sage_algorithm sympy; SageMath 10.10; case_budget_s 30.0	run
+2026-12-07 20:08:34	host-2	H_osr	symbolics	641	83	0	17	442	0	30	69	1.58963	NaN	Nemo 0.57.2; Symbolics 7.50.1; GruntzLimit 1.9.1; case_budget_s 30.0; Groebner 0.10.12; SymbolicUtils 4.56.4; RischIntegrate 1.5.1; Primes 0.5.7	run
+2026-12-08 02:46:34	host-2	H_osr	symj	641	179	11	98	227	0	121	5	45.9615	NaN	SymJOSR 0.1.0; SymJOSR rules (dir = "/tmp/casbench-full-20261206/osr/Integration", commit = nothing); GruntzLimit 1.9.1; case_budget_s 30.0; SymJ 0.1.0; SymJIntegrate 0.1.0-DEV; RischIntegrate 1.6.0	run
+2026-12-07 23:20:03	host-2	H_osr	sympy	641	52	0	0	347	0	0	242	31.3643	NaN	case_budget_s 30.0; SymPyPythonCall 0.5.3; SymPy 1.14.0	run
+2026-12-08 14:26:55	host-2	I_scale	computeengine	14	11	1	0	1	1	0	0	7.69659	NaN	compute-engine 0.210.1; node v26.14.0; case_budget_s 300.0	run
+2026-12-08 14:17:52	host-2	I_scale	giac	14	11	1	0	0	0	2	0	0.460744	NaN	GIAC_jll 2.0.3+0; libgiac_julia_jll 0.5.2+0; case_budget_s 300.0; Giac.jl 0.14.3	run
+2026-12-08 14:27:40	host-2	I_scale	rssn	14	9	0	0	0	5	0	0	0.15507	NaN	librssn 0.3.0 (rssn-0.3.0-linux-x86_64-julia.tar.gz, sha256 3f593e6455d35dda26d411ff1bfa9a0f80321888a142440faeebcbdbfe95088e); case_budget_s 300.0; RSSN 0.3.0	run
+2026-12-08 14:18:33	host-2	I_scale	symbolics	14	10	1	3	0	0	0	0	6.52602	NaN	Nemo 0.57.2; Symbolics 7.50.1; GruntzLimit 1.9.1; case_budget_s 300.0; Groebner 0.10.12; SymbolicUtils 4.56.4; RischIntegrate 1.5.1; Primes 0.5.7	run
+2026-12-08 14:19:52	host-2	I_scale	symengine	14	14	0	0	0	0	0	0	0.794287	NaN	symengine_jll 0.12.0+0; case_budget_s 300.0; SymEngine 0.13.2	run
+2026-12-08 14:20:37	host-2	I_scale	symj	14	13	0	0	1	0	0	0	11.1748	NaN	SymJOSR 0.1.0; SymJOSR rules (dir = "/tmp/casbench-full-20261206/osr/Integration", commit = nothing); GruntzLimit 1.9.1; case_budget_s 300.0; SymJ 0.1.0; SymJIntegrate 0.1.0-DEV; RischIntegrate 1.6.0	run
+2026-12-08 14:22:40	host-2	I_scale	sympy	14	12	0	0	0	0	2	0	13.4412	NaN	case_budget_s 300.0; SymPyPythonCall 0.5.3; SymPy 1.14.0	run
+2026-12-08 14:28:12	host-2	J_rur	giac	4	2	0	2	0	0	0	0	0.0917043	0.0458521	GIAC_jll 2.0.3+0; libgiac_julia_jll 0.5.2+0; case_budget_s 300.0; Giac.jl 0.14.3	run
+2026-12-08 14:27:55	host-2	J_rur	msolve	4	3	0	1	0	0	0	0	0.0283867	0.0070748	AlgebraicSolving 0.13.1; msolve_jll 0.1100.0+0; Nemo 0.58.0; case_budget_s 300.0	run
+2026-12-08 14:28:34	host-2	J_rur	sage_singular	4	2	0	0	2	0	0	0	1.38466	0.692331	sage_algorithm singular; SageMath 10.10; case_budget_s 300.0	run

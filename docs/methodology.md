@@ -291,6 +291,21 @@ Every file is copied unchanged from the run that wrote it and named in
   compressed with xz, with their `SHA256SUMS`. `SOURCES.tsv` gives the
   checksum of each summary and, as `sha256_as_written`, that of its full
   file.
+- the full campaign at faa387a, from 2026-12-06 to 2026-12-09 (run
+  `20261206_host2_full_faa387a`): benches A, A-interfaces, B, C, D, E, F, G
+  (base tier and hard tier), H, I and J for every system, one bench per
+  step after ten quiet minutes, on a quiet host (load 0.4 to 1.5 at each
+  start). RSSN joins benches B, D, F, H and I; SymJ.jl integrates through
+  SymJIntegrate. This run predates pull request 9 (merged 2026-12-07), so
+  the SymJ.jl adapter's Fresnel and polylog names and the classification of
+  declining exceptions as unsolved apply from the next campaign. The five
+  hard-tier files over 50 MB are published here as
+  `G_groebner_hard_<system>_summary.tsv` and their full files as assets of
+  the release
+  [`results-host-2-full-20261206`](https://github.com/casbench/casbench.github.io/releases/tag/results-host-2-full-20261206),
+  compressed with xz, with their `SHA256SUMS`; the other hard-tier files are
+  published in full. Every current file above comes from this run; the
+  earlier runs' files are in the git history.
 
 Known limits of these files: the Symbolics.jl and SymJ.jl adapters have no
 symbolic form for `FresnelC`, `FresnelS` or `polylog` (bench F cases 613 to
@@ -299,8 +314,8 @@ symbolic form for `FresnelC`, `FresnelS` or `polylog` (bench F cases 613 to
 bench F case 444 for Sage/Giac has changed status from run to run. Bench F
 case 137 for Sage/FriCAS is an integral returned unevaluated recorded as
 unverified (its numeric check interrupted, before the fix above); a rerun
-on 2026-12-04 timed out after its warm-up case had, so it stays until the
-next Sage/FriCAS run. On the earlier host `giac-bench`, 18 bench F answers
+on 2026-12-04 timed out after its warm-up case had, and in the full campaign
+of 2026-12-06 it timed out. On the earlier host `giac-bench`, 18 bench F answers
 in special functions (Si, li) to integrals without a closed form were
 taken for unevaluated integrals by the pattern of that time and counted
 unsolved; that host is not remeasured. A NixOS
