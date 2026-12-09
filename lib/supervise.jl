@@ -225,7 +225,11 @@ function supervise(envdir, worker, bench, system, out, timeout, extra)
             if !isempty(p) && time() - last_change > phase_timeout
                 elapsed = time() - last_change     # what the case had consumed when it was stopped (recorded as t_first)
                 why = "timeout"
-                killgroup("TERM")                # SIGTERM to the group; a worker blocked in a C call ignores it
+                # SIGKILL, not SIGTERM: given SIGTERM, a Julia worker still runs while it handles the signal (it prints a
+                # backtrace), and its subprocess, killed at once, makes it record its own row ("no answer", an error)
+                # before it exits, which the timeout record below then yields to (mathilda, bench H case 17, 2026-12-09;
+                # test/supervisor_timeout_race.jl)
+                killgroup("KILL")
                 killed = true
                 break
             end
