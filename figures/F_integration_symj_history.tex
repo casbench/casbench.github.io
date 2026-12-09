@@ -2,17 +2,17 @@
 % host host-2, bench F_integration, system symj (SymJ.jl), 4 runs
 \begin{tikzpicture}
 \begin{axis}[width=0.62\textwidth, height=5.2cm,
-  xlabel={run date}, ylabel={cases}, ymin=0, ymax=639,
+  xlabel={run date}, ylabel={\% of cases}, ymin=0, ymax=100, ytick={0,25,50,75,100},
   xtick={0,3.205,4.782,13.25},
   xticklabels={11-24,11-27,11-28,12-07}, x tick label style={rotate=45, anchor=east},
   tick label style={font=\scriptsize}, xlabel style={font=\scriptsize}, ylabel style={font=\scriptsize},
   grid=major, grid style={gray!30}, stack plots=y, area legend,
   legend style={font=\scriptsize, at={(0.5,1.02)}, anchor=south, legend columns=4}]
-\addplot+[fill=green!35, draw=green!55!black] coordinates {(0,272) (3.205,272) (4.782,272) (13.25,309)};
+\addplot+[fill=green!35, draw=green!55!black] coordinates {(0,42.57) (3.205,42.57) (4.782,42.57) (13.25,48.36)};
 \addlegendentry{verified}
-\addplot+[fill=red!35, draw=red!60!black] coordinates {(0,80) (3.205,80) (4.782,83) (13.25,179)};
+\addplot+[fill=red!35, draw=red!60!black] coordinates {(0,12.52) (3.205,12.52) (4.782,12.99) (13.25,28.01)};
 \addlegendentry{wrong, unverified}
-\addplot+[fill=orange!45, draw=orange!80!black] coordinates {(0,287) (3.205,287) (4.782,284) (13.25,151)};
+\addplot+[fill=orange!45, draw=orange!80!black] coordinates {(0,44.91) (3.205,44.91) (4.782,44.44) (13.25,23.63)};
 \addlegendentry{unsolved, timeout, error}
 \addplot+[fill=gray!30, draw=gray!60!black] coordinates {(0,0) (3.205,0) (4.782,0) (13.25,0)};
 \addlegendentry{unavailable}

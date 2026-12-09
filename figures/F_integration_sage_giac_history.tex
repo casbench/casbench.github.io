@@ -2,17 +2,17 @@
 % host host-2, bench F_integration, system sage_giac (Sage/Giac), 4 runs
 \begin{tikzpicture}
 \begin{axis}[width=0.62\textwidth, height=5.2cm,
-  xlabel={run date}, ylabel={cases}, ymin=0, ymax=639,
+  xlabel={run date}, ylabel={\% of cases}, ymin=0, ymax=100, ytick={0,25,50,75,100},
   xtick={0,1.331,1.908,12},
   xticklabels={11-25,11-26,11-27,12-07}, x tick label style={rotate=45, anchor=east},
   tick label style={font=\scriptsize}, xlabel style={font=\scriptsize}, ylabel style={font=\scriptsize},
   grid=major, grid style={gray!30}, stack plots=y, area legend,
   legend style={font=\scriptsize, at={(0.5,1.02)}, anchor=south, legend columns=4}]
-\addplot+[fill=green!35, draw=green!55!black] coordinates {(0,202) (1.331,200) (1.908,200) (12,199)};
+\addplot+[fill=green!35, draw=green!55!black] coordinates {(0,31.61) (1.331,31.3) (1.908,31.3) (12,31.14)};
 \addlegendentry{verified}
-\addplot+[fill=red!35, draw=red!60!black] coordinates {(0,187) (1.331,112) (1.908,112) (12,113)};
+\addplot+[fill=red!35, draw=red!60!black] coordinates {(0,29.26) (1.331,17.53) (1.908,17.53) (12,17.68)};
 \addlegendentry{wrong, unverified}
-\addplot+[fill=orange!45, draw=orange!80!black] coordinates {(0,250) (1.331,327) (1.908,327) (12,327)};
+\addplot+[fill=orange!45, draw=orange!80!black] coordinates {(0,39.12) (1.331,51.17) (1.908,51.17) (12,51.17)};
 \addlegendentry{unsolved, timeout, error}
 \addplot+[fill=gray!30, draw=gray!60!black] coordinates {(0,0) (1.331,0) (1.908,0) (12,0)};
 \addlegendentry{unavailable}

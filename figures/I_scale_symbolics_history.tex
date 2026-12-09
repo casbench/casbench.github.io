@@ -2,15 +2,15 @@
 % host host-2, bench I_scale, system symbolics (Symbolics.jl), 2 runs
 \begin{tikzpicture}
 \begin{axis}[width=0.62\textwidth, height=5.2cm,
-  xlabel={run date}, ylabel={cases}, ymin=0, ymax=14,
+  xlabel={run date}, ylabel={\% of cases}, ymin=0, ymax=100, ytick={0,25,50,75,100},
   xtick={0,10.25},
   xticklabels={11-28,12-08}, x tick label style={rotate=45, anchor=east},
   tick label style={font=\scriptsize}, xlabel style={font=\scriptsize}, ylabel style={font=\scriptsize},
   grid=major, grid style={gray!30}, stack plots=y, area legend,
   legend style={font=\scriptsize, at={(0.5,1.02)}, anchor=south, legend columns=4}]
-\addplot+[fill=green!35, draw=green!55!black] coordinates {(0,10) (10.25,10)};
+\addplot+[fill=green!35, draw=green!55!black] coordinates {(0,71.43) (10.25,71.43)};
 \addlegendentry{verified}
-\addplot+[fill=red!35, draw=red!60!black] coordinates {(0,4) (10.25,4)};
+\addplot+[fill=red!35, draw=red!60!black] coordinates {(0,28.57) (10.25,28.57)};
 \addlegendentry{wrong, unverified}
 \addplot+[fill=orange!45, draw=orange!80!black] coordinates {(0,0) (10.25,0)};
 \addlegendentry{unsolved, timeout, error}

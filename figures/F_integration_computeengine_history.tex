@@ -2,17 +2,17 @@
 % host host-2, bench F_integration, system computeengine (Compute Engine), 5 runs
 \begin{tikzpicture}
 \begin{axis}[width=0.62\textwidth, height=5.2cm,
-  xlabel={run date}, ylabel={cases}, ymin=0, ymax=639,
+  xlabel={run date}, ylabel={\% of cases}, ymin=0, ymax=100, ytick={0,25,50,75,100},
   xtick={0,3.229,9.513,10.73,13.33},
   xticklabels={11-24,11-27,12-03,12-05,12-07}, x tick label style={rotate=45, anchor=east},
   tick label style={font=\scriptsize}, xlabel style={font=\scriptsize}, ylabel style={font=\scriptsize},
   grid=major, grid style={gray!30}, stack plots=y, area legend,
   legend style={font=\scriptsize, at={(0.5,1.02)}, anchor=south, legend columns=4}]
-\addplot+[fill=green!35, draw=green!55!black] coordinates {(0,25) (3.229,25) (9.513,303) (10.73,303) (13.33,303)};
+\addplot+[fill=green!35, draw=green!55!black] coordinates {(0,3.912) (3.229,3.912) (9.513,47.42) (10.73,47.42) (13.33,47.42)};
 \addlegendentry{verified}
-\addplot+[fill=red!35, draw=red!60!black] coordinates {(0,61) (3.229,61) (9.513,115) (10.73,70) (13.33,70)};
+\addplot+[fill=red!35, draw=red!60!black] coordinates {(0,9.546) (3.229,9.546) (9.513,18) (10.73,10.95) (13.33,10.95)};
 \addlegendentry{wrong, unverified}
-\addplot+[fill=orange!45, draw=orange!80!black] coordinates {(0,553) (3.229,553) (9.513,221) (10.73,266) (13.33,266)};
+\addplot+[fill=orange!45, draw=orange!80!black] coordinates {(0,86.54) (3.229,86.54) (9.513,34.59) (10.73,41.63) (13.33,41.63)};
 \addlegendentry{unsolved, timeout, error}
 \addplot+[fill=gray!30, draw=gray!60!black] coordinates {(0,0) (3.229,0) (9.513,0) (10.73,0) (13.33,0)};
 \addlegendentry{unavailable}

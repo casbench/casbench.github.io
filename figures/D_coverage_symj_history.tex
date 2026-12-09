@@ -2,19 +2,19 @@
 % host host-2, bench D_coverage, system symj (SymJ.jl), 2 runs
 \begin{tikzpicture}
 \begin{axis}[width=0.62\textwidth, height=5.2cm,
-  xlabel={run date}, ylabel={cases}, ymin=0, ymax=23,
+  xlabel={run date}, ylabel={\% of cases}, ymin=0, ymax=100, ytick={0,25,50,75,100},
   xtick={0,8.665},
   xticklabels={11-28,12-06}, x tick label style={rotate=45, anchor=east},
   tick label style={font=\scriptsize}, xlabel style={font=\scriptsize}, ylabel style={font=\scriptsize},
   grid=major, grid style={gray!30}, stack plots=y, area legend,
   legend style={font=\scriptsize, at={(0.5,1.02)}, anchor=south, legend columns=4}]
-\addplot+[fill=green!35, draw=green!55!black] coordinates {(0,14) (8.665,14)};
+\addplot+[fill=green!35, draw=green!55!black] coordinates {(0,60.87) (8.665,60.87)};
 \addlegendentry{verified}
 \addplot+[fill=red!35, draw=red!60!black] coordinates {(0,0) (8.665,0)};
 \addlegendentry{wrong, unverified}
 \addplot+[fill=orange!45, draw=orange!80!black] coordinates {(0,0) (8.665,0)};
 \addlegendentry{unsolved, timeout, error}
-\addplot+[fill=gray!30, draw=gray!60!black] coordinates {(0,9) (8.665,9)};
+\addplot+[fill=gray!30, draw=gray!60!black] coordinates {(0,39.13) (8.665,39.13)};
 \addlegendentry{unavailable}
 \end{axis}
 \end{tikzpicture}

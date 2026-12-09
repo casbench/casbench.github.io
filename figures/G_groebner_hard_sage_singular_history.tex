@@ -2,7 +2,7 @@
 % host host-2, bench G_groebner, system hard_sage_singular (hard tier, Sage/Singular), 2 runs
 \begin{tikzpicture}
 \begin{axis}[width=0.62\textwidth, height=5.2cm,
-  xlabel={run date}, ylabel={cases}, ymin=0, ymax=5,
+  xlabel={run date}, ylabel={\% of cases}, ymin=0, ymax=100, ytick={0,25,50,75,100},
   xtick={0,9.124},
   xticklabels={11-29,12-08}, x tick label style={rotate=45, anchor=east},
   tick label style={font=\scriptsize}, xlabel style={font=\scriptsize}, ylabel style={font=\scriptsize},
@@ -12,7 +12,7 @@
 \addlegendentry{verified}
 \addplot+[fill=red!35, draw=red!60!black] coordinates {(0,0) (9.124,0)};
 \addlegendentry{wrong, unverified}
-\addplot+[fill=orange!45, draw=orange!80!black] coordinates {(0,5) (9.124,5)};
+\addplot+[fill=orange!45, draw=orange!80!black] coordinates {(0,100) (9.124,100)};
 \addlegendentry{unsolved, timeout, error}
 \addplot+[fill=gray!30, draw=gray!60!black] coordinates {(0,0) (9.124,0)};
 \addlegendentry{unavailable}

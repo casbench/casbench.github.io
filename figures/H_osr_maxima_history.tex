@@ -2,17 +2,17 @@
 % host host-2, bench H_osr, system maxima (Maxima), 4 runs
 \begin{tikzpicture}
 \begin{axis}[width=0.62\textwidth, height=5.2cm,
-  xlabel={run date}, ylabel={cases}, ymin=0, ymax=641,
+  xlabel={run date}, ylabel={\% of cases}, ymin=0, ymax=100, ytick={0,25,50,75,100},
   xtick={0,2.104,3.228,13.49},
   xticklabels={11-24,11-26,11-27,12-08}, x tick label style={rotate=45, anchor=east},
   tick label style={font=\scriptsize}, xlabel style={font=\scriptsize}, ylabel style={font=\scriptsize},
   grid=major, grid style={gray!30}, stack plots=y, area legend,
   legend style={font=\scriptsize, at={(0.5,1.02)}, anchor=south, legend columns=4}]
-\addplot+[fill=green!35, draw=green!55!black] coordinates {(0,60) (2.104,60) (3.228,60) (13.49,62)};
+\addplot+[fill=green!35, draw=green!55!black] coordinates {(0,9.36) (2.104,9.36) (3.228,9.36) (13.49,9.672)};
 \addlegendentry{verified}
-\addplot+[fill=red!35, draw=red!60!black] coordinates {(0,52) (2.104,52) (3.228,52) (13.49,53)};
+\addplot+[fill=red!35, draw=red!60!black] coordinates {(0,8.112) (2.104,8.112) (3.228,8.112) (13.49,8.268)};
 \addlegendentry{wrong, unverified}
-\addplot+[fill=orange!45, draw=orange!80!black] coordinates {(0,529) (2.104,529) (3.228,529) (13.49,526)};
+\addplot+[fill=orange!45, draw=orange!80!black] coordinates {(0,82.53) (2.104,82.53) (3.228,82.53) (13.49,82.06)};
 \addlegendentry{unsolved, timeout, error}
 \addplot+[fill=gray!30, draw=gray!60!black] coordinates {(0,0) (2.104,0) (3.228,0) (13.49,0)};
 \addlegendentry{unavailable}
