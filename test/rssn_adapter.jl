@@ -16,7 +16,15 @@ x, y = VAR[:x], VAR[:y]
     @test isapprox(EVAL(OPS[:limit]((1 + 1 / x)^x, x, Inf), Dict{Symbol,Float64}()), exp(1))   # E is Euler's number
     @test isapprox(EVAL(INTEGRATE_TEXT("sin(x)/x", "x"), Dict(:x => 0.5)), 0.49310741804306674)   # si, by RSSN
     @test isapprox(EVAL(OPS[:integrate](x^2, x), Dict(:x => 0.5 + 0.25im)), (0.5 + 0.25im)^3 / 3)  # complex, in Julia
-    @test UNSOLVED(:integrate_text, INTEGRATE_TEXT("sqrt(x^3+1)/x", "x"))      # returned as integral(...)
+    @test !UNSOLVED(:integrate_text, INTEGRATE_TEXT("sqrt(x^3+1)/x", "x"))
+    @test UNSOLVED(:integrate_text, INTEGRATE_TEXT("1/log(sin(x))", "x"))      # returned as integral(...)
     @test !UNSOLVED(:integrate_text, INTEGRATE_TEXT("x^2", "x"))
     @test INTEGRATE_TEXT("1/(e+f*x)", "x").text == "ln(f*x + e)/f"              # e is a parameter, not Euler's number
+    @test isapprox(EVAL(OPS[:gcd]((x^2 - 1)*(x + 2), (x + 1)*(x + 2)^2), Dict(:x => 2.5)), 15.75)
+    @test OPS[:cfactor](x^2 + 1).text == "(x + I)*(x - I)"
+    @test OPS[:assume_simplify](sqrt(x^2), x).text == "x"
+    @test OPS[:desolve_ivp]("y'", yy -> -2 * yy, "y", VAR[:t], 1).text == "exp(-2*t)"
+    @test isapprox(EVAL(OPS[:subs_text]("x^2 + a*x + 1", ["a" => "2*sin(b)"]), Dict(:x => 1.5, :b => 0.7)), 1.5^2 + 2*sin(0.7)*1.5 + 1)
+    cg = OPS[:codegen_text]("x^2 + y", ["x", "y"], [[2.0, 3.0], [3.0, 4.0]])
+    @test cg.values ≈ [7.0, 13.0]
 end

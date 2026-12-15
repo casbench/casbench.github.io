@@ -30,3 +30,5 @@ John Verzani		SymPyPythonCall.jl	compared system	author and maintainer	the Julia
 John Verzani		SymEngine.jl	compared system	contributor	the Julia wrapper, not the SymEngine library
 John Verzani		OpenSymbolicRules	source of bench H	other	reported rule coverage gaps (OpenSymbolicRules/Integration issue 10, 2026-12); no other relation
 John Verzani		an AI assistant	AI assistance	used to classify the errors of a private bench F and H run of SymJ.jl, to write the change of issue 8 (the worker's declined exceptions, the SymJ.jl adapter's Fresnel and polylog names) and its tests, and to run those tests	reviewed by the contributor before submission; the tests were run locally against envs/symj, not on the measuring machine
+Xinyu Yang	0009-0007-2600-0948	RSSN	compared system	author and maintainer	author of rssn and its Julia bindings
+Xinyu Yang	0009-0007-2600-0948	an AI assistant	AI assistance	used to update the RSSN adapter, environment, tests, and docs for v0.3.1, and to run local verification checks	all changes were reviewed by the contributor; the local runs only verify adapter behaviour and are not published benchmark results

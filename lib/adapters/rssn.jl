@@ -1,16 +1,14 @@
 # RSSN adapter: the Rust computer algebra system rssn through its Julia bindings (bindings/julia of
-# https://github.com/Apich-Organization/rssn, release v0.3.0, Apache-2.0). Every request is a term of RSSN's own
-# syntax, reduced by `compute`; an answer is RSSN's printed result, evaluated numerically for the checks by the
-# system-neutral evaluator of lib/mapleish.jl (its printed syntax, ^ and ln, is read there as Maple-like text).
+# https://github.com/Apich-Organization/rssn, release v0.3.1, Apache-2.0). Every request is a term of RSSN's own
+# syntax, reduced by `compute`; an answer is RSSN's printed result, evaluated numerically for the checks by RSSN's
+# `eval_term` (real and complex) or, when RSSN cannot evaluate, by the system-neutral evaluator of lib/mapleish.jl.
 #
-# The shared library is the release asset of v0.3.0, checked against its SHA-256 and kept in the depot: the binding's
-# Artifacts.toml is empty at the tag v0.3.0 (it is filled on the main branch later), so the binding at the tag cannot
-# fetch it itself.
+# The shared library is the release asset of v0.3.1, checked against its SHA-256 and kept in the depot.
 import Downloads, SHA
 
-const RSSN_RELEASE = "0.3.0"
-const RSSN_TARBALL = "https://github.com/Apich-Organization/rssn/releases/download/v0.3.0/rssn-0.3.0-linux-x86_64-julia.tar.gz"
-const RSSN_SHA256 = "3f593e6455d35dda26d411ff1bfa9a0f80321888a142440faeebcbdbfe95088e"
+const RSSN_RELEASE = "0.3.1"
+const RSSN_TARBALL = "https://github.com/Apich-Organization/rssn/releases/download/v0.3.1/rssn-0.3.1-linux-x86_64-julia.tar.gz"
+const RSSN_SHA256 = "c0f2d0d35a965b3cba98e4cdb5ab4692a760459da562cf2926ca34a10d0f7bd9"
 function rssn_library()
     haskey(ENV, "RSSN_LIB") && return ENV["RSSN_LIB"]
     dir = joinpath(first(DEPOT_PATH), "casbench", "rssn-$RSSN_RELEASE")
@@ -122,6 +120,27 @@ GROEBNER(F, vars) = [RAnswer(s) for s in list_items(call("groebner", RX("list(" 
                                                           RX("list(" * join((v.s for v in vars), ", ") * ")")).text)]
 SERIES(f, x, n) = call("taylor", f, x, 0, n)          # through x^n, as the other adapters (bench D checks order 6)
 SIMPLIFY(f) = (log_input!("simplify(" * f.s * ")"); RAnswer(simplify(SESSION, f.s).text))
+function DESOLVE_IVP(eq_lhs, eq_rhs, yname, t, y0)
+    rhs = eq_rhs(RX(yname * "(" * t.s * ")"))
+    out = call("dsolve", RX("diff(" * yname * "(" * t.s * "), " * t.s * ") = " * rhs.s),
+               RX(yname * "(" * t.s * ")"), RX("list(" * yname * "(0) = " * string(y0) * ")"))
+    s = strip(out.text)
+    m = match(r"^[^=]+=\s*(.+)$", s)
+    m === nothing ? out : RAnswer(strip(m[1]))
+end
+function GCD(p, q)
+    m = match(r"\b([a-zA-Z])\b", p.s * " " * q.s)
+    var = m === nothing ? RX("x") : RX(m[1])
+    call("pgcd", p, q, var)
+end
+function ASSUME_SIMPLIFY(f, x)
+    log_input!("assuming(" * x.s * " > 0) " * f.s)
+    assuming() do ctx
+        assume_comparison!(ctx, x.s, ">", 0)
+        cfg = with_context!(Config(), ctx)
+        RAnswer(compute(parse_term(SESSION, f.s), cfg).text)
+    end
+end
 
 # ---- text operations (benches F, H, I: Maple-like text) -------------------------------------------------------------
 tr(s) = Mapleish.translate(s, :rssn)
@@ -129,9 +148,38 @@ INTEGRATE_TEXT(integrand::String, var::String, params = nothing) = call("integra
 EXPAND_TEXT(s) = call("expand", RX(tr(s)))
 EXPAND_DIFF_TEXT(s, v) = call("diff", RX("expand(" * tr(s) * ")"), RX(v))
 SERIES_TEXT(s, v, x0, nn) = call("taylor", RX(tr(s)), RX(v), x0, nn)
+function SUBS_TEXT(s, rules)
+    src = tr(s); log_input!("substitute(" * src * ")")
+    t = parse_term(SESSION, src)
+    froms = UInt32[parse_term(SESSION, tr(string(l))).handle for (l, _) in rules]
+    tos = UInt32[parse_term(SESSION, tr(string(r))).handle for (_, r) in rules]
+    h = GC.@preserve froms tos begin
+        ccall(RSSN._sym(:rssn_term_substitute), UInt32,
+              (Ptr{Cvoid}, UInt32, Ptr{UInt32}, Ptr{UInt32}, Csize_t),
+              SESSION.ptr, t.handle, pointer(froms), pointer(tos), length(froms))
+    end
+    h == 0 && error(last_error())
+    RAnswer(RSSN.text(Term(SESSION, h)))
+end
 function EVAL_TEXT(s, pt)
     t = parse_term(SESSION, tr(s)); log_input!(tr(s))
     eval_term(t, Dict(string(k) => Float64(v) for (k, v) in pt))
+end
+struct CodegenAnswer
+    values::Vector{Float64}
+    elapsed::Float64
+    text::String
+end
+Base.string(c::CodegenAnswer) = c.text
+function CODEGEN_TEXT(s, vars, points)
+    src = tr(s); log_input!("compile_term(" * src * ")")
+    ct = compile_term(parse_term(SESSION, src), String[string(v) for v in vars])
+    n = length(points)
+    cols = [Float64[Float64(p[j]) for p in points] for j in eachindex(vars)]
+    vals = Vector{Float64}(undef, n)
+    t0 = time_ns()
+    eval_batch!(vals, ct, cols)
+    CodegenAnswer(vals, (time_ns() - t0) / 1e9, "compile_term: $n calls")
 end
 
 const OPS = Dict{Symbol,Any}(
@@ -140,28 +188,34 @@ const OPS = Dict{Symbol,Any}(
     :laplace => (f, t, s) -> call("laplace", f, t, s), :ilaplace => (F, s, t) -> call("inverse_laplace", F, s, t),
     :ztrans => (f, n, z) -> call("ztransform", f, n, z), :partfrac => (f, x) -> call("apart", f, x),
     :limit => (f, x, a) -> call("limit", f, x, a), :series => SERIES, :sum => (f, k, a, b) -> call("sum", f, k, a, b),
-    :gcd => (p, q) -> call("gcd", p, q), :resultant => (p, q, x) -> call("resultant", p, q, x),
+    :gcd => GCD, :resultant => (p, q, x) -> call("resultant", p, q, x),
     :discriminant => (p, x) -> call("discriminant", p, x), :groebner => GROEBNER, :det => DET, :eigenvals => EIGENVALS,
     :ifactor => n -> [parse(BigInt, l[1]) => parse(Int, l[2]) for l in (list_items(i) for i in list_items(call("factorint", n).text))],
-    # RSSN has no trigonometric simplifier of its own: its simplify reduces trigonometric identities (bench B)
-    :trigsimp => SIMPLIFY,
-    :desolve_ivp => missing, :assume_simplify => missing, :cfactor => missing,
+    :trigsimp => f -> call("trigsimp", f),
+    :desolve_ivp => DESOLVE_IVP, :assume_simplify => ASSUME_SIMPLIFY, :cfactor => f -> call("cfactor", f),
     :integrate_text => INTEGRATE_TEXT,
     :expand_text => EXPAND_TEXT, :expand_diff_text => EXPAND_DIFF_TEXT, :series_text => SERIES_TEXT,
-    :eval_text => EVAL_TEXT, :subs_text => missing, :codegen_text => missing,
+    :eval_text => EVAL_TEXT, :subs_text => SUBS_TEXT, :codegen_text => CODEGEN_TEXT,
 )
 
-# the numeric value of an answer: at a real point, RSSN's own evaluation of its term (eval_term); at a complex point,
-# or when RSSN cannot evaluate, its printed text read as Maple-like text and evaluated in plain Julia
+# the numeric value of an answer: at real or complex points, RSSN's own evaluation of its term (eval_term);
+# when RSSN cannot evaluate, its printed text read as Maple-like text and evaluated in plain Julia
 const TERMS = Dict{String,Any}()
 const EVALUATORS = Dict{Tuple{String,Vector{Symbol}},Any}()
 function rssn_value(text, vals)
-    all(v -> v isa Real, values(vals)) || return nothing
     t = get!(TERMS, text) do
         try parse_term(SESSION, text) catch; nothing end
     end
     t === nothing && return nothing
-    v = try eval_term(t, Dict(string(k) => Float64(v) for (k, v) in vals)) catch; nothing end
+    v = try
+        if all(x -> x isa Real, values(vals))
+            eval_term(t, Dict(string(k) => Float64(x) for (k, x) in vals))
+        else
+            eval_term(t, Dict(string(k) => ComplexF64(x) for (k, x) in vals))
+        end
+    catch
+        nothing
+    end
     v isa Number && isfinite(abs(v)) ? v : nothing
 end
 function EVAL(ex, vals)

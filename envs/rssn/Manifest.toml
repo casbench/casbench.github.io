@@ -2,7 +2,7 @@
 
 julia_version = "1.13.4"
 manifest_format = "2.1"
-project_hash = "4dede38f24275f00c134185340c823798e266606"
+project_hash = "da0801911683f5722381c2fd1ebbf13464132cb7"
 
 [[deps.ArgTools]]
 uuid = "0dad84c5-d112-42e6-8d28-ef12dabb789f"
@@ -135,12 +135,12 @@ version = "1.11.0"
 
 [[deps.RSSN]]
 deps = ["Artifacts", "Libdl"]
-git-tree-sha1 = "616452ea18827815f842f755268d2892a1da22a2"
-repo-rev = "v0.3.0"
+git-tree-sha1 = "08c51dbdfc0647f3bf0c6e04da4292a579629163"
+repo-rev = "v0.3.1"
 repo-subdir = "bindings/julia"
 repo-url = "https://github.com/Apich-Organization/rssn"
 uuid = "6f2a1c3e-8b47-4c1a-9f3d-2b7e5c9a4d10"
-version = "0.3.0"
+version = "0.3.1"
 
 [[deps.SHA]]
 uuid = "ea8e919c-243c-51af-8825-aaa63cd721ce"
