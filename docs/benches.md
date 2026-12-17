@@ -237,7 +237,15 @@ adapter wires RSSN's `pgcd`, `cfactor`, `dsolve`, `trigsimp`, `assuming`/`with_c
 `compile_term`/`eval_batch!`. mathilda (a Mathematica-like kernel in C99, release v0.7029, `lib/adapters/mathilda.jl`; suggested in issue 16) joins
 benches B, D, F, H and I: one process per call (`Mathilda -file`), the Maple-like text printed in Mathematica syntax
 (the upper-case parameters renamed, since C, D, E, I and N are built-in symbols), the answer and its values at the
-check points computed by mathilda itself. It has no code generation in this adapter (bench I). The case
+check points computed by mathilda itself. It has no code generation in this adapter (bench I).
+Ferratica (a computer algebra system in Go built around the Risch algorithm, release v0.1.1, under the PolyForm
+Noncommercial licence, `lib/adapters/ferratica.jl`)
+joins benches B, D, F, G, H and I: one process per call (`ferratica integrate`, `expand`, `factor`, ...), each
+printing a JSON object with a status, the answer and the time of the operation; the values of an answer are the
+program's own (`ferratica evalf`, 256-bit complex arithmetic). A proof that an integral is not elementary is
+recorded as *unsolved* with the verdict next to the input. Its compiled function (bench I) is bytecode run on a stack of float64 values
+(`ferratica compile`), not machine code; an expression too long for one argument of a command line is
+passed in a file. The case
 pages show the individual
 inputs, outputs and checks, including links to the measured data.
 

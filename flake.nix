@@ -60,6 +60,24 @@
           addAutoPatchelfSearchPath $out/lib
         '';
       };
+      # Ferratica (https://github.com/townhill/Ferratica, PolyForm-Noncommercial-1.0.0), a computer algebra system in Go
+      # built around the Risch algorithm: the Linux build of a release, pinned by its hash. The binary is statically
+      # linked, so it is installed as it is.
+      ferraticaVersion = "0.1.1";
+      ferratica = pkgs.stdenv.mkDerivation {
+        pname = "ferratica";
+        version = ferraticaVersion;
+        src = pkgs.fetchurl {
+          url = "https://github.com/townhill/Ferratica/releases/download/v${ferraticaVersion}/ferratica_linux_amd64.tar.gz";
+          hash = "sha256-/QeWy/x4LS/H2WJS0QAjovDQzRuIMqZx8JAF82WSE2k=";
+        };
+        dontStrip = true;
+        dontPatchELF = true;
+        installPhase = ''
+          install -Dm755 ferratica $out/bin/ferratica
+          install -Dm644 LICENSE $out/share/licenses/ferratica/LICENSE
+        '';
+      };
       # Published Linux x86-64 Python wheel, GPL-3.0-only. The hash fixes both
       # the engine and its Python interface for the benchmark environment.
       grobx = pkgs.python3Packages.buildPythonPackage {
@@ -113,7 +131,7 @@
         fi
         exec ${sageFhs}/bin/casbench-pixi run --locked --manifest-path "$d/envs/sage/pixi.toml" maxima "$@"
       '';
-      runtimeInputs = [ julia python pkgs.git pkgs.util-linux pkgs.coreutils maxima pkgs.fricas sage pkgs.giac pkgs.macaulay2 pkgs.nodejs_26 mathilda ];
+      runtimeInputs = [ julia python pkgs.git pkgs.util-linux pkgs.coreutils maxima pkgs.fricas sage pkgs.giac pkgs.macaulay2 pkgs.nodejs_26 mathilda ferratica ];
       envHook = ''
         export JULIA_PYTHONCALL_EXE=${python}/bin/python3
         export JULIA_CONDAPKG_BACKEND=Null
