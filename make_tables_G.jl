@@ -12,8 +12,11 @@ hard_file(s) = (f = joinpath(RESULTS, "G_groebner_hard_$(s).tsv"); isfile(f) ? f
 if isfile(joinpath(RESULTS, "G_groebner_grobx.tsv")) || isfile(hard_file("grobx"))
     push!(G_SYSTEMS, "grobx")
 end
+if isfile(joinpath(RESULTS, "G_groebner_ferratica.tsv")) || isfile(hard_file("ferratica"))
+    push!(G_SYSTEMS, "ferratica")
+end
 const G_LABEL = Dict("giac" => "Giac.jl", "groebner" => "Groebner.jl", "msolve" => "msolve", "sympy" => "SymPy",
-                     "sage_singular" => "Sage/Singular", "sage_giac" => "Sage/Giac", "macaulay2" => "Macaulay2", "grobx" => "GrobX")
+                     "sage_singular" => "Sage/Singular", "sage_giac" => "Sage/Giac", "macaulay2" => "Macaulay2", "grobx" => "GrobX", "ferratica" => "Ferratica")
 
 function make_G()
     data = Dict(s => vcat(read_records(joinpath(RESULTS, "G_groebner_$(s).tsv")),

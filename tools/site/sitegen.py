@@ -98,7 +98,7 @@ SYSTEM_LABELS = {"giac": "Giac.jl", "symbolics": "Symbolics.jl", "sympy": "SymPy
                  "msolve": "msolve (AlgebraicSolving.jl)", "maxima": "Maxima", "fricas": "FriCAS",
                  "sage_giac": "Sage/Giac", "sage_maxima": "Sage/Maxima", "sage_fricas": "Sage/FriCAS", "sage_sympy": "Sage/SymPy",
                  "sage_singular": "Sage/Singular", "macaulay2": "Macaulay2", "grobx": "GrobX", "symengine": "SymEngine.jl", "computeengine": "Compute Engine",
-                 "rssn": "RSSN", "mathilda": "mathilda"}
+                 "rssn": "RSSN", "mathilda": "mathilda", "ferratica": "Ferratica"}
 
 
 def package(label):
@@ -272,7 +272,7 @@ TIMEOUTS = {"A_interfaces": ("BENCH_TIMEOUT_A_INTERFACES", 120), "B_cas": ("BENC
             "F_integration": ("BENCH_TIMEOUT_F", 30), "G_groebner": ("BENCH_TIMEOUT_G", 300), "H_osr": ("BENCH_TIMEOUT_H", 30),
             "I_scale": ("BENCH_TIMEOUT_I", 300), "J_rur": ("BENCH_TIMEOUT_G", 300)}
 SUBPROCESS_SYSTEMS = {"maxima", "fricas", "sage_giac", "sage_maxima", "sage_fricas", "sage_sympy", "sage_singular",
-                      "macaulay2", "grobx", "computeengine", "mathilda"}
+                      "macaulay2", "grobx", "computeengine", "mathilda", "ferratica"}
 SYSTEM_KEYS = {v: k for k, v in SYSTEM_LABELS.items()}
 
 
@@ -756,7 +756,7 @@ class Site:
         self.run_starts = {}
         # the versions each run recorded: (host, bench, system, run) and, for rows without a run id, the last
         # block of (host, bench, system); a block without a system (the first runs) is (host, bench, None)
-        self.run_versions, self.last_versions, self.run_blocks = {}, {}, {}
+        self.run_versions, self.last_versions, self.run_ferraticaocks = {}, {}, {}
         for host, blocks in self.machines.items():
             for date, data in blocks:
                 if data.get("bench"):
@@ -764,7 +764,7 @@ class Site:
                     text = machine_versions(data)
                     if data.get("run_id") and system:
                         self.run_versions[(host, data["bench"], system, data["run_id"])] = text
-                        self.run_blocks[(host, data["bench"], system, data["run_id"])] = data
+                        self.run_ferraticaocks[(host, data["bench"], system, data["run_id"])] = data
                     self.last_versions[(host, data["bench"], system)] = text
         self.environments = {h: self.read_environment(self.root / "results" / h / "environment.txt") for h in self.machines}
         for host, blocks in self.machines.items():
@@ -832,7 +832,7 @@ class Site:
         submodules, the versions, the time limit and the command that reruns the case."""
         host = self.reference
         out = "#### Run\n\n"
-        block = self.run_blocks.get((host, key, system, row.get("run", "")))
+        block = self.run_ferraticaocks.get((host, key, system, row.get("run", "")))
         if not row.get("run"):
             out += ("No run id was recorded for this result (files written before 2026-11-20); the versions below are the "
                     "last recorded for this bench and system on this host.\n\n")
