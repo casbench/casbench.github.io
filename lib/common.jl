@@ -11,7 +11,7 @@ using Dates
 using Printf
 
 export Record, HEADER, append_record, read_records, write_machine_info, INPUT_LOG, log_input!, pending_record,
-       SECOND_PARAMS, point_key, point_value, integration_points,
+       SECOND_PARAMS, GENERAL_PARAMS, point_key, point_value, integration_points,
        time_call, truncate_str, clean, numeq, POINTS, POINTS_POS,
        run_id, host_slug, results_dir, git_info, loadavg, calibrate, with_verification,
        ANSWER_CALLBACK, TIME_CALL_START, notify_answer, declined_error
@@ -25,13 +25,15 @@ const ROOT = normpath(joinpath(@__DIR__, ".."))
 # status vocabulary (one of these strings in the `status` column):
 #   verified     historical check passed, or an exact or symbolic check passed
 #   verified_numeric  a numeric check passed
+#   verified_nonelementary  the system states that there is no elementary antiderivative, and that is right
+#                (benches F and H, lib/nonelementary.jl)
 #   wrong        the system returned an answer and the check failed
 #   unverified   an answer was returned but could not be evaluated numerically
 #   unsolved     the system returned the problem unevaluated / incomplete
 #   unavailable  the operation does not exist in this system
 #   error        the call raised an exception (message in `note`)
 #   timeout      the case exceeded the per-case time limit (killed by supervise.jl)
-const STATUSES = ("verified", "verified_numeric", "wrong", "unverified", "unsolved", "unavailable", "error", "timeout")
+const STATUSES = ("verified", "verified_numeric", "verified_nonelementary", "wrong", "unverified", "unsolved", "unavailable", "error", "timeout")
 
 struct Record
     bench::String
@@ -87,6 +89,8 @@ const ANSWER_CALLBACK = Ref{Any}(nothing)
 # an answer inside their system (Compute Engine, Maxima, FriCAS, Sage) compute its values at the points of both sets,
 # keyed by the point and the parameter values (point_key), and look them up with point_value.
 const SECOND_PARAMS = Ref{Any}(nothing)
+# a set without negative integer exponents, for an answer that has no value at the first set (bench H, check_general_set)
+const GENERAL_PARAMS = Ref{Any}(nothing)
 point_key(x, params) = (ComplexF64(x), Tuple(sort!([(string(k), Float64(real(v))) for (k, v) in params if k !== :x]; by = first)))
 # the value of an answer at a check point `vals` (x and every parameter): by point and parameters; a table keyed by x
 # alone (bench I, one point) is read by x
@@ -104,6 +108,8 @@ function integration_points(params, fpoints, complex_enabled::Bool, zc; h = 1e-5
                                       (ComplexF64(zc - im * h), params), (ComplexF64(zc + im * h), params)])
     p2 = SECOND_PARAMS[]
     p2 === nothing || append!(pts, [(ComplexF64(x0 + s * h), p2) for x0 in fpoints for s in (-1, 0, 1)])
+    p3 = GENERAL_PARAMS[]
+    p3 === nothing || append!(pts, [(ComplexF64(x0 + s * h), p3) for x0 in fpoints for s in (-1, 0, 1)])
     pts
 end
 const TIME_CALL_START = Ref{UInt64}(0)

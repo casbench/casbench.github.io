@@ -24,7 +24,7 @@ fmt_time(t) = !isfinite(t) ? "--" :
     t < 1 ? @sprintf("%.1f\\,ms", t * 1e3) : @sprintf("%.2f\\,s", t)
 fmt_us(t) = isfinite(t) ? @sprintf("%.1f", t * 1e6) : "--"
 
-const STATUS_MARK = Dict("verified" => "\\ok", "verified_numeric" => "\\ok", "wrong" => "\\wrong", "unverified" => "\\unv",
+const STATUS_MARK = Dict("verified" => "\\ok", "verified_numeric" => "\\ok", "verified_nonelementary" => "\\ok", "wrong" => "\\wrong", "unverified" => "\\unv",
                          "unsolved" => "\\unsolved", "unavailable" => "\\na", "error" => "\\err", "timeout" => "\\tmo")
 
 md = IOBuffer()
@@ -78,7 +78,7 @@ function per_system_table(bench, systems, texname, mdtitle; with_times = true)
                 else
                     rec = data[s][r]
                     cell = get(STATUS_MARK, rec.status, rec.status)
-                    with_times && rec.status in ("verified", "verified_numeric", "wrong", "unverified", "unsolved") &&
+                    with_times && rec.status in ("verified", "verified_numeric", "verified_nonelementary", "wrong", "unverified", "unsolved") &&
                         (cell *= " " * fmt_time(isfinite(rec.t_warm) ? rec.t_warm : rec.t_first))
                     push!(row, cell)
                 end
@@ -93,7 +93,7 @@ function per_system_table(bench, systems, texname, mdtitle; with_times = true)
         for s in systems
             recs = filter(r -> r.idx > 0, data[s])
             isempty(recs) && continue
-            nv = count(r -> r.status in ("verified", "verified_numeric", "verified_symbolic"), recs)
+            nv = count(r -> r.status in ("verified", "verified_numeric", "verified_symbolic", "verified_nonelementary"), recs)
             attempted = count(r -> r.status != "unavailable", recs)
             nw = count(r -> r.status == "wrong", recs)
             nu = count(r -> r.status in ("unsolved", "unverified"), recs)
@@ -115,8 +115,8 @@ function per_system_table(bench, systems, texname, mdtitle; with_times = true)
     println(md)
 end
 
-per_system_table("B_cas", ["giac", "symbolics", "sympy", "symj", "symengine", "rssn", "mathilda"], "B_cas", "B: CAS operations")
-per_system_table("D_coverage", ["giac", "symbolics", "sympy", "symj", "symengine", "rssn", "mathilda"], "D_coverage", "D: functional coverage"; with_times = false)
+per_system_table("B_cas", ["giac", "symbolics", "sympy", "bela", "symj", "symengine", "rssn", "mathilda"], "B_cas", "B: CAS operations")
+per_system_table("D_coverage", ["giac", "symbolics", "sympy", "bela", "symj", "symengine", "rssn", "mathilda"], "D_coverage", "D: functional coverage"; with_times = false)
 
 # ---------------------------------------------------------------- C: integer factorisation
 let systems = ["giac", "primes", "pari"]
@@ -161,6 +161,7 @@ include(joinpath(@__DIR__, "make_tables_E.jl"))
 include(joinpath(@__DIR__, "make_tables_G.jl"))
 include(joinpath(@__DIR__, "make_tables_F.jl"))
 include(joinpath(@__DIR__, "make_tables_H.jl"))
+include(joinpath(@__DIR__, "make_tables_nonelementary.jl"))
 include(joinpath(@__DIR__, "make_tables_I.jl"))
 include(joinpath(@__DIR__, "make_tables_history.jl"))
 include(joinpath(@__DIR__, "make_tables_history_figures.jl"))

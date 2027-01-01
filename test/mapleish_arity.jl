@@ -1,13 +1,14 @@
 # Maple's multi-argument Zeta(0, s, a) (Hurwitz zeta) and Ei(n, z) (generalized exponential integral E_n) are
-# translated by arity, with explicit "no translation" errors where a system lacks the function, and the plain-Julia
-# check evaluates them (references from mpmath). No system is started.
+# translated by arity, as is GAMMA(a, z) (upper incomplete gamma function) for SymPy, with explicit "no translation"
+# errors where a system lacks the function, and the plain-Julia check evaluates them (references from mpmath). No
+# system is started.
 #
 #   julia --project=envs/subprocess test/mapleish_arity.jl
 using Test
 include(joinpath(@__DIR__, "..", "lib", "mapleish.jl"))
 using .Mapleish
 
-@testset "Zeta and Ei by arity" begin
+@testset "Zeta, Ei and GAMMA by arity" begin
     @test translate("x*Zeta(0,2,a+b*x)", :sympy) == "x*zeta(2,a+b*x)"
     @test translate("x*Zeta(0,2,a+b*x)", :sage) == "x*hurwitz_zeta(2,a+b*x)"
     @test translate("x*Zeta(0,2,a+b*x)", :julia) == "x*zeta(2,a+b*x)"
@@ -26,6 +27,13 @@ using .Mapleish
     @test translate("Ei(a+b*x)^2", :maxima) == "expintegral_ei(a+b*x)^2"
     @test translate("Zeta(3)", :sympy) == "zeta(3)"
     @test translate("Ei(2,Ei(x))", :sympy) == "expint(2,Ei(x))"            # nested
+    # the incomplete gamma function has a name of its own in SymPy only
+    @test translate("x^100*GAMMA(3,a*x)", :sympy) == "x**100*uppergamma(3,a*x)"
+    @test translate("GAMMA(1+p,GAMMA(p))", :sympy) == "uppergamma(1+p,gamma(p))"
+    @test translate("GAMMA(1+p)", :sympy) == "gamma(1+p)"
+    @test translate("GAMMA(3,a*x)", :giac) == "Gamma(3,a*x)"
+    @test translate("GAMMA(3,a*x)", :sage) == "gamma(3,a*x)"
+    @test translate("GAMMA(3,a*x)", :julia) == "gamma(3,a*x)"
     # the Julia check evaluates them (mpmath: zeta(2,1.7), E_2(0.6), E_1.5(2.3))
     names = [:x, :a, :n]
     @test real(make_evaluator("Zeta(0,2,a)", names)(Dict(:x => 0.0, :a => 1.7, :n => 0.0))) ≈ 0.793232830163998 rtol = 1e-12

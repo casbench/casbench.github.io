@@ -164,6 +164,11 @@ end
 function EVAL(ex, vals)
     ex isa Number && return ex
     ex isa GiacExpr || return nothing
+    if haskey(vals, Mapleish.FUNCTIONS)       # the functions of the check for the undefined f and g (lib/mapleish.jl, stand_in)
+        choice = Int(vals[Mapleish.FUNCTIONS])
+        fs = join(("$f=(x->$(Mapleish.stand_in(f, choice, :giac)))" for f in ("f", "g")), ",")
+        ex = geval("eval(subst(($(string(ex))),[$fs]))")
+    end
     d = Dict{GiacExpr,Any}(VAR[v] => r12(p) for (v, p) in vals if haskey(VAR, v))
     u = to_julia(cmd(:evalf, isempty(d) ? ex : Giac.substitute(ex, d)))
     u isa Number ? u : nothing

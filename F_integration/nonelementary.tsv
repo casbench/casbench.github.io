@@ -1,0 +1,47 @@
+# The rows of bench F without an elementary antiderivative (lib/nonelementary.jl). The basis is proved (a written
+# argument: docs/nonelementary.md), FriCAS (its documented statement alone), or open. A row that is not here has a formula.
+row	basis	reason
+163	proved	Lemma 1 and Lemma 2; coefficients e^(kx)/x; residue -1/(a d x_k); holds for a, b, d != 0
+165	proved	Lemma 1 and Lemma 2; coefficients sqrt(c+dx) e^(kx); residue has sqrt(c+d x_k); holds for a, b, d != 0
+166	proved	Argument T with u = 1/(a+bx); a formula with Owen's T is known and would count as well; holds for a, b, c != 0, f != 1
+168	proved	Lemma 1: coefficients x^(3/2-k) e^(kx); and argument 168; no parameters
+179	proved	Lemma 1 and Lemma 2; with t = log(e(a+bx)/(c+dx)): residue ~ 1/(A+B t_k)^2; holds for b, d, B != 0, ad != bc
+180	proved	Lemma 1 and Lemma 2; with t = log((a+bx)/(c+dx)): residue ~ 1/(A+B(2t_k+log e))^2; holds for g, B != 0, ad != bc, f+gx not proportional to a+bx or c+dx
+187	proved	Lemma 3 with t = log(e+fx); and Lemmas 1, 2 at p = q = -1; holds for symbolic p and q; also each p > 0 not whole with q not whole; h-i e/f != 0. For whole p > 0 and symbolic q there is a closed form with pFq
+189	proved	Lemma 1 and Lemma 2; with u = a+bx: residue 1/(log c + n s_k); holds for a, b, d, e, n != 0, bd != ae
+190	proved	Lemma 1 and Lemma 2; with s = log(d+ex^2): residue has 1/(log c + p s_k) and its square; holds for d, e, f, g, p != 0, dg != ef
+209	proved	Lemma 1 and Lemma 2; residue ~ (e+f x_k)^m; holds for symbolic m, or any real m that is not 0, 1, 2, ...; f != 0
+215	proved	Lemma 1 and Lemma 2; with z = x^3: residue ~ x_k^-5; holds for b, d != 0, a^2 != b^2
+219	proved	Argument T; a formula with Owen's T is known and would count as well; holds for c, e != 0, 2cd != be
+267	proved	Argument T, s = 1/2; a formula with Owen's T is known and would count as well; no parameters
+301	proved	Lemma 1 and Lemma 2; residue -b/(f (c+d x_k)^2); holds for b, d, f != 0
+304	proved	Lemma 1 and Lemma 2; with x = z^2: residue -2b/(d z_k^3); holds for b, d != 0
+306	proved	Lemma 1 and Lemma 2; with x = z^2: residue is a polynomial in 1/z_k without constant term; holds for b, d != 0, a^2+b^2 != 0
+355	proved	Lemma 3; and Lemmas 1, 2 at n = 1: residue ~ (c+d x_k)^m; holds for symbolic m and n; also each m > 0 not whole with n not whole; a, d, f != 0
+357	proved	Lemma 1 and Lemma 2; residue -b (c+d x_k)^m / f; holds for symbolic m, or any real m that is not 0, 1, 2, ...; b, d, f != 0
+360	proved	Lemma 1 and Lemma 2; with x = z^2: residue ~ z_k^-3; holds for b, d != 0
+391	proved	Lemma 1 and Lemma 2; with u = x^2: residue a b/(d u_k) - b^2/(2 d^2 u_k^2); holds for b, d != 0
+408	proved	Lemma 1 and Lemma 2; residue ~ (c+d x_k)^m; holds for symbolic m, or any real m that is not 0, 1, 2, ...; b, d != 0
+423	proved	Lemma 1 with t = arcsin(cx); and residues on the two sheets; holds for b, c, d != 0
+425	proved	Lemma 1 and Lemma 2; with t = arcsin(cx): residue (a+b k pi)^(-3/2); holds for b, c, d != 0
+447	proved	Lemma 1 and Lemma 2; with t = arctan(ax): residue has t_k^(-5/2); holds for a, c != 0
+458	proved	Lemma 1 and Lemma 2; with t = the arccot: residue ~ (a+b t_k)^n; holds for symbolic n, or any real n that is not 0, 1, 2, ...; b != 0
+459	proved	Lemma 4; holds for b, f != 0
+463	proved	Lemma 1 and Lemma 2; with t = arcsec(cx): residue ~ (a+b t_k)^-4; holds for b != 0
+465	proved	Lemma 4 (residue at infinity); and derivative by a parameter gives an elliptic integral; holds for b, c, d, e != 0, c^2 d + e != 0
+482	proved	Argument T, s = 1/2; a formula with Owen's T is known and would count as well; no parameters
+500	proved	Argument T; a formula with Owen's T is known and would count as well; holds for b, c != 0
+517	proved	Lemma 1 and Lemma 2; residue -2/(b^2 x_k^3); holds for b != 0
+519	proved	Lemma 1 and Lemma 2; residue ~ 1/(c+d x_k); holds for b, d, f != 0, a^2 != b^2
+522	proved	Lemma 1 and Lemma 2; with w = coth(a+bx): csc(w)/(1-w^2), residue 1/(1-k^2 pi^2); holds for b != 0
+529	proved	Lemma 1 and Lemma 2; with z = x^2: residue is not linear in x_k; holds for b, d != 0, a^2 != b^2, a != 0
+541	proved	Lemma 1 and Lemma 2; with u = x^2: residue a b u_k^(3/2)/d + 3 b^2 sqrt(u_k)/(4 d^2); holds for b, d != 0
+542	proved	Lemma 1 and Lemma 2; with u = x^2: residue a b/(d u_k) - b^2/(2 d^2 u_k^2); holds for b, d != 0
+543	proved	Lemma 1 and Lemma 2; with x = z^2: residue has z_k^-4 and z_k^-5; holds for b, d != 0
+608	proved	Argument 608; holds for an undefined function f: no formula that is elementary in x, f, and its derivatives; b != 0
+610	proved	Lemma 4; holds for b, d != 0; for d = b^2 there is a closed form with 2F2
+611	proved	Lemma 4; and derivative by a; holds for b, d != 0
+612	proved	Lemma 4; and derivative by a; a formula with Owen's T is known and would count as well; holds for b, d, b^2+d != 0, not both a = 0 and d = b^2
+617	proved	Lemma 4; and change around a+bx = 0; holds for symbolic n, or n = 1; b, d != 0, ad != bc
+621	proved	Lemma 4, then a pole at a+bx = 0; and derivative by a; holds for symbolic m, or m not whole, or m = -1; a, b != 0
+629	proved	Argument 629 (Hoelder); and the reflection formula with Lemma 1; holds for b != 0

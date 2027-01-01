@@ -11,7 +11,7 @@
 
 using Dates
 
-const HFIG_LABEL = Dict("giac" => "Giac.jl", "symbolics" => "Symbolics.jl", "sympy" => "SymPy", "symj" => "SymJ.jl",
+const HFIG_LABEL = Dict("giac" => "Giac.jl", "symbolics" => "Symbolics.jl", "sympy" => "SymPy", "bela" => "Bela", "symj" => "SymJ.jl",
                        "primes" => "Primes.jl factor", "pari" => "LibPARI.jl factors", "groebner" => "Groebner.jl",
                        "msolve" => "msolve (AlgebraicSolving.jl)", "maxima" => "Maxima", "fricas" => "FriCAS",
                        "sage_giac" => "Sage/Giac", "sage_maxima" => "Sage/Maxima", "sage_fricas" => "Sage/FriCAS",

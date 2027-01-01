@@ -136,6 +136,17 @@ and checked at the fixed parameter values: the case is verified when one form
 verifies, wrong when every form fails (since 2026-11-26; before, a list could
 not be evaluated and was unverified).
 
+The integrands of 16 cases contain functions that SpecialFunctions.jl lacks, or
+has for real arguments only: FresnelC (613 to 615), Ei, Si, Ci, Shi and Chi
+(618 to 624), polylog (631 to 633) and LambertW (634 to 636).
+`lib/special_functions.jl` evaluates them at real and complex arguments, on
+their principal branches, with the values Maple, Mathematica and mpmath take
+on a cut; `test/special_functions.jl` compares them with 30-digit values from
+mpmath. In runs made before that file these integrands had no value, and an
+answer of any system to them was unverified. Case 632 stays unverified for every
+system: at the fixed parameters its integrand is real at three of the six
+points only.
+
 **G, Gröbner bases** (`G_groebner/`; Giac.jl `gbasis`, Groebner.jl, msolve
 through AlgebraicSolving.jl, SymPy `groebner`; Singular and Giac through
 SageMath, Macaulay2 and GrobX, as subprocesses). GrobX is GPL-3.0-only;
@@ -222,7 +233,10 @@ congruential generator, a given seed), printed in the Maple-like syntax for
 the systems and evaluated in plain Julia for the check: the number of terms
 of an expansion must be the expected one and the value of every answer at a
 point, by the system's own numeric evaluation, must equal the value computed
-from the input. The CortexJS Compute Engine (a JavaScript engine working on
+from the input. Bela, a
+reimplementation of SymPy's interface in Rust, joins every bench where SymPy
+runs through SymPyPythonCall.jl, with SymPy's adapter and tasks
+(`lib/adapters/bela.jl`; no result published yet). The CortexJS Compute Engine (a JavaScript engine working on
 MathJSON, driven through Node.js, `lib/adapters/computeengine.jl`) joins
 benches F, H and I: the Maple-like text becomes MathJSON, the answer comes
 back as LaTeX with the numeric values the check needs. SymEngine.jl (the C++
@@ -231,8 +245,8 @@ integration, factorisation or solving. RSSN (the Rust computer algebra system rs
 Julia bindings, `lib/adapters/rssn.jl`; added on 2026-12-05 at the request of the SymJ.jl author) joins benches B,
 D, F, H and I: requests are terms of its own syntax reduced by `compute`, its shared library is the release asset,
 checked against its SHA-256. An RSSN answer is evaluated by RSSN's `eval_term` (both real and complex) and,
-when RSSN cannot evaluate a term, by the Maple-like evaluator in plain Julia, which lacks the complex forms of
-some special functions (Si, Ei, Fresnel): such answers stay *unverified* when a complex point is asserted. The
+when RSSN cannot evaluate a term, by the Maple-like evaluator in plain Julia, which in the published runs lacked the complex forms of
+some special functions (Si, Ei, Fresnel): such answers stayed *unverified* when a complex point is asserted. The
 adapter wires RSSN's `pgcd`, `cfactor`, `dsolve`, `trigsimp`, `assuming`/`with_context!`, `rssn_term_substitute`, and
 `compile_term`/`eval_batch!`. mathilda (a Mathematica-like kernel in C99, release v0.7029, `lib/adapters/mathilda.jl`; suggested in issue 16) joins
 benches B, D, F, H and I: one process per call (`Mathilda -file`), the Maple-like text printed in Mathematica syntax

@@ -819,6 +819,11 @@ class SiteGenTests(unittest.TestCase):
         self.assertEqual(sitegen.package("Sage/Maxima"), ("external", "SageMath"))
         self.assertEqual(sitegen.package("Compute Engine"), ("external", "Compute Engine"))
         self.assertEqual(sitegen.package("SymPy"), ("external", "SymPy"))
+        self.assertEqual(sitegen.package("Bela"), ("external", "Bela"))
+
+    def test_rerun_of_a_system_in_the_environment_of_another(self):
+        self.assertIn("--project=envs/sympy lib/worker.jl D_coverage bela ", sitegen.rerun_command("D_coverage", "Bela", 3))
+        self.assertIn("--project=envs/sympy lib/worker.jl D_coverage sympy ", sitegen.rerun_command("D_coverage", "SymPy", 3))
 
     def test_fmt_time(self):
         self.assertEqual(sitegen.fmt_time(2.5e-6), "2 µs")

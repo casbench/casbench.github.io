@@ -28,7 +28,7 @@ end
         @test p.check(0)[1] == :verified_numeric
         @test occursin("numeric evaluation", p.check(0)[2])
     end
-    for system in ("giac", "sympy", "symj", "symbolics")
+    for system in ("giac", "sympy", "bela", "symj", "symbolics")
         path = joinpath(@__DIR__, "..", "E_suite", "tasks_$(system).jl")
         @test Meta.parseall(read(path, String)) isa Expr
     end

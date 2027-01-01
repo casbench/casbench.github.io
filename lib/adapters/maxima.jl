@@ -25,10 +25,17 @@ Base.string(a::MaximaAnswer) = a.text
 
 # points of the check (FPOINTS, h, the complex stencil and the second parameter set: lib/common.jl, integration_points)
 check_points(integrand, params) =
-    integration_points(params, Main.FPOINTS, Main.complex_sample_enabled(integrand, params), Main.FCOMPLEX_POINT)
+    integration_points(params, Main.check_xs(integrand, params), Main.complex_sample_enabled(integrand, params), Main.FCOMPLEX_POINT)
 maxima_point(z) = iszero(imag(z)) ? string(real(z)) : "(" * string(real(z)) * "+(" * string(imag(z)) * ")*%i)"
 # only the parameters the integrand uses
-param_list(integrand, params) = ["$k=$(v)" for (k, v) in params if occursin(Regex("\\b$k\\b"), integrand)]
+param_list(integrand, params) = ["$k=$(v)" for (k, v) in params if Mapleish.uses_parameter(k, integrand)]
+# the answer `res_` with the functions of a parameter set put in for the undefined f and g (lib/mapleish.jl, stand_in):
+# first the orders of derivatives that are parameters, then the functions, then the derivatives are taken
+function with_functions(integrand, p)
+    orders = join(("$k=$(Int(p[k]))" for k in Mapleish.symbolic_orders(integrand)), ",")
+    fs = join(("$f=lambda([x],$(Mapleish.stand_in(f, Int(p[Mapleish.FUNCTIONS]), :maxima)))" for f in ("f", "g")), ",")
+    "if freeof(nounify(integrate),res_) then block([v_: subst([$fs],subst([$orders],res_))], ev(v_,nouns)) else res_"
+end
 
 function run_maxima(script::String)
     cmd = pipeline(`timeout -k 5 $CASE_LIMIT $MAXIMA --very-quiet --batch-string=$script`; stderr=devnull)
@@ -58,7 +65,7 @@ function INTEGRATE_TEXT(integrand::String, var::String, params = Main.FPARAMS)
     # the batch echoes its input: the markers are assembled by concat so that they only occur in the output
     plist = param_list(integrand, params)
     # the sign of each parameter is assumed as its fixed value has it (a > 0, or m < 0 for a negative candidate value)
-    signs = ["$k$(v > 0 ? ">" : "<")0" for (k, v) in params if v != 0 && occursin(Regex("\\b$k\\b"), integrand)]
+    signs = ["$k$(v > 0 ? ">" : "<")0" for (k, v) in params if v != 0 && Mapleish.uses_parameter(k, integrand)]
     assumptions = isempty(signs) ? "" : "assume(" * join(signs, ",") * ")\$"
     # questions Maxima asks in batch mode (asksign, askinteger, ...) are answered by an oracle that evaluates the
     # expression asked about at the fixed values of the parameters and at x = 0.57 (the middle check point)
@@ -74,9 +81,14 @@ function INTEGRATE_TEXT(integrand::String, var::String, params = Main.FPARAMS)
              "res_: errcatch(integrate($f, $var))\$", "res_: if length(res_) = 0 then 'maxima_error else first(res_)\$",
              "print(concat(\"<<T\", \"IME>>\"), string(float(elapsed_real_time() - t0_)))\$",
              "print(concat(\"<<AN\", \"S>>\"), string(res_))\$", ":lisp (finish-output)"]
+    functions = haskey(params, Mapleish.FUNCTIONS)
+    functions && for p in unique(last.(xs))
+        push!(lines, "res$(Int(p[Mapleish.FUNCTIONS]))_: $(with_functions(integrand, p))\$")
+    end
     for (i, (xv, p)) in enumerate(xs)
+        res = functions ? "res$(Int(p[Mapleish.FUNCTIONS]))_" : "res_"
         args = join(["$var=$(maxima_point(xv))"; param_list(integrand, p); "numer"], ",")
-        push!(lines, "print(concat(\"<<V\", $i, \">>\"), string(float(rectform(ev(res_, $args)))))\$")
+        push!(lines, "print(concat(\"<<V\", $i, \">>\"), string(float(rectform(ev($res, $args)))))\$")
     end
     log_input!(join(lines, "\n"))
     txt, answer_ns = run_maxima(join(lines, "\n"))

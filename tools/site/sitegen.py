@@ -77,10 +77,11 @@ SOURCES = [
 NOT_REPRODUCED = ("Third-party 12000.org scores from the Summer 2024 edition are not rerun here. Systems not run: Reduce (not in nixpkgs), Rubi (it needs "
                   "Mathematica), Mathematica and Maple (proprietary); Singular.jl does not precompile on Julia 1.13 at the "
                   "pinned versions, so Singular runs through SageMath.")
-STATUSES = ("verified", "verified_numeric", "wrong", "unverified", "unsolved", "unavailable", "error", "timeout")
+STATUSES = ("verified", "verified_numeric", "verified_nonelementary", "wrong", "unverified", "unsolved", "unavailable", "error", "timeout")
 STATUS_HELP = {
     "verified": "historical check passed, or an exact or symbolic check passed",
     "verified_numeric": "answer passed its numeric check",
+    "verified_nonelementary": "the system states that there is no elementary antiderivative, and that is right (benches F and H)",
     "wrong": "returned, and the check failed",
     "unverified": "returned, but the check could not evaluate it",
     "unsolved": "returned unevaluated or incomplete, or the system declared that it cannot",
@@ -93,7 +94,7 @@ STATUS_HELP = {
 }
 FIXED_KEYS = {"host", "kernel", "cpu", "memory_GiB", "julia", "julia_threads", "bench"}
 # the supervisor records a timeout or a crash under the system key, not the label
-SYSTEM_LABELS = {"giac": "Giac.jl", "symbolics": "Symbolics.jl", "sympy": "SymPy", "symj": "SymJ.jl",
+SYSTEM_LABELS = {"giac": "Giac.jl", "symbolics": "Symbolics.jl", "sympy": "SymPy", "bela": "Bela", "symj": "SymJ.jl",
                  "primes": "Primes.jl factor", "pari": "LibPARI.jl factors", "groebner": "Groebner.jl",
                  "msolve": "msolve (AlgebraicSolving.jl)", "maxima": "Maxima", "fricas": "FriCAS",
                  "sage_giac": "Sage/Giac", "sage_maxima": "Sage/Maxima", "sage_fricas": "Sage/FriCAS", "sage_sympy": "Sage/SymPy",
@@ -165,7 +166,7 @@ PROVENANCE = ("An AI assistant wrote the harness, the adapters, the task files o
               "(Sources, below). Earlier changes were reviewed by the author; the current reorientation awaits contributor review. The statuses and times are produced by the scripts, "
               "not by the assistant. A person decides what is reported upstream.")
 # status word -> site-kit tone (SPEC 0.4, section 5): one tone per word across the site
-BADGE_TONES = {"verified": "good", "verified_numeric": "good", "wrong": "bad", "unverified": "info", "unsolved": "alt-dashed",
+BADGE_TONES = {"verified": "good", "verified_numeric": "good", "verified_nonelementary": "good", "wrong": "bad", "unverified": "info", "unsolved": "alt-dashed",
                "unavailable": "neutral-dashed", "error": "warn-dashed", "timeout": "warn",
                "verified_symbolic": "good", "verify_timeout": "warn", "verify_unsolved": "alt-dashed"}
 
@@ -273,6 +274,8 @@ TIMEOUTS = {"A_interfaces": ("BENCH_TIMEOUT_A_INTERFACES", 120), "B_cas": ("BENC
             "I_scale": ("BENCH_TIMEOUT_I", 300), "J_rur": ("BENCH_TIMEOUT_G", 300)}
 SUBPROCESS_SYSTEMS = {"maxima", "fricas", "sage_giac", "sage_maxima", "sage_fricas", "sage_sympy", "sage_singular",
                       "macaulay2", "grobx", "computeengine", "mathilda"}
+# a system that runs from the Julia environment of another one
+ENVIRONMENTS = {"bela": "sympy"}
 SYSTEM_KEYS = {v: k for k, v in SYSTEM_LABELS.items()}
 
 
@@ -286,7 +289,7 @@ def rerun_command(bench, system, idx):
     if bench == "C_ifactor":
         return (f"BENCH_STOP={idx} julia --startup-file=no -t 1 --project=envs/intfactor C_ifactor/worker.jl "
                 f"C_ifactor {key} out.tsv {idx} progress")
-    env = "subprocess" if key in SUBPROCESS_SYSTEMS else key
+    env = "subprocess" if key in SUBPROCESS_SYSTEMS else ENVIRONMENTS.get(key, key)
     return f"BENCH_STOP={idx} julia --startup-file=no -t 1 --project=envs/{env} lib/worker.jl {bench} {key} out.tsv {idx} progress"
 
 
@@ -389,7 +392,7 @@ def etime(r):
     return r["t_warm_s"] if math.isfinite(r["t_warm_s"]) else r["t_first_s"]
 
 
-SOLVED_STATUSES = {"verified", "verified_numeric", "verified_symbolic"}
+SOLVED_STATUSES = {"verified", "verified_numeric", "verified_symbolic", "verified_nonelementary"}
 TIMED_STATUSES = SOLVED_STATUSES | {"wrong", "unverified", "unsolved"}   # the statuses a table shows a time for
 # the badge tones as spreadsheet colours (font, fill), for the conditional formats of the XLSX tables
 TONE_FILLS = {"good": ("065F46", "D1FAE5"), "bad": ("991B1B", "FEE2E2"), "info": ("1E40AF", "DBEAFE"),
@@ -539,6 +542,7 @@ def viz_chart(series, title, ylabel, log=False):
 
 STATUS_COLORS = {
     "verified": "#176b4d", "verified_numeric": "#237c8f", "verified_symbolic": "#315aab",
+    "verified_nonelementary": "#4b7f52",
     "wrong": "#a72c31", "unverified": "#7353a3", "unsolved": "#9a5b06",
     "unavailable": "#68717e", "error": "#a23f73", "timeout": "#76502d",
 }
@@ -933,6 +937,12 @@ class Site:
                         f = line.split("\t")
                         if len(f) == 9 and not line.startswith(("#", "id\t")):
                             self._h_rows[f[0]] = f[5]
+                # the integrands with an equation of the rule's conditions put in (H_osr/equalities.jl)
+                p = self.root / "H_osr" / "equalities.tsv"
+                if p.exists():
+                    for line in p.read_text(encoding="utf-8").splitlines()[1:]:
+                        f = line.split("\t")
+                        self._h_rows[f[0]] = f[3]
             rid = name.split(" ", 1)[0]
             integrand = self._h_rows.get(rid)
             return latexify.integral(integrand) if integrand else None
@@ -967,7 +977,7 @@ class Site:
             return self._task_cache[key]
         out = {}
         if key == "E_suite":
-            for sk, label in (("giac", "Giac.jl"), ("sympy", "SymPy"), ("symbolics", "Symbolics.jl"), ("symj", "SymJ.jl")):
+            for sk, label in (("giac", "Giac.jl"), ("sympy", "SymPy"), ("sympy", "Bela"), ("symbolics", "Symbolics.jl"), ("symj", "SymJ.jl")):
                 p = self.root / "E_suite" / f"tasks_{sk}.jl"
                 if not p.exists():
                     continue
@@ -2104,7 +2114,9 @@ class Site:
                 "- F and H: tier 1 compares central differences of the system's own numeric evaluation of F with f "
                 "at six candidate real points (0.21, 0.31, 0.43, 0.57, 0.71, 0.83), with step 1e-5 in Float64. "
                 "It requires at least four usable points, rejects non-finite or non-real integrand values at the "
-                "stencil, and uses tolerance `2e-4 * max(abs(f), 1) + 1e-7`. It also checks 0.57 + 0.125i when a "
+                "stencil, and uses tolerance `2e-4 * max(abs(f), 1) + 1e-7`. Since 2026-12-31, an integrand with fewer than "
+                "four usable points there is also compared at four real points beyond 1 and six complex points; an answer that "
+                "disagrees at one of those is unverified rather than wrong. The check also covers 0.57 + 0.125i when a "
                 "conservative local syntax and Float64 screen accepts supported arithmetic, powers, elementary functions, "
                 "logarithms and roots after checking for poles and principal branch cuts at the stencil. This is not a "
                 "rigorous branch certificate and omits other locally analytic functions. Real- and imaginary-direction "

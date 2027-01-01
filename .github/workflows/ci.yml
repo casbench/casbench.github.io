@@ -59,6 +59,16 @@ jobs:
           julia --startup-file=no --project=envs/subprocess test/subprocess_limit.jl
           julia --startup-file=no --project=envs/subprocess test/fricas_names.jl
           julia --startup-file=no --project=envs/subprocess test/integration_cuts.jl
+          julia --startup-file=no --project=envs/subprocess test/integration_further_points.jl
+          julia --startup-file=no --project=envs/subprocess test/general_params_h.jl
+          julia --startup-file=no --project=envs/subprocess test/equality_conditions_h.jl
+          julia --startup-file=no --project=envs/subprocess test/nonelementary.jl F_integration
+          julia --startup-file=no --project=envs/subprocess test/nonelementary.jl H_osr
+          julia --startup-file=no --project=envs/subprocess test/unevaluated_answers.jl
+          julia --startup-file=no --project=envs/subprocess test/degenerate_values.jl
+          julia --startup-file=no --project=envs/subprocess test/undefined_functions.jl
+          julia --startup-file=no --project=envs/subprocess test/integration_cancellation.jl
+          julia --startup-file=no --project=envs/subprocess test/special_functions.jl
       - name: GrobX adapter checks
         uses: actions/setup-python@v5
         with:

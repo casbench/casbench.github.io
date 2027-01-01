@@ -21,6 +21,7 @@
 #   BENCH_I_SYSTEMS                   comma-separated I systems (default: all)
 #   BENCH_BD_SYSTEMS                  comma-separated B and D systems (default: all)
 #   JULIA_CONDAPKG_BACKEND / JULIA_PYTHONCALL_EXE  forwarded to the SymPy environment
+#   BENCH_BELA_PYTHON                  Python interpreter with Bela, if not that of JULIA_PYTHONCALL_EXE
 #
 # Each bench/system pair runs in its own process under lib/supervise.jl, with
 # one Julia thread, from the environment benchmark/envs/<system>. The results
@@ -49,6 +50,7 @@ println("[run_all] run ", ENV["BENCH_RUN_ID"], " -> ", RESULTS)
 envs = Dict("giac" => joinpath(ROOT, "envs", "giac"),
             "symbolics" => joinpath(ROOT, "envs", "symbolics"),
             "sympy" => joinpath(ROOT, "envs", "sympy"),
+            "bela" => joinpath(ROOT, "envs", "sympy"),      # SymPy's interface: the same Julia environment
             "symj" => joinpath(ROOT, "envs", "symj"),
             "intfactor" => joinpath(ROOT, "envs", "intfactor"),
             "groebner" => joinpath(ROOT, "envs", "groebner"),
@@ -102,15 +104,15 @@ for b in benches
         isfile(out) && error("bench A cannot resume an existing result file; choose a new BENCH_HOST")
         run(`$JULIA --startup-file=no -t 1 --project=$(envs["giac"]) $(joinpath(ROOT, "A_ffi", "run.jl")) $out`)
     elseif b == "A-interfaces"
-        for sys in ("giac", "symbolics", "sympy", "symj", "symengine", "maxima", "fricas")
+        for sys in ("giac", "symbolics", "sympy", "bela", "symj", "symengine", "maxima", "fricas")
             out = joinpath(RESULTS, "A_interfaces_$(sys).tsv")
             fresh(out)
             supervise(envs[sys], joinpath(ROOT, "lib", "worker.jl"), "A_interfaces", sys, out, tAinterfaces)
         end
     elseif b in ("B", "D", "E")
         bench = b == "B" ? "B_cas" : b == "D" ? "D_coverage" : "E_suite"
-        # E has task files for four systems; SymEngine participates in B and D.
-        systems = b == "E" ? ("giac", "symbolics", "sympy", "symj") : BD_SYSTEMS_TO_RUN
+        # E has task files for five systems; SymEngine participates in B and D.
+        systems = b == "E" ? ("giac", "symbolics", "sympy", "bela", "symj") : BD_SYSTEMS_TO_RUN
         for sys in systems
             out = joinpath(RESULTS, "$(bench)_$(sys).tsv")
             fresh(out)

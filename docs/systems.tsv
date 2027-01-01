@@ -12,6 +12,8 @@ SymJ.jl	RischIntegrate.jl	integrals	https://github.com/jverzani/RischIntegrate.j
 SymJ.jl	GruntzLimit.jl	limits	https://github.com/jverzani/GruntzLimit.jl	https://github.com/jverzani/GruntzLimit.jl
 SymPy	SymPy	the Python library	https://www.sympy.org/	https://github.com/sympy/sympy
 SymPy	SymPyPythonCall.jl	the Julia interface	https://github.com/jverzani/SymPyPythonCall.jl	https://github.com/jverzani/SymPyPythonCall.jl
+Bela	Bela	the Python package sympy-bela (SymPy's interface, written in Rust)	https://github.com/Sharom-Labs/Bela	https://github.com/Sharom-Labs/Bela
+Bela	SymPyPythonCall.jl	the Julia interface	https://github.com/jverzani/SymPyPythonCall.jl	https://github.com/jverzani/SymPyPythonCall.jl
 SymEngine.jl	SymEngine.jl	the Julia package	https://github.com/symengine/SymEngine.jl	https://github.com/symengine/SymEngine.jl
 SymEngine.jl	SymEngine	the C++ library	https://symengine.org/	https://github.com/symengine/symengine
 Maxima	Maxima	the system	https://maxima.sourceforge.io/	https://sourceforge.net/p/maxima/code/

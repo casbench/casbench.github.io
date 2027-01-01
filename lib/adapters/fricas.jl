@@ -24,13 +24,23 @@ Base.string(a::FricasAnswer) = a.text
 
 # points of the check, with the second parameter set (lib/common.jl, integration_points)
 check_points(integrand, params) =
-    integration_points(params, Main.FPOINTS, Main.complex_sample_enabled(integrand, params), Main.FCOMPLEX_POINT)
+    integration_points(params, Main.check_xs(integrand, params), Main.complex_sample_enabled(integrand, params), Main.FCOMPLEX_POINT)
 fricas_point(z, cplx) = iszero(imag(z)) ? "($(real(z))$(cplx ? "::Complex Float" : "::Float"))" :
     "complex($(real(z))::Float,$(imag(z))::Float)"
 # only the parameters the integrand uses (D is FriCAS's differentiation operator, F and others are fine as symbols)
 # values substituted as Complex Float, so that a logarithm or a root of a negative value evaluates instead of raising
 param_list(xv, integrand, params, cplx) = (ty = cplx ? "::Complex Float" : "::Float";
-    join([["$k = ($(v)$ty)" for (k, v) in params if occursin(Regex("\\b$k\\b"), integrand)]; "x = $(fricas_point(xv, cplx))"], ", "))
+    join([["$k = ($(v)$ty)" for (k, v) in params if Mapleish.uses_parameter(k, integrand)]; "x = $(fricas_point(xv, cplx))"], ", "))
+
+# undefined functions: f declared as an operator, and the functions of a parameter set (lib/mapleish.jl, stand_in) put in
+# for it in an answer. The values are asked for `casbench<name><choice>` then.
+operators(integrand) = ["$f := operator '$f" for f in Mapleish.undefined_functions(integrand)]
+function with_functions(expr, integrand, p)
+    for f in Mapleish.undefined_functions(integrand)
+        expr = "eval($expr, '$f, (x:EXPR INT):EXPR INT +-> $(Mapleish.stand_in(f, Int(p[Mapleish.FUNCTIONS]), :fricas)))"
+    end
+    expr
+end
 
 function run_fricas(script::String)
     cmd = pipeline(`timeout -k 5 $CASE_LIMIT $FRICAS -nosman -eval ")read $(script) )quiet" -eval ")quit"`; stderr=devnull)
@@ -60,15 +70,20 @@ function INTEGRATE_TEXT(integrand::String, var::String, params = Main.FPARAMS)
     f = Mapleish.translate(integrand, :fricas)
     xs = check_points(integrand, params)
     lines = [")set message autoload off", ")set message type off", ")set output algebra off", ")set output length 245", ")set break resume",
-             "casbenchf := $f", "casbenchres := integrate(casbenchf, $var)",
+             operators(integrand)..., "casbenchf := $f", "casbenchres := integrate(casbenchf, $var)",
              "output(concat(\"<<ANS>>\", unparse(casbenchres::InputForm)))",
              "output(concat(\"<<DO\", \"NE>>\"))", ")lisp (finish-output)"]
+    functions = haskey(params, Mapleish.FUNCTIONS)
+    functions && for p in unique(last.(xs))
+        push!(lines, "casbenchres$(Int(p[Mapleish.FUNCTIONS])) := " * with_functions("casbenchres", integrand, p))
+    end
     for (i, (xv, p)) in enumerate(xs)
+        res = functions ? "casbenchres$(Int(p[Mapleish.FUNCTIONS]))" : "casbenchres"
         # real values first (an Expression Integer evaluates cleanly), complex ones second (logarithms of negative values);
         # with )set break resume an error in one line does not stop the next
-        push!(lines, "casbenchv$i := complexNumeric(eval(casbenchres, [$(param_list(xv, integrand, p, false))]))")
+        push!(lines, "casbenchv$i := complexNumeric(eval($res, [$(param_list(xv, integrand, p, false))]))")
         push!(lines, "output(concat(\"<<V$i>>\", unparse(casbenchv$i::InputForm)))")
-        push!(lines, "casbenchw$i := complexNumeric(eval(casbenchres, [$(param_list(xv, integrand, p, true))]))")
+        push!(lines, "casbenchw$i := complexNumeric(eval($res, [$(param_list(xv, integrand, p, true))]))")
         push!(lines, "output(concat(\"<<W$i>>\", unparse(casbenchw$i::InputForm)))")
     end
     path = tempname() * ".input"
@@ -117,11 +132,16 @@ function list_forms(ans::AbstractString, integrand, params, xs)
     forms = list_elements(ans)
     length(forms) > 1 || return FricasAnswer[]
     lines = [")set message autoload off", ")set message type off", ")set output algebra off", ")set output length 245", ")set break resume",
-             "casbenchl : List(Expression(Integer)) := $ans"]
+             operators(integrand)..., "casbenchl : List(Expression(Integer)) := $ans"]
+    functions = haskey(params, Mapleish.FUNCTIONS)
+    functions && for k in eachindex(forms), p in unique(last.(xs))
+        push!(lines, "casbenchl$(k)_$(Int(p[Mapleish.FUNCTIONS])) := " * with_functions("casbenchl.$k", integrand, p))
+    end
     for k in eachindex(forms), (i, (xv, p)) in enumerate(xs)
-        push!(lines, "casbenchv$(i)_$k := complexNumeric(eval(casbenchl.$k, [$(param_list(xv, integrand, p, false))]))")
+        form = functions ? "casbenchl$(k)_$(Int(p[Mapleish.FUNCTIONS]))" : "casbenchl.$k"
+        push!(lines, "casbenchv$(i)_$k := complexNumeric(eval($form, [$(param_list(xv, integrand, p, false))]))")
         push!(lines, "output(concat(\"<<V$(i)_$(k)>>\", unparse(casbenchv$(i)_$k::InputForm)))")
-        push!(lines, "casbenchw$(i)_$k := complexNumeric(eval(casbenchl.$k, [$(param_list(xv, integrand, p, true))]))")
+        push!(lines, "casbenchw$(i)_$k := complexNumeric(eval($form, [$(param_list(xv, integrand, p, true))]))")
         push!(lines, "output(concat(\"<<W$(i)_$(k)>>\", unparse(casbenchw$(i)_$k::InputForm)))")
     end
     path = tempname() * ".input"
@@ -190,6 +210,8 @@ NFACTORS(ex) = 1
 # that the provisional record of an interrupted case is unsolved too (2026-12-05: with the object only, 46 bench H
 # cases of Compute Engine stayed "unverified" after 51bb8e1)
 UNSOLVED(op, out) = (out isa FricasAnswer || out isa AbstractString) && occursin(r"integral\(|integrate\(", string(out))
+# FriCAS's documented statement that an integral isn't elementary (lib/nonelementary.jl)
+STATES_NONELEMENTARY(out, integrand) = out isa FricasAnswer ? Main.fricas_statement(out.text, integrand) : nothing
 CLEARCACHE() = nothing
 function VERSIONS()
     v = try
@@ -206,7 +228,7 @@ end
 function VERIFY_INTEGRAL_COMMAND(answer::String, integrand::String, var::String)
     f = Mapleish.translate(integrand, :fricas)
     join([")set message autoload off", ")set message type off", ")set output algebra off",
-          ")set output length 245", ")set break resume", "casbenchf := " * f, "casbenchF := " * answer,
+          ")set output length 245", ")set break resume", operators(integrand)..., "casbenchf := " * f, "casbenchF := " * answer,
           "casbenchr := simplify(D(casbenchF," * var * ")-casbenchf)", "output(concat(\"<<RES>>\",unparse(casbenchr::InputForm)))"], "\n") * "\n"
 end
 function VERIFY_INTEGRAL(answer::String, integrand::String, var::String)

@@ -4,7 +4,7 @@ using Test
 include(joinpath(@__DIR__, "..", "lib", "common.jl"))
 using .BenchCommon
 system = only(ARGS)
-system in ("giac", "sympy", "symj", "symbolics", "maxima", "fricas", "sage_giac", "sage_maxima", "sage_fricas", "sage_sympy") || error("unknown adapter")
+system in ("giac", "sympy", "bela", "symj", "symbolics", "maxima", "fricas", "sage_giac", "sage_maxima", "sage_fricas", "sage_sympy") || error("unknown adapter")
 include(joinpath(@__DIR__, "..", "lib", "adapters", system * ".jl"))
 include(joinpath(@__DIR__, "..", "lib", "integration_check.jl"))
 include(joinpath(@__DIR__, "..", "lib", "verify_expr.jl"))

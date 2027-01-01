@@ -55,7 +55,7 @@ def run_dates(machine_text):
 def summarize(text):
     rows = [r for r in csv.DictReader(io.StringIO(text), delimiter="\t", quoting=csv.QUOTE_NONE) if r.get("case") != "_load"]
     label = rows[0]["system"] if rows else ""
-    solved = {"verified", "verified_numeric", "verified_symbolic"}
+    solved = {"verified", "verified_numeric", "verified_symbolic", "verified_nonelementary"}
     counts = {s: sum(r["status"] in solved if s == "verified" else r["status"] == s for r in rows) for s in STATUSES}
     tw = []
     for r in rows:

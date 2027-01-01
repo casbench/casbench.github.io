@@ -34,13 +34,28 @@ function read_sample()
 end
 
 const SAMPLE = read_sample()
+# Values of their own for the rows at which FPARAMS is a degenerate point of the problem, where the general
+# antiderivative, the source's included, has no value. Row 99: at k = 2, n = 1.5 the angle (Pi-2*k*Pi)/n is -2*Pi, the
+# quadratic has a double root, and every formula divides by sin(-2*Pi) = 0; at k = 1 the angle is -2*Pi/3.
+const ROW_VALUES = Dict(99 => Dict(:k => 1.0))
+# the two sets of parameter values of a row. An integrand with undefined functions has a choice of functions in each
+# (lib/mapleish.jl, STAND_INS), and whole numbers for the symbols in the orders of their derivatives.
+function row_params(r)
+    params, params2 = merge(FPARAMS, get(ROW_VALUES, r.id, Dict{Symbol,Float64}())), FPARAMS2
+    isempty(undefined_functions(r.integrand)) && return params, params2
+    orders = symbolic_orders(r.integrand)
+    (merge(params, Dict(FUNCTIONS => 1.0), Dict(k => 2.0 for k in orders)),
+     merge(params2, Dict(FUNCTIONS => 2.0), Dict(k => 3.0 for k in orders)))
+end
 function integration_problem(r)
-    sample = analytic_complex_sample(r.integrand, FPARAMS) ? FCOMPLEX_POINT : nothing
+    params, params2 = row_params(r)
+    sample = analytic_complex_sample(r.integrand, params) ? FCOMPLEX_POINT : nothing
     (name = "$(r.id) " * replace(r.file, r"\.txt$" => "") * ":" * string(r.line) * " " * first(r.integrand, 60),
-     op = :integrate_text, args = V -> (r.integrand, r.var, FPARAMS),
+     op = :integrate_text, args = V -> (r.integrand, r.var, params),
      real_points = FPOINTS, complex_point = sample,
-     params2 = FPARAMS2,           # the second set of parameter values (lib/integration_check.jl, check_two_sets)
-     check = o -> check_two_sets(o, r.integrand, r.reference; params = FPARAMS, params2 = FPARAMS2,
+     known = r.reference,         # the antiderivative that the source gives (lib/nonelementary.jl)
+     params2 = params2,            # the second set of parameter values (lib/integration_check.jl, check_two_sets)
+     check = o -> check_two_sets(o, r.integrand, r.reference; params = params, params2 = params2,
                                  real_points=FPOINTS, complex_point=sample),
      note = "int " * first(r.integrand, 120) * " dx; reference " * first(r.reference, 100) *
             (sample === nothing ? "; no complex analyticity asserted" : "; complex sample $sample (local syntax, poles and principal cuts screened at stencil)"),

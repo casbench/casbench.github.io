@@ -169,7 +169,7 @@ end
 
 # ---- benches F and H: integration of the Maple-like text ----------------------------------------------------------------
 check_points(integrand, params) =
-    integration_points(params, Main.FPOINTS, Main.complex_sample_enabled(integrand, params), Main.FCOMPLEX_POINT)
+    integration_points(params, Main.check_xs(integrand, params), Main.complex_sample_enabled(integrand, params), Main.FCOMPLEX_POINT)
 function INTEGRATE_TEXT(integrand::String, var::String, params = Main.FPARAMS)
     f = mtext(integrand)
     used(p) = [(k, v) for (k, v) in p if occursin(Regex("\\b$k\\b"), integrand)]

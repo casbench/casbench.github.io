@@ -5,7 +5,7 @@ using Test
 include(joinpath(@__DIR__, "..", "lib", "common.jl"))
 using .BenchCommon
 system = only(ARGS)
-system in ("giac", "sympy") || error("zero-adapter test supports giac or sympy")
+system in ("giac", "sympy", "bela") || error("zero-adapter test supports giac, sympy or bela")
 include(joinpath(@__DIR__, "..", "lib", "adapters", system * ".jl"))
 include(joinpath(@__DIR__, "..", "E_suite", "zero_reference.jl"))
 

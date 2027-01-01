@@ -129,7 +129,7 @@ end
 const CHECK_XS = Any[]
 function points_json(params, integrand)
     empty!(CHECK_XS)
-    pts = integration_points(params, Main.FPOINTS, Main.complex_sample_enabled(integrand, params), Main.FCOMPLEX_POINT)
+    pts = integration_points(params, Main.check_xs(integrand, params), Main.complex_sample_enabled(integrand, params), Main.FCOMPLEX_POINT)
     value(z) = iszero(imag(z)) ? string(real(z)) : "[\"Complex\",$(real(z)),$(imag(z))]"
     used(p) = [(k, v) for (k, v) in p if occursin(Regex("\\b$k\\b"), integrand)]
     items = String[]

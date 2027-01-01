@@ -12,7 +12,9 @@
 using Statistics: median
 
 const E_SYSTEMS = ["giac", "symbolics", "sympy", "symj"]
-const E_LABEL = Dict("giac" => "Giac.jl", "symbolics" => "Symbolics.jl", "sympy" => "SymPy", "symj" => "SymJ.jl")
+# a system measured after the published runs has a column once it has results
+isfile(joinpath(RESULTS, "E_suite_bela.tsv")) && insert!(E_SYSTEMS, 4, "bela")
+const E_LABEL = Dict("giac" => "Giac.jl", "symbolics" => "Symbolics.jl", "sympy" => "SymPy", "bela" => "Bela", "symj" => "SymJ.jl")
 solved(r) = r.status in ("verified", "verified_numeric", "verified_symbolic")
 etime(r) = isfinite(r.t_warm) ? r.t_warm : r.t_first
 
@@ -89,9 +91,9 @@ function make_E()
         println(io, "  yticklabels={", join([texesc(n) for n in names], ","), "}, yticklabel style={font=\\tiny}, tick label style={font=\\scriptsize},")
         println(io, "  xlabel style={font=\\scriptsize}, grid=major, grid style={gray!30}, legend style={font=\\scriptsize, at={(0.5,1.01)}, anchor=south, legend columns=4},")
         println(io, "  clip=false, every axis plot/.append style={only marks}]")
-        marks = Dict("giac" => "*", "sympy" => "square*", "symbolics" => "triangle*", "symj" => "diamond*")
-        hollow = Dict("giac" => "o", "sympy" => "square", "symbolics" => "triangle", "symj" => "diamond")
-        colors = Dict("giac" => "orange!90!black", "sympy" => "cyan!70!black", "symbolics" => "violet", "symj" => "green!60!black")
+        marks = Dict("giac" => "*", "sympy" => "square*", "bela" => "pentagon*", "symbolics" => "triangle*", "symj" => "diamond*")
+        hollow = Dict("giac" => "o", "sympy" => "square", "bela" => "pentagon", "symbolics" => "triangle", "symj" => "diamond")
+        colors = Dict("giac" => "orange!90!black", "sympy" => "cyan!70!black", "bela" => "red!70!black", "symbolics" => "violet", "symj" => "green!60!black")
         for s in E_SYSTEMS
             print(io, "\\addplot[mark=", marks[s], ", mark size=1.2pt, color=", colors[s], "] coordinates {")
             for (i, n) in enumerate(names)

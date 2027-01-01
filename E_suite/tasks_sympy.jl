@@ -88,7 +88,8 @@ const TASKS = Dict{String,Any}(
     "The alternating harmonic series" => () -> S.summation((-1)^(n + 1) / n, (n, 1, oo)),
     "A telescoping sum" => () -> S.summation(1 / (n * (n + 1) * (n + 2)), (n, 1, oo)),
     "Leibniz's series" => () -> S.summation((-1)^n / (2n + 1), (n, 0, oo)),
-    "The binomial theorem at 2" => () -> S.summation(S.binomial(n, k) * Sym(2)^k, (k, 0, n)),
+    # the upper end of the sum is a whole number; for a plain n an answer needs that condition
+    "The binomial theorem at 2" => () -> (nn = S.Symbol("n"; integer = true, nonnegative = true); subs(S.summation(S.binomial(nn, k) * Sym(2)^k, (k, 0, nn)), nn => n)),
     "Nicomachus's theorem" => () -> S.summation(k^3, (k, 1, n)),
     "1/(4n^2-1)" => () -> S.summation(1 / (4n^2 - 1), (n, 1, oo)),
     "A product equal to 2" => () -> S.product((n + 1)^2 / (n * (n + 2)), (n, 1, oo)),

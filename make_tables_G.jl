@@ -12,7 +12,11 @@ hard_file(s) = (f = joinpath(RESULTS, "G_groebner_hard_$(s).tsv"); isfile(f) ? f
 if isfile(joinpath(RESULTS, "G_groebner_grobx.tsv")) || isfile(hard_file("grobx"))
     push!(G_SYSTEMS, "grobx")
 end
-const G_LABEL = Dict("giac" => "Giac.jl", "groebner" => "Groebner.jl", "msolve" => "msolve", "sympy" => "SymPy",
+# a system measured after the published runs has a column once it has results
+if isfile(joinpath(RESULTS, "G_groebner_bela.tsv")) || isfile(hard_file("bela"))
+    insert!(G_SYSTEMS, findfirst(==("sympy"), G_SYSTEMS) + 1, "bela")
+end
+const G_LABEL = Dict("giac" => "Giac.jl", "groebner" => "Groebner.jl", "msolve" => "msolve", "sympy" => "SymPy", "bela" => "Bela",
                      "sage_singular" => "Sage/Singular", "sage_giac" => "Sage/Giac", "macaulay2" => "Macaulay2", "grobx" => "GrobX")
 
 function make_G()

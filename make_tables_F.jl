@@ -4,8 +4,8 @@
 # directory of the archive: for each system, verified/attempted and the A
 # grade count. Per-operation time quartiles are in operation_metrics.tsv.
 
-const F_SYSTEMS = ["giac", "symbolics", "sympy", "symj", "maxima", "fricas", "sage_giac", "sage_maxima", "sage_fricas", "sage_sympy", "computeengine", "rssn", "mathilda"]
-const F_LABEL = Dict("giac" => "Giac.jl", "symbolics" => "Symbolics.jl", "sympy" => "SymPy", "symj" => "SymJ.jl",
+const F_SYSTEMS = ["giac", "symbolics", "sympy", "bela", "symj", "maxima", "fricas", "sage_giac", "sage_maxima", "sage_fricas", "sage_sympy", "computeengine", "rssn", "mathilda"]
+const F_LABEL = Dict("giac" => "Giac.jl", "symbolics" => "Symbolics.jl", "sympy" => "SymPy", "bela" => "Bela", "symj" => "SymJ.jl",
                      "maxima" => "Maxima", "fricas" => "FriCAS", "sage_giac" => "Sage/Giac", "sage_maxima" => "Sage/Maxima",
                      "sage_fricas" => "Sage/FriCAS", "sage_sympy" => "Sage/SymPy", "computeengine" => "Compute Engine", "rssn" => "RSSN", "mathilda" => "mathilda")
 

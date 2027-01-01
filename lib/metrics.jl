@@ -6,7 +6,7 @@ using Statistics: quantile
 
 export operation_metrics
 
-const SOLVED = ("verified", "verified_numeric", "verified_symbolic")
+const SOLVED = ("verified", "verified_numeric", "verified_symbolic", "verified_nonelementary")
 
 function operation_metrics(records)
     rows = filter(r -> r.idx > 0, records)

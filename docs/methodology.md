@@ -18,6 +18,13 @@ interpreter that can `import sympy` (set `JULIA_PYTHONCALL_EXE` to it and
 `JULIA_CONDAPKG_BACKEND=Null`, otherwise CondaPkg installs its own), and
 network access for `Pkg.instantiate`.
 
+Bela (`bela`) needs a Python with the package `sympy-bela` (0.1.8, pinned
+in `flake.nix`): install it in the interpreter used for SymPy,
+or name another one, for instance of a virtual environment with a local
+build, in `BENCH_BELA_PYTHON`. Each system runs in its own process, and only
+Bela's sets `BELA_AUTO=1`, which makes `import sympy` give Bela, so SymPy is
+measured as before.
+
 Every bench/system pair runs in its own Julia process with one thread, from
 its own environment under `envs/`, under `lib/supervise.jl`, which enforces a
 per-case time limit (`BENCH_TIMEOUT_<bench>`, read by `run_all.jl`; defaults B 120 s, C 600 s, D 120 s, E 60 s,
@@ -182,10 +189,79 @@ point is checked at the first set only. When Maxima asked about the
 parameters, its answer is conditioned on the first set (the oracle answers
 with its values) and the second set is not applied (the note says so).
 
+The fixed values must be no degenerate point of a problem. F case 99 had `k = 2`
+and `n = 1.5`, where the angle `(1-2*k)*Pi/n` is `-2*Pi`, the quadratic in the
+integrand has a double root, and every general formula, the source's included, divides by 0:
+no system could win it. Since 2027-01-01 that row has `k = 1` in the
+first set (`ROW_VALUES` in `F_integration/problems.jl`), for every system; results
+recorded before are for the old value. `test/degenerate_values.jl` checks that no
+other row has a trigonometric function of parameters at a multiple of `Pi/2`, or an
+expression in parameters that vanishes.
+
+Some rules of bench H hold under an equation between their parameters: `m = n - 1`
+for `x^m*(a+b*x^n)^p`. Until 2027-01-01 a system got the integrand without a word of the condition, which is
+another integral, often without a closed form. Now the equation is solved for
+one parameter, which is replaced in the integrand, in the certified
+replacement, and in the values of both sets (`H_osr/equalities.jl`; the 28
+integrands are in `H_osr/equalities.tsv`). The parameter is chosen by a fixed rule: of those
+in the integrand in which the equation is linear, one in the exponent of a power, if there is one; of these, one that leaves the
+integrand with the fewest leaves; of these, the one that the rule's own replacement has the
+least often; of these, the first in the alphabet. No system and no result enters the
+choice. Results of these 28 rows recorded before are answers to the old
+integrands.
+
+A formula for a symbolic exponent often has no value at a negative integer
+(`hyper([1, m+1], [m+2], z)` at `m = -2`), and the value sets of bench H had
+no other negative exponents, so a rule for `m < -1` was tried at `m = -2`
+alone. Since 2027-01-01 an answer that has no value at any real point of the
+first set, where the integrand has values, is checked with each negative
+integer exponent moved up by 1/2 (`general_values` in `H_osr/problems.jl`),
+if the rule's conditions admit that. The note says so. An answer that has
+values at the first set is never checked this way.
+
+F cases 607 to 609 have undefined functions `f(x)` and `g(x)` and their
+derivatives, one of a symbolic order `m`. Until 2027-01-01 every system got an error of the
+harness. Now SymPy, Bela, Maxima, FriCAS, Giac, and the Sage interfaces get them as undefined functions of
+their own language; the symbolic order goes to SymPy, Bela, and Maxima only, since the
+others have no such derivative. The adapters without a
+translation report `unsupported function`. A negative order
+`Derivative(-2)(f)(x)` names an antiderivative: the lowest one in
+the integrand becomes the undefined function. The check puts two concrete smooth functions in for
+`f` and for `g` (`STAND_INS` in `lib/mapleish.jl`), other ones in the second set of parameter values,
+where `m` is 3 and not 2. An answer is verified only if it verifies with both
+choices: with one alone it stays `unverified`.
+
 For F and H, six fixed real candidate points in (0, 1) are evaluated at
 Float64 precision. The central difference uses `h = 1e-5`; the integrand must
 be finite and real at the point and both neighboring points, and at least
 four points must be usable. The tolerance is `2e-4 * max(abs(f), 1) + 1e-7`.
+An integrand with fewer than four usable points there (`sqrt(x-2)` has none)
+is also compared at 1.3, 1.7, 2.3 and 3.1 and at six complex points in both
+half planes (`FEXTRA` in `lib/integration_check.jl`), away from its poles and
+branch cuts. A point there counts only if the derivative also agrees within
+1 % of the integrand's value, which matters where that is small. The answer is
+verified if at least four points agree and none disagrees. A disagreement at
+one of these further points leaves it `unverified`, not `wrong`: an answer may
+hold on the real axis only, or for the `x` at which a system's questions were
+answered. Results recorded before 2026-12-31 have no such points. A point at
+which the answer has no value (an infinity, or an expression left symbolic) is
+not usable; before that date it could end the whole check.
+An answer whose large terms cancel can have no correct digit in Float64: the
+terms of a written out antiderivative of `x^100*GAMMA(3,a*x)` (F case 625) are near
+1e140, and its derivative is 1e-68 to 1e-8. Since 2027-01-01 such an answer is not
+called wrong. Where the difference quotient does not match, or the integrand is
+too small for the tolerance to tell, the quotient is computed again with more
+digits and a step of 1e-8 by the answering system, at exact rational points, if its adapter can do
+that (SymPy, Bela, and Sage, `EVAL_DERIVATIVE`), and that value decides. For the other
+systems a mismatch is `wrong` if the values resolve it: their rounding, 15
+digits, and the difference between the quotients to the left and to the right are
+at most a tenth of it. If fewer than half of the mismatches are
+resolved, the answer is `unverified`, never verified. At three points at least the derivative must
+also agree within 1 % of the integrand's value; before, the answer 0 was
+verified where the integrand is below the tolerance (two stored results of F case
+625: Compute Engine and Sage's SymPy, both with the derivative 0). SymPy and Bela
+get all values of a point in one substitution and not one after the other, which
+took Bela 13 s a point in F case 191, for 0.03 s.
 The same comparison includes `0.57 + 0.125im` when a conservative local
 analyticity screen accepts the integrand with the case's fixed parameters.
 It handles arithmetic, integer and principal powers, elementary entire
@@ -219,11 +295,90 @@ verification command escape backslashes, newlines and tabs so they can be recons
 and `verify_timeout` do not change the answer's numeric status. Historical
 files have no self-check columns. Unintegrable reference cases left unevaluated
 are now `unsolved`; older results may classify them as `verified`.
+A closed form for an integral to which the source gives none (`Unintegrable`,
+`CannotIntegrate`) is checked like every other answer since 2027-01-01, and counts if it
+verifies; before, it was `unverified` and not checked. An answer that still has
+an unevaluated integral in it is none.
+
+### No elementary antiderivative
+
+Some integrands of F and H have no elementary antiderivative, and for most of
+these rows no formula in other functions is known either: until 2027-01-01 no
+answer at all could be right there. Since then the rows are of three kinds,
+which `results/summary.md` reports apart.
+
+1. **Formula known.** The row is won by a formula, as before.
+2. **No elementary antiderivative.** The row is won by the system's statement
+   of that, with the status `verified_nonelementary`, or by a formula in other
+   functions that verifies. The rows are in `F_integration/nonelementary.tsv`
+   and `H_osr/nonelementary.tsv`, each with its basis: `proved`, a written
+   argument ([nonelementary.md](nonelementary.md)), or `FriCAS`, its
+   documented statement alone.
+3. **Open.** Neither is settled, and the row counts for nobody until it is.
+
+The statement must be an explicit result that the system documents as one. An
+integral returned unevaluated is `unsolved` as ever, and so is a message that
+nothing was found. Wired are:
+
+- SymPy and Bela: `risch_integrate` returns a `NonElementaryIntegral` for the
+  whole integrand. SymPy's documentation: "If this function returns an
+  unevaluated Integral in the result, it means that it has proven that
+  integral to be nonelementary"; it raises `NotImplementedError` otherwise.
+  The adapter calls it after `integrate` returned an integral, within the same
+  time limit, and the time counts as part of the answer. Other rows are timed
+  as before.
+- FriCAS, also through Sage, whose interface passes both on: a formal integral
+  of the whole integrand, if that is made of elementary functions. The user
+  guide (section Integration): "Given an elementary function to integrate,
+  FriCAS returns a formal integral as above only when it can prove that the
+  integral is not elementary and not when it cannot determine the integral";
+  likewise https://wiki.fricas.org/RischImplementationStatus. An error
+  ("implementation incomplete") is no statement, nor is a formal integral of
+  an integrand with erf, Ei, Ci, zeta, or an undefined function.
+- Not wired: Giac. Its manual says of `risch(exp(-x^2))`, returned
+  unevaluated, that the function "has no primitive expressed with the usual
+  functions", but `risch` also returns `1/sqrt(x^2+1)` unevaluated (checked
+  with Giac 2.1.0), so the output doesn't say which it is.
+- Not wired: Maxima. Its manual promises nothing for an integral returned as a
+  noun, and says that the algebraic case of the algorithm isn't implemented.
+- Not wired: the other systems, for which no such statement is known to us.
+  Corrections are welcome.
+
+The basis of FriCAS's statement is its documentation. Others say that its
+output does not distinguish a proof from a failure (S. Blake,
+https://arxiv.org/abs/2609.25616, section on reach), and it is not always
+right: two rows of F have an elementary antiderivative, which verifies, where
+FriCAS 1.4.0 returns a formal integral: 362,
+`sqrt(c-c*sec(e+f*x))/sqrt(a+a*sec(e+f*x))`, and 424,
+`sqrt(c-a^2*c*x^2)*arcsin(a*x)^3`. Both have two square roots whose quotient,
+or product, is simpler than they are, and the wiki page says that FriCAS can't
+handle dependencies between algebraic expressions. So the basis `FriCAS` is
+taken only for an integrand with at most one root of an expression in `x`,
+those in the derivatives of its inverse functions included; with more, the row
+is open. In FriCAS's own columns a row with this basis confirms itself, so the
+summary counts these rows apart. No row has this basis where a proof is known.
+
+A statement is `wrong` if the source gives an elementary antiderivative that
+verifies, `unverified` on an open row, and `unsolved` on another row with a
+formula. A verified elementary formula, of whichever system, takes a row out
+of the second kind at once.
+
+A formula may use the functions of a standard reference (NIST DLMF, Abramowitz
+and Stegun) or of widely used software, such as Owen's T. A function that is
+defined as the integral asked for is none. The benchmark must be able to
+calculate the value without trusting the answer: today the value of an answer
+comes from the answering system itself (`EVAL`), or from the adapter's
+evaluator, and its difference quotient is compared with the integrand, which
+the benchmark calculates independently in plain Julia. A row moves from the
+second kind to the first when such a formula is verified.
 
 ## Adapters
 
 `lib/adapters/{giac,symbolics,sympy,symj,symengine,groebner,msolve}.jl` define the same
 small interface (`OPS`, `EVAL`, `NTERMS`, `NFACTORS`, `UNSOLVED`, `VERSIONS`).
+`bela` is SymPy's adapter and SymPy's bench E tasks, included and not copied, on
+Bela, which offers SymPy's interface; it adds the one operation of bench D
+that Bela has and SymPy does not, the Z-transform.
 The subprocess adapters (`maxima`, `fricas`, `sage_<engine>`, `macaulay2`;
 `computeengine` keeps one Node.js process per worker) start one process per case, with a script that prints the answer, the
 system's own wall time of the call (reported as the warm time; the first-call

@@ -5,8 +5,8 @@
 # those where it differs, then wrong, unsolved, unverified and error + timeout.
 # Per-operation time quartiles are in operation_metrics.tsv.
 
-const H_SYSTEMS = ["giac", "symbolics", "sympy", "symj", "maxima", "fricas", "sage_giac", "sage_maxima", "sage_fricas", "sage_sympy", "computeengine", "rssn", "mathilda"]
-const H_LABEL = Dict("giac" => "Giac.jl", "symbolics" => "Symbolics.jl", "sympy" => "SymPy", "symj" => "SymJ.jl",
+const H_SYSTEMS = ["giac", "symbolics", "sympy", "bela", "symj", "maxima", "fricas", "sage_giac", "sage_maxima", "sage_fricas", "sage_sympy", "computeengine", "rssn", "mathilda"]
+const H_LABEL = Dict("giac" => "Giac.jl", "symbolics" => "Symbolics.jl", "sympy" => "SymPy", "bela" => "Bela", "symj" => "SymJ.jl",
                      "maxima" => "Maxima", "fricas" => "FriCAS", "sage_giac" => "Sage/Giac", "sage_maxima" => "Sage/Maxima",
                      "sage_fricas" => "Sage/FriCAS", "sage_sympy" => "Sage/SymPy", "computeengine" => "Compute Engine", "rssn" => "RSSN", "mathilda" => "mathilda")
 
@@ -28,14 +28,14 @@ function make_H()
         println(io, "\\bottomrule")
     end
     println(md, "## H: OSR rules (verified / attempted and certificate agreement)\n")
-    println(md, "| system | verified / attempted | agree | differ | wrong | unsolved | unverified | error+timeout |\n|---|---|---|---|---|---|---|---|")
+    println(md, "| system | verified / attempted | no elementary antiderivative | agree | differ | wrong | unsolved | unverified | error+timeout |\n|---|---|---|---|---|---|---|---|---|")
     for s in systems
         rs = [r for r in data[s] if r.case != "_load"]
         cnt(st) = count(r -> r.status == st, rs)
         agree = count(r -> r.status in ("verified", "verified_numeric") && occursin("certified: agree", r.note), rs)
         differ = count(r -> r.status in ("verified", "verified_numeric") && occursin("certified: differ", r.note), rs)
         attempted = count(r -> r.status != "unavailable", rs)
-        println(md, "| ", H_LABEL[s], " | ", string(cnt("verified") + cnt("verified_numeric"), "/", attempted), " | ", agree, " | ", differ, " | ", cnt("wrong"), " | ", cnt("unsolved"), " | ",
+        println(md, "| ", H_LABEL[s], " | ", string(cnt("verified") + cnt("verified_numeric"), "/", attempted), " | ", cnt("verified_nonelementary"), " | ", agree, " | ", differ, " | ", cnt("wrong"), " | ", cnt("unsolved"), " | ",
                 cnt("unverified"), " | ", cnt("error") + cnt("timeout"), " |")
     end
     println(md)
